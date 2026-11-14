@@ -20,6 +20,8 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: stable
+      - name: Verify Flutter SDK
+        run: flutter --version
       - name: Install dependencies
         run: flutter pub get
       - name: Analyze
