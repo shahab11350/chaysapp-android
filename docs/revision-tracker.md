@@ -8,14 +8,14 @@
 - [x] Put search in a compact field with a magnifying-glass icon in the top app bar.
 - [x] Keep only Home and Products in the bottom navigation.
 - [x] Remove home-page product categories and featured-product suggestions.
-- [x] Show a small Music icon on the home screen; retain Music in the More menu.
+- [ ] Provide one subtle global music control on every app page; playback is opt-in, continues across navigation, can be stopped anywhere, and remembers the customer's last choice. Do not add Music to “امکانات بیشتر”.
 - [x] Show Jalali and Gregorian dates together in a circular calendar.
-- [x] Show a circular analog clock, styled with the website's green/gold palette.
+- [x] Show a circular analog clock. Use the app's independently approved palette, not the website's green/gold palette.
 - [x] Combine the “از عطر چای...” copy and the main introduction into one continuous text.
 - [x] About page: state that currently only quality products from Taksoo are offered.
 - [x] Tutorials: explain that the videos help customers make informed choices; open the tutorials section on the website.
 - [x] Remove Telephone as a Q&A response method in the app.
-- [x] Add an Exit button to the home screen and make the farewell action close the app rather than returning to its home route.
+- [ ] Keep a small, unobtrusive Exit icon on every app page. It opens the agreed farewell screen; actual exit happens only after “خدا به همراهت”.
 
 ## Remaining / verification
 - [ ] Verify the invitation URL and repair the Railway domain/deployment issue. The `invitation.html` page exists in the `chaysa-store` GitHub repository, but the live `chaysa.up.railway.app` address returned a Railway “Not Found / domain provisioned” page during testing. Do not silently switch customers to the backup deployment.
@@ -38,3 +38,51 @@
 - [x] Adopt the independent CHAYSA app palette: burgundy `#48213B` as the primary brand color, coral `#E85D75` for primary actions, blush pink `#F4A6A8` and lavender `#B9A0D8` for accents, and warm ivory `#FFF0E8` for page surfaces.
 - [x] Apply the palette consistently across the app theme, app bars, navigation accents, cards, borders, mascot accents, and supporting UI; keep the website's color scheme unchanged.
 - [x] Keep the approved CHAYSA logo artwork and its lettering unchanged; recolor only surrounding app UI and compatible decorative accents.
+
+
+## Authoritative approved decisions — source of truth (2026-11-15)
+
+This section supersedes any older checklist wording above when there is a conflict. Record a decision once, implement it once, and verify it before marking it complete. A requirement being recorded does not mean it has been implemented.
+
+### App scope and change control
+- Work on the Android app only. The website is frozen for this phase; do not deploy or edit the website unless Shahab explicitly authorizes it.
+- Do not merge PR #3 or modify `main` without Shahab's explicit permission.
+- Before each change, inspect the current branch, latest commit, existing implementation, and CI status. Reuse working code; do not repeat completed changes.
+- Mark an item complete only after code inspection and relevant tests/device verification. CI success proves only the checks and build that actually ran; it does not prove feature completeness.
+
+### Independent visual identity
+- App palette: burgundy `#48213B` primary; coral `#E85D75` primary actions; blush `#F4A6A8` and lavender `#B9A0D8` accents; warm ivory `#FFF0E8` surfaces.
+- Apply consistently across every app page and component. Keep the website's palette unchanged.
+- Preserve the approved CHAYSA logo artwork exactly. The app mark uses “CHAYSA” with a small, separate “App” at the lower-right; do not alter the approved logo lettering or artwork.
+
+### Chaysa cup companion
+- Lightweight, expressive cup mascot with visibly dimensional hands, palms, legs, and shoes; cheerful, lively, kind expression (never sad).
+- Present in a consistent corner position across pages. React naturally to customer actions, move toward the relevant area when appropriate, then return.
+- Persian Iranian speech must be clear and natural, with coordinated lip movement and body/face expression. Keep dialogue short, interruptible, and context-aware; do not add redundant speech bubbles when voice is clear.
+- The existing static/sad mascot is not considered complete. A passing APK build does not close this requirement.
+
+### Music
+- Never autoplay. Customer explicitly enables it.
+- Once enabled, music continues across page navigation. A single subtle control remains available on every page so the customer can stop it anywhere.
+- Persist the customer's last on/off choice for future visits, subject to Android audio/lifecycle behavior.
+- No separate Music item in “امکانات بیشتر”; avoid duplicate controls.
+
+### Navigation and layout
+- Keep the home page uncluttered, with no product list, prices, categories, or featured-product suggestions.
+- Keep the narrow, fixed bottom navigation limited to “خانه” and “محصولات”.
+- Search stays in a compact field with a magnifier at the top.
+- The right-edge vertical action rail uses compact buttons, each with a small icon above its label inside the same button. Tapping an action opens its content centrally. Avoid oversized icons and left-aligned placement.
+- “امکانات بیشتر” contains the relevant secondary actions, including “کارت پستال و دعوت‌نامه” and “پرسش و پاسخ”; do not create duplicate standalone controls.
+
+### Customer identity and external handoffs
+- First visit: ask for the customer's name through the agreed delicate tea-leaf interaction; allow skipping with ×. Save a supplied name locally and do not ask again on that device. If skipped, address the customer without a name.
+- Product browsing, selection, cart, and order details should remain in the app. On “ثبت سفارش”, hand off directly to the matching website order/checkout route while preserving the selected cart and details; never send the customer to the website home page or restart the flow.
+- “کارت پستال و دعوت‌نامه” is one app action that opens the corresponding website section. Creation/sharing tools belong on the website; do not build a duplicate creation tool in the app during this phase.
+
+### Q&A and exit
+- Q&A must be functional and connected to the shared backend, not a mock screen. Require first name, last name, Telegram username, and question. Keep the “@” fixed and separate; Telegram is the only reply channel; remove phone. Apply robust server-side abuse/spam/link filtering and specific validation messages.
+- Exit icon is available on every page. Tapping it only opens the agreed farewell screen. Actual exit occurs only after “خدا به همراهت”. Keep the agreed farewell copy and do not add a “برگشت به چایسا” button.
+
+### Quality gates
+- Prioritize security, privacy, stability, accessibility, mobile layout, and modest APK size. Do not represent server-side functionality as complete when it is only a local UI placeholder.
+- Before calling a release/installable build ready, verify the actual artifact exists, its download is available, and its build corresponds to the latest intended commit.
