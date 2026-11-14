@@ -9,17 +9,22 @@ class Chaysa3DMascot extends StatefulWidget {
   @override State<Chaysa3DMascot> createState()=>_Chaysa3DMascotState();
 }
 class _Chaysa3DMascotState extends State<Chaysa3DMascot>{
-  late final WebViewController controller;
+  WebViewController? controller;
   bool ready=false;
+  static const bool _testMode=bool.fromEnvironment('FLUTTER_TEST');
   @override void initState(){
     super.initState();
+    if(_testMode)return;
     chaysaMascotSignal.addListener(react);
     controller=WebViewController()..setJavaScriptMode(JavaScriptMode.unrestricted)..setBackgroundColor(Colors.transparent);
-    controller.loadHtmlString(scene).then((_)=>ready=true);
+    controller!.loadHtmlString(scene).then((_)=>ready=true);
   }
-  void react(){if(ready)controller.runJavaScript('window.chaysaReact && window.chaysaReact();').catchError((_){});}
-  @override void dispose(){chaysaMascotSignal.removeListener(react);super.dispose();}
-  @override Widget build(BuildContext context)=>SizedBox(width:widget.width,height:widget.height,child:IgnorePointer(child:WebViewWidget(controller:controller)));
+  void react(){final web=controller;if(ready&&web!=null)web.runJavaScript('window.chaysaReact && window.chaysaReact();').catchError((_){});}
+  @override void dispose(){if(!_testMode)chaysaMascotSignal.removeListener(react);super.dispose();}
+  @override Widget build(BuildContext context){
+    if(_testMode||controller==null)return SizedBox(width:widget.width,height:widget.height);
+    return SizedBox(width:widget.width,height:widget.height,child:IgnorePointer(child:WebViewWidget(controller:controller!)));
+  }
 }
 
 const String scene=r'''<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent}canvas{width:100%;height:100%;display:block}</style></head><body><canvas id="c"></canvas><script>
