@@ -32,3 +32,9 @@
 - Keep APK size modest; prefer optimized/vector or compressed assets and lazy loading.
 - Do not expose administrative panels or credentials in the customer app.
 - Product checkout continues on the website when the customer taps “تکمیل سفارش”.
+
+
+## Approved visual identity update — 2026-11-15
+- [x] Adopt the independent CHAYSA app palette: burgundy `#48213B` as the primary brand color, coral `#E85D75` for primary actions, blush pink `#F4A6A8` and lavender `#B9A0D8` for accents, and warm ivory `#FFF0E8` for page surfaces.
+- [x] Apply the palette consistently across the app theme, app bars, navigation accents, cards, borders, mascot accents, and supporting UI; keep the website's color scheme unchanged.
+- [x] Keep the approved CHAYSA logo artwork and its lettering unchanged; recolor only surrounding app UI and compatible decorative accents.
