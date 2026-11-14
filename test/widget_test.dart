@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:chaysa/main.dart';
+import 'package:chaysapp/main.dart';
 
 void main() {
   testWidgets('home screen shows CHAYSA brand and main navigation',
