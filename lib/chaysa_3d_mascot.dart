@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
@@ -11,7 +12,7 @@ class Chaysa3DMascot extends StatefulWidget {
 class _Chaysa3DMascotState extends State<Chaysa3DMascot>{
   WebViewController? controller;
   bool ready=false;
-  static const bool _testMode=bool.fromEnvironment('FLUTTER_TEST');
+  static final bool _testMode=Platform.environment.containsKey('FLUTTER_TEST');
   @override void initState(){
     super.initState();
     if(_testMode)return;
