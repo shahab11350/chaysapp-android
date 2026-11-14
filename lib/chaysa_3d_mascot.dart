@@ -19,7 +19,7 @@ class _Chaysa3DMascotState extends State<Chaysa3DMascot>{
   }
   void react(){if(ready)controller.runJavaScript('window.chaysaReact && window.chaysaReact();').catchError((_){});}
   @override void dispose(){chaysaMascotSignal.removeListener(react);super.dispose();}
-  @override Widget build(BuildContext context)=>SizedBox(width:widget.width,height:widget.height,child:WebViewWidget(controller:controller));
+  @override Widget build(BuildContext context)=>SizedBox(width:widget.width,height:widget.height,child:IgnorePointer(child:WebViewWidget(controller:controller)));
 }
 
 const String scene=r'''<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent}canvas{width:100%;height:100%;display:block}</style></head><body><canvas id="c"></canvas><script>
@@ -44,7 +44,7 @@ let s=t/1000,cy=s%20,mode=cy<7?'idle':cy<11?'wave':cy<15?'turn':'dance',k=mode==
 let bob=.04*Math.sin(s*2)+(mode==='dance'?.07*Math.abs(Math.sin(k*5)):0),yaw=mode==='turn'?k/4*Math.PI*2:mode==='dance'?.18*Math.sin(k*4):.06*Math.sin(s),root=mul(mul(T(0,1+bob,0),Y(yaw)),T(0,-1,0)),vp=mul(proj(.62,c.width/Math.max(1,c.height),.1,30),T(0,-1.12,-4.1));
 let ar=mode==='wave'?-.95+.5*Math.sin(k*7):mode==='dance'?-.48*Math.sin(k*5):.1*Math.sin(s*1.6),al=mode==='dance'?.5*Math.sin(k*5+Math.PI):.1*Math.sin(s*1.7),lr=mode==='dance'?.4*Math.sin(k*5):.04*Math.sin(s),ll=mode==='dance'?.4*Math.sin(k*5+Math.PI):-.04*Math.sin(s);
 function D(o,m,col){draw(o,m,col,vp);}D(plate,mul(root,mul(T(0,.52,0),S(.76,.09,.6))),C.lav);D(cup,mul(root,mul(T(0,1.13,0),S(.68,.52,.58))),C.ivory);D(rim,mul(root,mul(T(0,1.63,0),S(.68,.1,.58))),C.coral);D(handle,mul(root,mul(mul(T(.66,1.18,0),Y(Math.PI/2)),S(.4,.39,.4))),C.lav);
-function A(side,a){let p=mul(root,T(side*.53,1.3,0)),r=Z((side>0?-.78:.78)+a);D(limb,mul(p,mul(r,mul(T(0,.22,0),S(1,1,1)))),C.pink);D(ball,mul(p,mul(r,mul(T(0,.48,.01),S(.15,.15,.14)))),C.ivory);}A(-1,al);A(1,ar);
+function A(side,a){let p=mul(root,T(side*.53,1.3,0)),r=Z((side>0?-.78:.78)+a);D(limb,mul(p,mul(r,mul(T(0,.22,0),S(.85,.55,.85)))),C.pink);D(ball,mul(p,mul(r,mul(T(0,.48,.01),S(.15,.15,.14)))),C.ivory);}A(-1,al);A(1,ar);
 function L(side,a){let p=mul(root,T(side*.24,.67,0)),r=Z(a);D(limb,mul(p,mul(r,mul(T(0,-.18,0),S(.72,.72,.72)))),C.lav);D(shoe,mul(p,mul(r,mul(T(.04,-.42,.07),S(.23,.13,.28)))),C.burg);}L(-1,ll);L(1,lr);
 for(let x of [-.19,.19]){D(ball,mul(root,mul(T(x,1.28,.535),S(.065,.09,.045))),C.burg);D(ball,mul(root,mul(T(x-.018,1.31,.575),S(.018,.024,.012))),C.white);}
 for(let x of [-.32,.32])D(ball,mul(root,mul(T(x,1.02,.5),S(.105,.055,.035))),C.pink);
