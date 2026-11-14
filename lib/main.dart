@@ -159,51 +159,90 @@ class ChaysaMascot extends StatelessWidget{
 class ChaysaMascotPainter extends CustomPainter{
  ChaysaMascotPainter(this.surprised); final bool surprised;
  @override void paint(Canvas canvas,Size size){
-  final w=size.width,h=size.height; final center=w*.49;
-  final shadow=Paint()..color=forest.withOpacity(.13)..maskFilter=const MaskFilter.blur(BlurStyle.normal,5);
-  canvas.drawOval(Rect.fromCenter(center:Offset(center,h*.88),width:w*.66,height:h*.10),shadow);
-  // Small, visible arms and legs make the cup a complete character.
-  // Limbs are painted first so they naturally tuck behind the cup body.
-  final limb=Paint()..color=const Color(0xFFB9A0D8)..style=PaintingStyle.stroke..strokeWidth=w*.065..strokeCap=StrokeCap.round..strokeJoin=StrokeJoin.round;
-  final armLeft=Path()
-    ..moveTo(w*.19,h*.53)
-    ..cubicTo(w*.11,h*(surprised ? .49 : .58),w*(surprised ? .08 : .04),h*(surprised ? .36 : .67),w*(surprised ? .10 : .035),h*(surprised ? .32 : .72));
-  final armRight=Path()
-    ..moveTo(w*.70,h*.53)
-    ..cubicTo(w*.80,h*(surprised ? .48 : .59),w*(surprised ? .91 : .96),h*(surprised ? .40 : .68),w*(surprised ? .91 : .96),h*(surprised ? .34 : .73));
-  canvas.drawPath(armLeft,limb);
-  canvas.drawPath(armRight,limb);
-  final handPaint=Paint()..color=const Color(0xFFFFF0E8);
-  canvas.drawCircle(Offset(w*(surprised ? .10 : .035),h*(surprised ? .32 : .72)),w*.052,handPaint);
-  canvas.drawCircle(Offset(w*(surprised ? .91 : .96),h*(surprised ? .34 : .73)),w*.052,handPaint);
-  final leg=Paint()..color=const Color(0xFFB9A0D8)..strokeWidth=w*.065..strokeCap=StrokeCap.round;
+  final w=size.width,h=size.height,center=w*.49;
+  final rect=Rect.fromLTWH(0,0,w,h);
+  // Soft grounding shadow.
+  final ground=Paint()..color=burgundy.withOpacity(.15)..maskFilter=const MaskFilter.blur(BlurStyle.normal,5);
+  canvas.drawOval(Rect.fromCenter(center:Offset(center,h*.91),width:w*.62,height:h*.075),ground);
+
+  // Limbs are layered behind the cup. A shaded stroke gives them a rounded look.
+  final limb=Paint()
+   ..shader=const LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[Color(0xFFE8CFF2),Color(0xFFB9A0D8),Color(0xFF8F70B4)]).createShader(rect)
+   ..style=PaintingStyle.stroke..strokeWidth=w*.068..strokeCap=StrokeCap.round..strokeJoin=StrokeJoin.round;
+  final leftHand=Offset(w*(surprised?.105:.045),h*(surprised?.32:.70));
+  final rightHand=Offset(w*(surprised?.91:.955),h*(surprised?.34:.71));
+  final armLeft=Path()..moveTo(w*.19,h*.54)..cubicTo(w*.10,h*.55,w*.035,h*.48,leftHand.dx,leftHand.dy);
+  final armRight=Path()..moveTo(w*.70,h*.54)..cubicTo(w*.82,h*.56,w*.96,h*.48,rightHand.dx,rightHand.dy);
+  canvas.drawPath(armLeft,limb);canvas.drawPath(armRight,limb);
+
+  // Small palms with a highlight and two subtle finger marks.
+  void drawHand(Offset p,bool left){
+   final handRect=Rect.fromCenter(center:p,width:w*.105,height:w*.105);
+   canvas.drawOval(handRect,Paint()..color=const Color(0xFFE8C9B7));
+   canvas.drawOval(handRect.deflate(w*.012),Paint()..shader=const LinearGradient(begin:Alignment.topLeft,end:Alignment.bottomRight,colors:[Color(0xFFFFF0E8),Color(0xFFE8C9B7)]).createShader(handRect));
+   final finger=Paint()..color=const Color(0xFFB98582)..strokeWidth=w*.009..strokeCap=StrokeCap.round;
+   final sign=left?1.0:-1.0;
+   canvas.drawLine(Offset(p.dx-sign*w*.012,p.dy-w*.012),Offset(p.dx-sign*w*.018,p.dy+w*.012),finger);
+   canvas.drawLine(Offset(p.dx+sign*w*.010,p.dy-w*.008),Offset(p.dx+sign*w*.015,p.dy+w*.010),finger);
+  }
+  drawHand(leftHand,true);drawHand(rightHand,false);
+
+  // Legs and little shoes have separate highlights to read as dimensional forms.
+  final leg=Paint()..shader=const LinearGradient(colors:[Color(0xFFE8CFF2),Color(0xFF8F70B4)]).createShader(rect)..strokeWidth=w*.068..strokeCap=StrokeCap.round;
   canvas.drawLine(Offset(w*.34,h*.78),Offset(w*.32,h*.88),leg);
   canvas.drawLine(Offset(w*.57,h*.78),Offset(w*.59,h*.88),leg);
-  final shoe=Paint()..color=forest;
-  canvas.drawOval(Rect.fromCenter(center:Offset(w*.29,h*.89),width:w*.16,height:h*.075),shoe);
-  canvas.drawOval(Rect.fromCenter(center:Offset(w*.62,h*.89),width:w*.16,height:h*.075),shoe);
-  final handle=Paint()..shader=const LinearGradient(colors:[Color(0xFFFFF0E8),Color(0xFFB9A0D8),Color(0xFFF4A6A8)]).createShader(Rect.fromLTWH(w*.66,h*.34,w*.27,h*.39))..style=PaintingStyle.stroke..strokeWidth=w*.085;
-  canvas.drawOval(Rect.fromLTWH(w*.66,h*.36,w*.26,h*.36),handle);
-  final body=RRect.fromRectAndRadius(Rect.fromLTWH(w*.13,h*.28,w*.62,h*.53),Radius.circular(w*.16));
-  final cup=Paint()..shader=const LinearGradient(begin:Alignment.topLeft,end:Alignment.bottomRight,colors:[Color(0xFFFFF0E8),Color(0xFFF4A6A8),Color(0xFFB9A0D8)]).createShader(Rect.fromLTWH(w*.13,h*.28,w*.62,h*.53));
+  void drawShoe(Offset p){
+   final shoeRect=Rect.fromCenter(center:p,width:w*.19,height:h*.085);
+   canvas.drawOval(shoeRect,Paint()..color=burgundy);
+   canvas.drawOval(Rect.fromLTWH(shoeRect.left+w*.025,shoeRect.top+h*.012,shoeRect.width*.58,shoeRect.height*.28),Paint()..color=const Color(0xFFF4A6A8).withOpacity(.9));
+  }
+  drawShoe(Offset(w*.29,h*.89));drawShoe(Offset(w*.62,h*.89));
+
+  // Handle behind the cup body.
+  final handleRect=Rect.fromLTWH(w*.66,h*.35,w*.27,h*.37);
+  final handle=Paint()..shader=const LinearGradient(colors:[Color(0xFFFFF0E8),Color(0xFFB9A0D8),Color(0xFFF4A6A8)]).createShader(handleRect)..style=PaintingStyle.stroke..strokeWidth=w*.09;
+  canvas.drawOval(handleRect,handle);
+
+  // Cup body: soft shadow, warm ceramic gradient and a fine rim highlight.
+  final bodyRect=Rect.fromLTWH(w*.13,h*.28,w*.62,h*.53);
+  final body=RRect.fromRectAndRadius(bodyRect,Radius.circular(w*.16));
+  canvas.drawRRect(body,Paint()..color=burgundy.withOpacity(.12)..maskFilter=const MaskFilter.blur(BlurStyle.normal,3));
+  final cup=Paint()..shader=const LinearGradient(begin:Alignment.topLeft,end:Alignment.bottomRight,colors:[Color(0xFFFFFFFF),Color(0xFFFFE0E2),Color(0xFFE4D7F3)]).createShader(bodyRect);
   canvas.drawRRect(body,cup);
-  final rim=Paint()..color=const Color(0xFFB9A0D8)..style=PaintingStyle.stroke..strokeWidth=2;
-  canvas.drawOval(Rect.fromLTWH(w*.13,h*.25,w*.62,h*.12),rim);
-  final tea=Paint()..shader=const LinearGradient(colors:[Color(0xFF6B4326),Color(0xFFB77A35)]).createShader(Rect.fromLTWH(w*.18,h*.28,w*.52,h*.08));
-  canvas.drawOval(Rect.fromLTWH(w*.18,h*.28,w*.52,h*.075),tea);
-  final eye=Paint()..color=forest;
-  final eyeY=h*(surprised ? .49 : .52);
-  for(final x in [w*.32,w*.55]){canvas.drawCircle(Offset(x,eyeY),w*(surprised ? .036 : .027),eye);if(surprised)canvas.drawCircle(Offset(x-w*.009,eyeY-w*.012),w*.012,Paint()..color=Colors.white);}
-  final brow=Paint()..color=forest..strokeWidth=2.2..strokeCap=StrokeCap.round;
+  final shine=Paint()..shader=LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[Colors.white.withOpacity(.72),Colors.white.withOpacity(0)]).createShader(Rect.fromLTWH(w*.20,h*.31,w*.13,h*.40));
+  canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(w*.20,h*.31,w*.13,h*.40),Radius.circular(w*.06)),shine);
+  final rimRect=Rect.fromLTWH(w*.13,h*.25,w*.62,h*.12);
+  canvas.drawOval(rimRect,Paint()..color=const Color(0xFFB9A0D8)..style=PaintingStyle.stroke..strokeWidth=w*.018);
+  canvas.drawOval(Rect.fromLTWH(w*.18,h*.28,w*.52,h*.075),Paint()..shader=const LinearGradient(colors:[Color(0xFF6B4326),Color(0xFFB77A35)]).createShader(Rect.fromLTWH(w*.18,h*.28,w*.52,h*.08)));
+
+  // Friendly face: open eyes, lifted brows, rosy cheeks and a clear smile.
+  final eye=Paint()..color=burgundy;
+  final eyeY=h*(surprised?.49:.52);
+  for(final x in [w*.32,w*.55]){
+   canvas.drawOval(Rect.fromCenter(center:Offset(x,eyeY),width:w*.055,height:h*.075),eye);
+   canvas.drawCircle(Offset(x-w*.009,eyeY-h*.014),w*.014,Paint()..color=Colors.white);
+  }
+  final brow=Paint()..color=burgundy..strokeWidth=w*.018..strokeCap=StrokeCap.round;
   canvas.drawLine(Offset(w*.27,eyeY-h*.075),Offset(w*.37,eyeY-h*.09),brow);
   canvas.drawLine(Offset(w*.50,eyeY-h*.09),Offset(w*.60,eyeY-h*.075),brow);
-  final mouth=Paint()..color=const Color(0xFF8B4A36)..style=PaintingStyle.stroke..strokeWidth=2.5..strokeCap=StrokeCap.round;
-  if(surprised){canvas.drawOval(Rect.fromCenter(center:Offset(w*.44,h*.66),width:w*.075,height:h*.10),Paint()..color=const Color(0xFF8B4A36));}
-  else{canvas.drawArc(Rect.fromCenter(center:Offset(w*.44,h*.61),width:w*.18,height:h*.12),.15,math.pi-.3,false,mouth);}
-  final steam=Paint()..color=gold.withOpacity(.75)..style=PaintingStyle.stroke..strokeWidth=2..strokeCap=StrokeCap.round;
-  for(int i=0;i<2;i++){final path=Path()..moveTo(w*(.36+i*.16),h*.22)..cubicTo(w*(.29+i*.16),h*.15,w*(.44+i*.16),h*.11,w*(.37+i*.16),h*.045);canvas.drawPath(path,steam);}
-  final saucer=Paint()..color=const Color(0xFFB9A0D8).withOpacity(.8);
-  canvas.drawOval(Rect.fromCenter(center:Offset(center,h*.83),width:w*.72,height:h*.075),saucer);
+  final cheek=Paint()..color=coral.withOpacity(.26);
+  canvas.drawOval(Rect.fromCenter(center:Offset(w*.245,h*.61),width:w*.10,height:h*.055),cheek);
+  canvas.drawOval(Rect.fromCenter(center:Offset(w*.625,h*.61),width:w*.10,height:h*.055),cheek);
+  final smile=Paint()..color=const Color(0xFF8B4A36)..style=PaintingStyle.stroke..strokeWidth=w*.025..strokeCap=StrokeCap.round;
+  if(surprised){
+   canvas.drawOval(Rect.fromCenter(center:Offset(w*.44,h*.66),width:w*.07,height:h*.09),Paint()..color=const Color(0xFF8B4A36));
+   canvas.drawOval(Rect.fromCenter(center:Offset(w*.44,h*.685),width:w*.035,height:h*.025),Paint()..color=coral);
+  }else{
+   canvas.drawArc(Rect.fromCenter(center:Offset(w*.44,h*.61),width:w*.18,height:h*.12),.15,math.pi-.3,false,smile);
+  }
+
+  // Steam and saucer finish the silhouette.
+  final steam=Paint()..color=lavender.withOpacity(.85)..style=PaintingStyle.stroke..strokeWidth=w*.018..strokeCap=StrokeCap.round;
+  for(int i=0;i<2;i++){
+   final path=Path()..moveTo(w*(.36+i*.16),h*.22)..cubicTo(w*(.29+i*.16),h*.15,w*(.44+i*.16),h*.11,w*(.37+i*.16),h*.045);
+   canvas.drawPath(path,steam);
+  }
+  canvas.drawOval(Rect.fromCenter(center:Offset(center,h*.83),width:w*.72,height:h*.075),Paint()..color=lavender.withOpacity(.8));
  }
  @override bool shouldRepaint(covariant ChaysaMascotPainter old)=>old.surprised!=surprised;
 }
