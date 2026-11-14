@@ -9,7 +9,8 @@ void main() {
     expect(find.text('امکانات بیشتر'), findsOneWidget);
     expect(find.text('خانه'), findsOneWidget);
     expect(find.text('محصولات'), findsOneWidget);
-    expect(find.text('جست‌وجو'), findsNothing);
+    final navigation = tester.widget<NavigationBar>(find.byType(NavigationBar));
+    expect(navigation.destinations.length, 2);
     expect(find.text('بیشتر'), findsNothing);
     expect(find.text('دسته‌بندی محصولات'), findsNothing);
     expect(find.text('پیشنهادهای چایسا'), findsNothing);
