@@ -169,8 +169,8 @@ class ChaysaMascotPainter extends CustomPainter{
   final limb=Paint()
    ..shader=const LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[Color(0xFFE8CFF2),Color(0xFFB9A0D8),Color(0xFF8F70B4)]).createShader(rect)
    ..style=PaintingStyle.stroke..strokeWidth=w*.068..strokeCap=StrokeCap.round..strokeJoin=StrokeJoin.round;
-  final leftHand=Offset(w*(surprised?.105:.045),h*(surprised?.32:.70));
-  final rightHand=Offset(w*(surprised?.91:.955),h*(surprised?.34:.71));
+  final leftHand=Offset(w*(surprised ? .105 : .045),h*(surprised ? .32 : .70));
+  final rightHand=Offset(w*(surprised ? .91 : .955),h*(surprised ? .34 : .71));
   final armLeft=Path()..moveTo(w*.19,h*.54)..cubicTo(w*.10,h*.55,w*.035,h*.48,leftHand.dx,leftHand.dy);
   final armRight=Path()..moveTo(w*.70,h*.54)..cubicTo(w*.82,h*.56,w*.96,h*.48,rightHand.dx,rightHand.dy);
   canvas.drawPath(armLeft,limb);canvas.drawPath(armRight,limb);
@@ -217,7 +217,7 @@ class ChaysaMascotPainter extends CustomPainter{
 
   // Friendly face: open eyes, lifted brows, rosy cheeks and a clear smile.
   final eye=Paint()..color=burgundy;
-  final eyeY=h*(surprised?.49:.52);
+  final eyeY=h*(surprised ? .49 : .52);
   for(final x in [w*.32,w*.55]){
    canvas.drawOval(Rect.fromCenter(center:Offset(x,eyeY),width:w*.055,height:h*.075),eye);
    canvas.drawCircle(Offset(x-w*.009,eyeY-h*.014),w*.014,Paint()..color=Colors.white);
