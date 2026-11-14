@@ -42,6 +42,18 @@ jobs:
           }
           EOF
 
+      - name: Configure installable release signing
+        run: |
+          cat >> android/app/build.gradle.kts <<'EOF'
+          android {
+              buildTypes {
+                  getByName("release") {
+                      signingConfig = signingConfigs.getByName("debug")
+                  }
+              }
+          }
+          EOF
+
       - name: Install dependencies
         run: flutter pub get
 
@@ -53,6 +65,11 @@ jobs:
 
       - name: Build optimized arm64 release APK
         run: flutter build apk --release --target-platform android-arm64
+
+      - name: Verify APK signature
+        run: |
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
+          "$APKSIGNER" verify --verbose build/app/outputs/flutter-apk/app-release.apk
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
