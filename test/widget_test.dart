@@ -2,14 +2,17 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:chaysapp/main.dart';
 
 void main() {
-  testWidgets('home shows the CHAYSA sections and navigation', (tester) async {
+  testWidgets('home has a clean layout and only two bottom destinations', (tester) async {
     await tester.pumpWidget(const ChaysaApp());
     await tester.pump(const Duration(milliseconds: 100));
-    expect(find.text('فروشگاهی برای انتخاب‌های تازه'), findsOneWidget);
+    expect(find.textContaining('از عطر چای و دمنوش'), findsOneWidget);
+    expect(find.text('امکانات بیشتر'), findsOneWidget);
     expect(find.text('خانه'), findsOneWidget);
     expect(find.text('محصولات'), findsOneWidget);
-    expect(find.text('جست‌وجو'), findsOneWidget);
-    expect(find.text('بیشتر'), findsOneWidget);
+    expect(find.text('جست‌وجو'), findsNothing);
+    expect(find.text('بیشتر'), findsNothing);
+    expect(find.text('دسته‌بندی محصولات'), findsNothing);
+    expect(find.text('پیشنهادهای چایسا'), findsNothing);
   });
 
   test('embedded catalogue contains all 47 store products', () {
