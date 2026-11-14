@@ -1,707 +1,107 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:url_launcher/url_launcher.dart';
+import 'package:webview_flutter/webview_flutter.dart';
 
-void main() {
-  runApp(const ChaysaApp());
+void main()=>runApp(const ChaysaApp());
+const forest=Color(0xFF173B2B), green=Color(0xFF244B37), gold=Color(0xFFB99B55), paper=Color(0xFFF7F5EF), ink=Color(0xFF26372B), muted=Color(0xFF777777);
+const site='https://chaysa.up.railway.app/';
+const orderUrl='${site}products.html#products';
+const questionApi='https://black-mud-3a10.faryadereza.workers.dev/';
+const tracks=['c5f7a061-299b-4b1d-a8f4-06743f2aa292','bd6ae157-548b-4b59-a459-7a4b30d97352','69996b36-0658-42e4-8955-d05a9247e799','54319a6b-bb2b-4d49-a1bc-6e04ef23f887'];
+
+class ChaysaApp extends StatelessWidget { const ChaysaApp({super.key}); @override Widget build(BuildContext c)=>MaterialApp(title:'چایسا',debugShowCheckedModeBanner:false,theme:ThemeData(useMaterial3:true,scaffoldBackgroundColor:paper,colorScheme:ColorScheme.fromSeed(seedColor:forest,primary:forest),appBarTheme:const AppBarTheme(backgroundColor:forest,foregroundColor:Colors.white),inputDecorationTheme:InputDecorationTheme(filled:true,fillColor:Colors.white,border:OutlineInputBorder(borderRadius:BorderRadius.all(Radius.circular(13))))),home:const MainShell()); }
+
+class Product { const Product(this.category,this.name,this.code,this.price); final String category,name,code; final int price; String get priceText=>'${price.toString().replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'),(_)=>',')} تومان'; }
+const rawCatalog='''چای|چای نارگیل کیسه‌ای|1401008|479000
+چای|چای کوهی|1401029|745000
+چای|چای سبز و رزماری|1401034|799000
+چای|چای ماسالا|1403001|890000
+چای|چای کرن‌بری کیسه‌ای|1401025|639000
+چای|چای سبز و زیره کیسه‌ای|1401018|597000
+چای|چای سیلان و گل محمدی|1401028|1100000
+چای|چای اولانگ|1401026|1330000
+چای|چای سبز کیسه‌ای|1401017|239000
+چای|چای بهارنارنج کیسه‌ای|1401016|529000
+چای|چای سفید|1401022|879000
+چای|مخلوط چای سفید و سبز|1401021|849000
+چای|چای زعفرانی کیسه‌ای|1401014|877000
+چای|مخلوط چای سیاه و گیاه به‌لیمو|1401020|1147000
+چای|چای معطر وانیل کیسه‌ای|1401010|449000
+چای|مخلوط چای سبز و گیاه نعناع‌فلفلی|1401019|779000
+چای|چای سبز|1401013|599000
+چای|چای ترش کیسه‌ای|1401011|459700
+چای|چای سیاه کله‌مورچه|1401012|1190000
+چای|چای بلوبری کیسه‌ای|1401009|574900
+چای|چای معجون زعفرانی کیسه‌ای|1401005|890000
+چای|چای زنجبیل کیسه‌ای|1401006|419000
+چای|چای کلاسیک کیسه‌ای با عطر برگاموت|1401004|249000
+چای|چای هل کیسه‌ای|1401002|629000
+دمنوش|دمنوش آکاکلد هرب 012|1402014|697000
+دمنوش|دمنوش به 013|1402012|495000
+دمنوش|دمنوش ژینگو 011|1402011|897000
+دمنوش|دمنوش فنل فیت هرب 015|1402013|579000
+دمنوش|دمنوش هیکلد هرب 014|1402015|669000
+دمنوش|دمنوش زیرفون 007|1402008|639000
+دمنوش|دمنوش میوه‌های قرمز 008|1402007|979000
+دمنوش|دمنوش انرژی‌زا 002|1402005|679000
+دمنوش|دمنوش آرامش 001|1402004|599000
+دمنوش|دمنوش آویشن 004|1402003|549000
+دمنوش|دمنوش بابونه 005|1402002|379000
+دمنوش|دمنوش گزنه 003|1402001|359000
+دمنوش|دمنوش میوه‌های استوایی|1402017|1749000
+دمنوش|دمنوش فلفل|1402016|1470000
+ادویه|ادویه سوسیس|41090|550000
+ادویه|ادویه همبرگر|41089|630000
+ادویه|ادویه فلافل|41088|274700
+ادویه|ادویه پلویی|41079|570000
+ادویه|ادویه مراکشی|41096|497000
+ادویه|ادویه فرانسوی|41095|590000
+ادویه|ادویه جوجه‌کباب|41073|399700
+ادویه|ادویه تندوری|41072|439000
+ادویه|ادویه مکزیکی (تاکو)|41091|279700''';
+List<Product> fallbackCatalog()=>rawCatalog.split('\n').map((l){final p=l.split('|');return Product(p[0],p[1],p[2],int.parse(p[3]));}).toList();
+String fa(String s)=>s.replaceAll('0','۰').replaceAll('1','۱').replaceAll('2','۲').replaceAll('3','۳').replaceAll('4','۴').replaceAll('5','۵').replaceAll('6','۶').replaceAll('7','۷').replaceAll('8','۸').replaceAll('9','۹');
+Future<void> openUrl(String s) async { await launchUrl(Uri.parse(s),mode:LaunchMode.externalApplication); }
+
+class MainShell extends StatefulWidget { const MainShell({super.key}); @override State<MainShell> createState()=>_MainShellState(); }
+class _MainShellState extends State<MainShell>{
+ int tab=0,track=0; String category='همه',query=''; List<Product> products=fallbackCatalog(); bool synced=false; DateTime now=DateTime.now(); late Timer timer;
+ @override void initState(){super.initState();timer=Timer.periodic(const Duration(seconds:1),(_){if(mounted)setState(()=>now=DateTime.now());});sync();}
+ @override void dispose(){timer.cancel();super.dispose();}
+ Future<void> sync()async{final h=HttpClient()..connectionTimeout=const Duration(seconds:8);try{final req=await h.getUrl(Uri.parse('${site}products.html'));final res=await req.close().timeout(const Duration(seconds:12));if(res.statusCode!=200)return;final html=await res.transform(utf8.decoder).join();final found=<Product>[];for(final c in RegExp(r'<details class="card category-card">([\s\S]*?)</details>').allMatches(html)){final b=c.group(1)!;final cat=RegExp(r'<h3>(.*?)</h3>').firstMatch(b)?.group(1)??'';for(final m in RegExp(r'<div class="product-row">\s*<img[^>]*>\s*<div class="product-info">\s*<strong>(.*?)</strong>\s*<small>شناسه کالا:\s*(.*?)</small>\s*</div>\s*<b class="product-price">([^<]+)</b>\s*</div>').allMatches(b)){final price=int.tryParse(m.group(3)!.replaceAll(RegExp(r'[^0-9]'),''))??0;if(price>0)found.add(Product(cat,m.group(1)!,m.group(2)!,price));}}if(found.isNotEmpty&&mounted)setState((){products=found;synced=true;});}catch(_){}finally{h.close(force:true);}}
+ List<Product> get visible=>products.where((p)=>(category=='همه'||p.category==category)&&(query.isEmpty||p.name.contains(query)||p.code.contains(query)||p.category.contains(query))).toList();
+ void push(Widget p)=>Navigator.push(context,MaterialPageRoute(builder:(_)=>p));
+ @override Widget build(BuildContext c)=>Directionality(textDirection:TextDirection.rtl,child:Scaffold(appBar:AppBar(title:Row(children:[Image.asset('assets/chaysa_logo.png',width:100,height:46),const SizedBox(width:8),const Text('چایسا',style:TextStyle(fontSize:15,fontWeight:FontWeight.bold))]),actions:[IconButton(onPressed:()=>setState(()=>tab=2),icon:const Icon(Icons.search))]),body:IndexedStack(index:tab,children:[home(),productList(),searchPage(),more()]),bottomNavigationBar:NavigationBar(selectedIndex:tab,onDestinationSelected:(v)=>setState(()=>tab=v),backgroundColor:Colors.white,indicatorColor:const Color(0xFFE7DFC9),destinations:const [NavigationDestination(icon:Icon(Icons.home_outlined),label:'خانه'),NavigationDestination(icon:Icon(Icons.shopping_bag_outlined),label:'محصولات'),NavigationDestination(icon:Icon(Icons.search),label:'جست‌وجو'),NavigationDestination(icon:Icon(Icons.more_horiz),label:'بیشتر')])));
+ Widget title(String t,VoidCallback f)=>Row(children:[Expanded(child:Text(t,style:const TextStyle(color:forest,fontSize:17,fontWeight:FontWeight.w900))),TextButton(onPressed:f,child:const Text('مشاهده همه'))]);
+ Widget chip(String t,String emoji,Color color,VoidCallback f)=>Expanded(child:InkWell(onTap:f,borderRadius:BorderRadius.circular(15),child:Container(height:88,decoration:BoxDecoration(color:color,borderRadius:BorderRadius.circular(15)),child:Column(mainAxisAlignment:MainAxisAlignment.center,children:[Text(emoji,style:const TextStyle(fontSize:25)),Text(t,style:const TextStyle(color:forest,fontWeight:FontWeight.bold))]))));
+ Widget home()=>ListView(padding:const EdgeInsets.all(15),children:[Container(padding:const EdgeInsets.all(16),decoration:BoxDecoration(color:forest,border:Border.all(color:gold),borderRadius:BorderRadius.circular(22)),child:Column(children:[Row(mainAxisAlignment:MainAxisAlignment.spaceBetween,children:[_clock('تقویم چایسا','${fa('${now.year}/${now.month}/${now.day}')}'),_clock('ساعت محلی',fa('${now.hour.toString().padLeft(2,'0')}:${now.minute.toString().padLeft(2,'0')}:${now.second.toString().padLeft(2,'0')}'))]),const SizedBox(height:14),Image.asset('assets/chaysa_logo.png',height:88),const Text('چایسا',style:TextStyle(color:Colors.white,fontSize:25,fontWeight:FontWeight.bold)),const Text('فروشگاهی برای انتخاب‌های تازه',style:TextStyle(color:Color(0xFFEDE2C7)))])),const SizedBox(height:16),Container(padding:const EdgeInsets.all(18),decoration:BoxDecoration(gradient:const LinearGradient(colors:[Color(0xFFE5EADC),paper]),borderRadius:BorderRadius.circular(18)),child:const Text('از عطر چای و دمنوش تا طعم دل‌نشین ادویه',style:TextStyle(fontSize:18,color:forest,fontWeight:FontWeight.bold))),const SizedBox(height:18),title('دسته‌بندی محصولات',()=>setState(()=>tab=1)),Row(children:[chip('چای','🍵',const Color(0xFFE7EBDD),()=>setState((){category='چای';tab=1;})),const SizedBox(width:8),chip('دمنوش','🌿',const Color(0xFFF2E5D5),()=>setState((){category='دمنوش';tab=1;})),const SizedBox(width:8),chip('ادویه','🫙',const Color(0xFFF1E5C9),()=>setState((){category='ادویه';tab=1;}))]),const SizedBox(height:18),title('پیشنهادهای چایسا',()=>setState(()=>tab=1)),...products.take(4).map(card),const SizedBox(height:12),Card(child:ListTile(leading:const Icon(Icons.music_note,color:gold),title:const Text('موسیقی چایسا'),subtitle:Text('آهنگ ${fa('${track+1}')} از ۴'),trailing:const Icon(Icons.play_arrow),onTap:()=>push(MusicPage(initial:track)))),const SizedBox(height:12),const Text('از دوستان خود برای چشیدن طعم زندگی دعوت کنید',style:TextStyle(fontWeight:FontWeight.bold,color:forest,fontSize:16)),const Text('یک دعوت دوستانه برای تجربه طعم‌های تازه در چایسا'),FilledButton(onPressed:()=>push(const InvitePage()),child:const Text('ارسال دعوت‌نامه')),const SizedBox(height:12),title('درباره چایسا',()=>push(const AboutPage())),const Text('چایسا، فروشگاهی برای انتخاب‌های متنوع امروز و فردا؛ با نگاهی به فرصت‌های تازه در آینده.',style:TextStyle(height:1.9)),OutlinedButton(onPressed:()=>push(const QuestionPage()),child:const Text('پرسش از شما، پاسخ از ما')),const Center(child:Text('CHAYSA | چایسا',style:TextStyle(color:forest,fontWeight:FontWeight.bold)))]);
+ Widget _clock(String t,String v)=>Column(children:[Text(t,style:const TextStyle(color:Color(0xFFF0D58C),fontSize:10)),Text(v,style:const TextStyle(color:Colors.white,fontWeight:FontWeight.bold))]);
+ Widget card(Product p)=>Padding(padding:const EdgeInsets.only(bottom:8),child:Card(color:Colors.white,elevation:0,child:ListTile(onTap:()=>push(ProductPage(p)),leading:CircleAvatar(backgroundColor:const Color(0xFFE5EADC),child:Text(p.category=='چای'?'🍵':p.category=='دمنوش'?'🌿':'🫙')),title:Text(p.name,style:const TextStyle(fontWeight:FontWeight.bold)),subtitle:Text('شناسه کالا: ${p.code}',style:const TextStyle(fontSize:11)),trailing:Text(p.priceText,style:const TextStyle(color:forest,fontWeight:FontWeight.bold)))));
+ Widget filters()=>SingleChildScrollView(scrollDirection:Axis.horizontal,child:Row(children:['همه','چای','دمنوش','ادویه'].map((v)=>Padding(padding:const EdgeInsets.only(left:6),child:ChoiceChip(label:Text(v),selected:category==v,onSelected:(_)=>setState(()=>category=v)))).toList()));
+ Widget productList()=>Column(children:[Padding(padding:const EdgeInsets.all(15),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[const Text('محصولات چایسا',style:TextStyle(fontSize:22,fontWeight:FontWeight.bold,color:forest)),const Text('انتخابی تازه برای هر سلیقه'),const SizedBox(height:10),filters(),Text('${fa('${visible.length}')} محصول · ${synced?'همگام با فروشگاه':'فهرست ذخیره‌شده'}',style:const TextStyle(fontSize:11,color:muted))])),Expanded(child:ListView(padding:const EdgeInsets.symmetric(horizontal:15),children:visible.map(card).toList()))]);
+ Widget searchPage()=>Column(children:[Padding(padding:const EdgeInsets.all(15),child:Column(children:[const Text('جست‌وجو در چایسا',style:TextStyle(fontSize:22,color:forest,fontWeight:FontWeight.bold)),TextField(onChanged:(v)=>setState(()=>query=v),decoration:const InputDecoration(prefixIcon:Icon(Icons.search),hintText:'نام محصول یا شناسه کالا')),const SizedBox(height:8),filters()])),Expanded(child:ListView(padding:const EdgeInsets.symmetric(horizontal:15),children:visible.isEmpty?[const Text('نتیجه‌ای پیدا نشد.')]:visible.map(card).toList()))]);
+ Widget more()=>ListView(padding:const EdgeInsets.all(15),children:[const Text('بیشتر درباره چایسا',style:TextStyle(fontSize:22,color:forest,fontWeight:FontWeight.bold)),_more(Icons.storefront,'درباره چایسا',()=>push(const AboutPage())),_more(Icons.question_answer,'پرسش از شما، پاسخ از ما',()=>push(const QuestionPage())),_more(Icons.card_giftcard,'دعوت دوستان',()=>push(const InvitePage())),_more(Icons.ondemand_video,'فیلم‌های آموزشی',()=>push(const TutorialsPage())),_more(Icons.music_note,'موسیقی چایسا',()=>push(const MusicPage())),_more(Icons.contact_support,'راه‌های ارتباطی',()=>push(const QuestionPage())),_more(Icons.exit_to_app,'خروج از فروشگاه',()=>push(const ExitPage()))]);
+ Widget _more(IconData i,String t,VoidCallback f)=>Card(color:Colors.white,child:ListTile(leading:Icon(i,color:gold),title:Text(t),trailing:const Icon(Icons.chevron_left),onTap:f));
 }
 
-const Color cream = Color(0xFFFFF8EA);
-const Color leafGreen = Color(0xFF579B70);
-const Color pistachio = Color(0xFF8BCB88);
-const Color sunny = Color(0xFFF6C85F);
-const Color coral = Color(0xFFF5A6A6);
-const Color sky = Color(0xFF8ECFE0);
-const Color ink = Color(0xFF49382C);
+class ProductPage extends StatelessWidget{const ProductPage(this.p,{super.key});final Product p;@override Widget build(BuildContext c)=>Directionality(textDirection:TextDirection.rtl,child:Scaffold(appBar:AppBar(title:const Text('جزئیات محصول')),body:ListView(padding:const EdgeInsets.all(20),children:[Center(child:Text(p.category=='چای'?'🍵':p.category=='دمنوش'?'🌿':'🫙',style:const TextStyle(fontSize:80))),Text(p.name,style:const TextStyle(fontSize:23,color:forest,fontWeight:FontWeight.bold)),Text('دسته‌بندی: ${p.category}'),Text('شناسه کالا: ${p.code}'),Text(p.priceText,style:const TextStyle(fontSize:20,color:forest,fontWeight:FontWeight.bold)),const SizedBox(height:18),const Text('برای تکمیل سفارش، وارد بخش ثبت سفارش سایت چایسا می‌شوید. ثبت نهایی سفارش و ادامهٔ فرایند در سایت انجام می‌شود.',style:TextStyle(height:1.9)),const SizedBox(height:14),FilledButton.icon(onPressed:()=>openUrl(orderUrl),icon:const Icon(Icons.open_in_new),label:const Text('تکمیل سفارش در سایت چایسا'))])));}
+class AboutPage extends StatelessWidget{const AboutPage({super.key});@override Widget build(BuildContext c)=>const InfoPage('درباره چایسا',['چایسا، فروشگاهی برای انتخاب‌های متنوع امروز و فردا؛ با نگاهی به فرصت‌های تازه در آینده.','از عطر چای و دمنوش تا طعم دل‌نشین ادویه؛ چایسا تلاش می‌کند انتخاب‌های تازه و متنوعی پیش روی شما بگذارد.']);}
+class TutorialsPage extends StatelessWidget{const TutorialsPage({super.key});@override Widget build(BuildContext c)=>const InfoPage('فیلم‌های آموزشی چایسا',['آموزش و آشنایی بیشتر با محصولات','در این بخش، ویدئوهای آموزشی مرتبط با محصولات چایسا قرار می‌گیرند.','فیلم‌های آموزشی به‌زودی در این صفحه قرار می‌گیرند.']);}
+class InfoPage extends StatelessWidget{const InfoPage(this.title,this.lines,{super.key});final String title;final List<String> lines;@override Widget build(BuildContext c)=>Directionality(textDirection:TextDirection.rtl,child:Scaffold(appBar:AppBar(title:Text(title)),body:ListView(padding:const EdgeInsets.all(22),children:lines.map((s)=>Padding(padding:const EdgeInsets.only(bottom:14),child:Text(s,style:const TextStyle(fontSize:16,height:2)))).toList())));}
 
-class ChaysaApp extends StatelessWidget {
-  const ChaysaApp({super.key});
+class MusicPage extends StatefulWidget{const MusicPage({super.key,this.initial=0});final int initial;@override State<MusicPage> createState()=>_MusicPageState();}
+class _MusicPageState extends State<MusicPage>{late int n;late WebViewController web;@override void initState(){super.initState();n=widget.initial;load();}void load(){web=WebViewController()..setJavaScriptMode(JavaScriptMode.unrestricted)..loadRequest(Uri.parse('https://suno.com/embed/${tracks[n]}?autoplay=1'));}void select(int v)=>setState((){n=(v+4)%4;load();});@override Widget build(BuildContext c)=>Directionality(textDirection:TextDirection.rtl,child:Scaffold(appBar:AppBar(title:const Text('موسیقی چایسا')),body:ListView(padding:const EdgeInsets.all(15),children:[const Text('چهار قطعهٔ موسیقی چایسا',style:TextStyle(fontSize:18,color:forest,fontWeight:FontWeight.bold)),Container(height:180,margin:const EdgeInsets.symmetric(vertical:14),clipBehavior:Clip.antiAlias,decoration:BoxDecoration(borderRadius:BorderRadius.circular(12)),child:WebViewWidget(controller:web)),Row(mainAxisAlignment:MainAxisAlignment.spaceBetween,children:[IconButton(onPressed:()=>select(n-1),icon:const Icon(Icons.skip_previous)),Text('آهنگ ${fa('${n+1}')} از ۴'),IconButton(onPressed:()=>select(n+1),icon:const Icon(Icons.skip_next))]),...List.generate(4,(i)=>ListTile(title:Text('آهنگ ${fa('${i+1}')}'),leading:const Icon(Icons.music_note,color:gold),selected:i==n,onTap:()=>select(i)))])));}}
 
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      title: 'چایساپ',
-      theme: ThemeData(
-        useMaterial3: true,
-        scaffoldBackgroundColor: cream,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: leafGreen,
-          primary: leafGreen,
-          surface: cream,
-        ),
-        fontFamily: 'Roboto',
-        appBarTheme: const AppBarTheme(
-          backgroundColor: cream,
-          foregroundColor: ink,
-          centerTitle: false,
-          elevation: 0,
-        ),
-      ),
-      home: const MainShell(),
-    );
-  }
-}
+class QuestionPage extends StatefulWidget{const QuestionPage({super.key});@override State<QuestionPage> createState()=>_QuestionState();}
+class _QuestionState extends State<QuestionPage>{final q=TextEditingController(),contact=TextEditingController();String method='تلفن',status='';bool busy=false;@override void dispose(){q.dispose();contact.dispose();super.dispose();}Future<void> send()async{if(q.text.trim().isEmpty||contact.text.trim().isEmpty){setState(()=>status='لطفاً متن سؤال و راه دریافت پاسخ را کامل کن.');return;}setState((){busy=true;status='در حال ارسال...';});try{final h=HttpClient();final r=await h.postUrl(Uri.parse(questionApi));r.headers.contentType=ContentType.json;r.write(jsonEncode({'message':'درخواست جدید از اپلیکیشن چایسا\n\nمتن سؤال یا درخواست:\n${q.text.trim()}\n\nروش دریافت پاسخ: $method\nشماره یا شناسه: ${contact.text.trim()}'}));final res=await r.close();final body=jsonDecode(await res.transform(utf8.decoder).join());h.close();if(res.statusCode<200||res.statusCode>=300||body['ok']!=true)throw Exception();setState((){status='درخواستت با موفقیت ثبت شد. همکاران چایسا پاسخ رو از راه انتخابی‌ات ارسال می‌کنن.';q.clear();contact.clear();});}catch(_){setState(()=>status='ارسال ناموفق بود؛ اتصال اینترنت را بررسی کن و دوباره تلاش کن.');}finally{if(mounted)setState(()=>busy=false);}}@override Widget build(BuildContext c)=>Directionality(textDirection:TextDirection.rtl,child:Scaffold(appBar:AppBar(title:const Text('پرسش از شما، پاسخ از ما')),body:ListView(padding:const EdgeInsets.all(18),children:[const Text('سؤال، ابهام یا پیشنهادت رو برامون بنویس. همکاران چایسا بررسی می‌کنن و از راه ارتباطی انتخابی‌ات پاسخ می‌دن.',style:TextStyle(height:1.9)),const SizedBox(height:15),TextField(controller:q,maxLength:2000,maxLines:4,decoration:const InputDecoration(labelText:'متن سؤال یا درخواست')),const SizedBox(height:12),const Text('روش دریافت پاسخ'),Wrap(spacing:6,children:['تلفن','تلگرام','روبیکا','بله','اینستاگرام'].map((m)=>ChoiceChip(label:Text(m),selected:method==m,onSelected:(_)=>setState(()=>method=m))).toList()),const SizedBox(height:12),TextField(controller:contact,decoration:InputDecoration(labelText:method=='تلفن'?'شماره تلفن':'شماره یا شناسه $method')),const SizedBox(height:10),const Text('اطلاعات شما نزد چایسا محفوظ می‌مونه و فقط برای پاسخ‌گویی به همین درخواست استفاده می‌شه.',style:TextStyle(fontSize:12,color:muted,height:1.8)),const SizedBox(height:12),FilledButton(onPressed:busy?null:send,child:Text(busy?'در حال ارسال...':'ارسال درخواست')),if(status.isNotEmpty)Text(status,textAlign:TextAlign.center,style:const TextStyle(height:1.8))])));}}
 
-class Product {
-  const Product({
-    required this.name,
-    required this.category,
-    required this.description,
-    required this.priceLabel,
-    required this.color,
-    required this.symbol,
-  });
+const inviteText={'luxury':'با سلیقه‌ای از جنس آرامش، به دنیای عطرها و طعم‌های منتخب چایسا دعوتی. امیدواریم این همراهی برایت دل‌نشین و به‌یادماندنی باشد.','friendly':'گفتیم یک گوشه دنج از دنیای چایسا را با تو قسمت کنیم. بیا تا از عطر چای و طعم لحظه‌های خوب، کنار هم لذت ببریم.','art':'گاهی یک عطر، پنجره‌ای به خاطره‌ای دور است؛ و گاهی یک فنجان، آغاز یک روایت تازه. به روایت چایسا خوش آمدی.','religious':'امیدواریم روزگارت سرشار از آرامش، تندرستی و برکت باشد. خوشحالیم که می‌توانیم گوشه‌ای از لحظه‌های خوبت را با چایسا همراه شویم.','mystic':'در میان شتاب روزگار، گاهی یک مکث کوتاه کافی‌ست؛ یک عطر، یک فنجان، و بازگشت به روشنایی درون. به خلوت دل‌نشین چایسا دعوتی.','humor':'ورود به چایسا ممکن است باعث لبخند، انتخاب‌های خوشمزه و دلتنگی برای یک فنجان دیگر شود! مسئولیت این اتفاقات با خودت؛ ما فقط دعوتت کردیم.'};
+const inviteLabels={'luxury':'لوکس و رسمی','friendly':'صمیمی و دوستانه','art':'هنری و شاعرانه','religious':'مذهبی و معنوی','mystic':'عارفانه و تأمل‌برانگیز','humor':'طنز و شوخ‌طبعانه'};
+class InvitePage extends StatefulWidget{const InvitePage({super.key});@override State<InvitePage> createState()=>_InviteState();}
+class _InviteState extends State<InvitePage>{final name=TextEditingController(),family=TextEditingController(),title=TextEditingController();String style='luxury',link='',message='';@override void dispose(){name.dispose();family.dispose();title.dispose();super.dispose();}void make(){if(name.text.trim().isEmpty)return;final params={'name':name.text.trim(),'style':style};if(family.text.trim().isNotEmpty)params['surname']=family.text.trim();if(title.text.trim().isNotEmpty)params['title']=title.text.trim();link=Uri.parse('${site}invitation.html').replace(queryParameters:params).toString();final full=[name.text.trim(),family.text.trim()].where((x)=>x.isNotEmpty).join(' ');final greeting=title.text.trim().isEmpty?full:'$full، ${title.text.trim()}';message='سلام $greeting 🌿\n\n${inviteText[style]}\n\nخوشحال می‌شویم مهمان دنیای چایسا باشی:\n$link\n\nبا مهر، چایسا';setState((){});}@override Widget build(BuildContext c)=>Directionality(textDirection:TextDirection.rtl,child:Scaffold(appBar:AppBar(title:const Text('ساخت دعوت‌نامه اختصاصی')),body:ListView(padding:const EdgeInsets.all(18),children:[const Text('برای هر دوست، یک دعوت با نام و حال‌وهوای دلخواهت بساز. بدون نیاز به ربات یا تنظیمات اضافی.',style:TextStyle(height:1.9)),TextField(controller:name,decoration:const InputDecoration(labelText:'نام مخاطب *')),TextField(controller:family,decoration:const InputDecoration(labelText:'نام خانوادگی (اختیاری)')),TextField(controller:title,decoration:const InputDecoration(labelText:'خطاب دلخواه (اختیاری)')),const SizedBox(height:12),DropdownButtonFormField(value:style,items:inviteLabels.entries.map((e)=>DropdownMenuItem(value:e.key,child:Text(e.value))).toList(),onChanged:(v)=>setState(()=>style=v??'luxury')),const SizedBox(height:12),FilledButton(onPressed:make,child:const Text('ساخت دعوت‌نامه')),if(link.isNotEmpty)...[const Text('لینک اختصاصی مخاطب'),SelectableText(link),OutlinedButton(onPressed:()=>Clipboard.setData(ClipboardData(text:link)),child:const Text('کپی لینک')),const Text('متن آماده برای ارسال'),SelectableText(message),FilledButton(onPressed:()=>Clipboard.setData(ClipboardData(text:message)),child:const Text('کپی متن کامل دعوت‌نامه')),OutlinedButton(onPressed:()=>openUrl('https://t.me/share/url?url=${Uri.encodeComponent(link)}&text=${Uri.encodeComponent(message)}'),child:const Text('ارسال از طریق تلگرام')),const Text('اطلاعات حساس را در لینک دعوت‌نامه وارد نکن.',style:TextStyle(fontSize:11,color:muted))]])));}}
 
-  final String name;
-  final String category;
-  final String description;
-  final String priceLabel;
-  final Color color;
-  final String symbol;
-}
-
-const List<String> categories = [
-  'همه',
-  'چای و دمنوش',
-  'خوراکی',
-  'لوازم پذیرایی',
-  'هدیه',
-];
-
-const List<Product> sampleProducts = [
-  Product(
-    name: 'چای بهاره',
-    category: 'چای و دمنوش',
-    description: 'چای خوش‌عطر برای لحظه‌های آرام روز. این مورد فعلاً نمونه نمایشی است.',
-    priceLabel: 'اطلاعات قیمت به‌زودی',
-    color: pistachio,
-    symbol: '🍃',
-  ),
-  Product(
-    name: 'دمنوش گل‌گاوزبان',
-    category: 'چای و دمنوش',
-    description: 'یک انتخاب خوش‌رنگ و دلنشین برای عصرهای آرام. این مورد فعلاً نمونه نمایشی است.',
-    priceLabel: 'اطلاعات قیمت به‌زودی',
-    color: coral,
-    symbol: '🌺',
-  ),
-  Product(
-    name: 'بیسکویت کره‌ای',
-    category: 'خوراکی',
-    description: 'همراهی شیرین برای یک فنجان چای. این مورد فعلاً نمونه نمایشی است.',
-    priceLabel: 'اطلاعات قیمت به‌زودی',
-    color: sunny,
-    symbol: '🍪',
-  ),
-  Product(
-    name: 'فنجان پذیرایی',
-    category: 'لوازم پذیرایی',
-    description: 'برای زیباتر کردن لحظه‌های پذیرایی. این مورد فعلاً نمونه نمایشی است.',
-    priceLabel: 'اطلاعات قیمت به‌زودی',
-    color: sky,
-    symbol: '☕',
-  ),
-];
-
-class MainShell extends StatefulWidget {
-  const MainShell({super.key});
-
-  @override
-  State<MainShell> createState() => _MainShellState();
-}
-
-class _MainShellState extends State<MainShell> {
-  int selectedTab = 0;
-  String selectedCategory = 'همه';
-  String searchText = '';
-
-  List<Product> get visibleProducts {
-    return sampleProducts.where((product) {
-      final matchesCategory =
-          selectedCategory == 'همه' || product.category == selectedCategory;
-      final query = searchText.trim();
-      final matchesSearch = query.isEmpty ||
-          product.name.contains(query) ||
-          product.category.contains(query);
-      return matchesCategory && matchesSearch;
-    }).toList();
-  }
-
-  void openProduct(Product product) {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => ProductDetailsPage(product: product),
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final pages = [
-      _homePage(),
-      _categoriesPage(),
-      _searchPage(),
-      _morePage(),
-    ];
-
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Scaffold(
-        appBar: AppBar(
-          title: const BrandMark(),
-          actions: [
-            IconButton(
-              tooltip: 'جست‌وجو',
-              onPressed: () => setState(() => selectedTab = 2),
-              icon: const Icon(Icons.search_rounded),
-            ),
-            const SizedBox(width: 8),
-          ],
-        ),
-        body: IndexedStack(
-          index: selectedTab,
-          children: pages,
-        ),
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: selectedTab,
-          onDestinationSelected: (index) {
-            setState(() => selectedTab = index);
-          },
-          backgroundColor: Colors.white,
-          indicatorColor: pistachio.withValues(alpha: 0.35),
-          destinations: const [
-            NavigationDestination(
-              icon: Icon(Icons.home_outlined),
-              selectedIcon: Icon(Icons.home_rounded),
-              label: 'خانه',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.grid_view_rounded),
-              label: 'دسته‌ها',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.search_rounded),
-              label: 'جست‌وجو',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.more_horiz_rounded),
-              label: 'بیشتر',
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _homePage() {
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(18, 8, 18, 28),
-      children: [
-        Container(
-          padding: const EdgeInsets.all(22),
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              begin: Alignment.topRight,
-              end: Alignment.bottomLeft,
-              colors: [Color(0xFFFFE7A8), Color(0xFFFFF0D5)],
-            ),
-            borderRadius: BorderRadius.circular(26),
-          ),
-          child: const Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'یک فنجان حالِ خوب',
-                style: TextStyle(
-                  color: ink,
-                  fontSize: 23,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-              SizedBox(height: 8),
-              Text(
-                'فروشگاهی برای طعم‌های تازه',
-                style: TextStyle(color: ink, fontSize: 15),
-              ),
-              SizedBox(height: 18),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: Text('🍵', style: TextStyle(fontSize: 52)),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 24),
-        _sectionHeading('دسته‌بندی‌ها', onTap: () {
-          setState(() => selectedTab = 1);
-        }),
-        const SizedBox(height: 12),
-        SizedBox(
-          height: 104,
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            itemCount: categories.length - 1,
-            separatorBuilder: (_, __) => const SizedBox(width: 10),
-            itemBuilder: (context, index) {
-              final category = categories[index + 1];
-              final colors = [pistachio, coral, sky, sunny];
-              final symbols = ['🍃', '🍯', '☕', '🎁'];
-              return _CategoryTile(
-                title: category,
-                color: colors[index],
-                symbol: symbols[index],
-                onTap: () {
-                  setState(() {
-                    selectedCategory = category;
-                    selectedTab = 1;
-                  });
-                },
-              );
-            },
-          ),
-        ),
-        const SizedBox(height: 24),
-        _sectionHeading('پیشنهادهای چایسا', onTap: () {
-          setState(() => selectedTab = 1);
-        }),
-        const SizedBox(height: 12),
-        ...sampleProducts.take(3).map(
-              (product) => Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: ProductTile(
-                  product: product,
-                  onTap: () => openProduct(product),
-                ),
-              ),
-            ),
-        const SizedBox(height: 8),
-        const _Notice(
-          text: 'این نسخه، نمونه اولیه برای بررسی ظاهر و مسیرهای اپ است؛ محصولات و قیمت‌ها هنوز به فروشگاه واقعی متصل نیستند.',
-        ),
-      ],
-    );
-  }
-
-  Widget _categoriesPage() {
-    return ListView(
-      padding: const EdgeInsets.all(18),
-      children: [
-        const Text(
-          'دسته‌بندی محصولات',
-          style: TextStyle(fontSize: 21, fontWeight: FontWeight.w800, color: ink),
-        ),
-        const SizedBox(height: 14),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: categories.map((category) {
-            final selected = selectedCategory == category;
-            return ChoiceChip(
-              label: Text(category),
-              selected: selected,
-              onSelected: (_) => setState(() => selectedCategory = category),
-              selectedColor: pistachio,
-              backgroundColor: Colors.white,
-              labelStyle: TextStyle(
-                color: ink,
-                fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-              ),
-            );
-          }).toList(),
-        ),
-        const SizedBox(height: 16),
-        ...visibleProducts.map(
-          (product) => Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: ProductTile(
-              product: product,
-              onTap: () => openProduct(product),
-            ),
-          ),
-        ),
-        if (visibleProducts.isEmpty)
-          const _Notice(text: 'در این دسته هنوز محصولی برای نمایش نداریم.'),
-      ],
-    );
-  }
-
-  Widget _searchPage() {
-    return ListView(
-      padding: const EdgeInsets.all(18),
-      children: [
-        const Text(
-          'جست‌وجو در چایسا',
-          style: TextStyle(fontSize: 21, fontWeight: FontWeight.w800, color: ink),
-        ),
-        const SizedBox(height: 14),
-        TextField(
-          onChanged: (value) => setState(() => searchText = value),
-          decoration: InputDecoration(
-            hintText: 'نام محصول یا دسته‌بندی را بنویسید',
-            prefixIcon: const Icon(Icons.search_rounded),
-            filled: true,
-            fillColor: Colors.white,
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(18),
-              borderSide: BorderSide.none,
-            ),
-          ),
-        ),
-        const SizedBox(height: 16),
-        ...visibleProducts.map(
-          (product) => Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: ProductTile(
-              product: product,
-              onTap: () => openProduct(product),
-            ),
-          ),
-        ),
-        if (visibleProducts.isEmpty)
-          const _Notice(text: 'نتیجه‌ای پیدا نشد. عبارت دیگری را امتحان کنید.'),
-      ],
-    );
-  }
-
-  Widget _morePage() {
-    return ListView(
-      padding: const EdgeInsets.all(18),
-      children: [
-        const Text(
-          'بیشتر درباره چایسا',
-          style: TextStyle(fontSize: 21, fontWeight: FontWeight.w800, color: ink),
-        ),
-        const SizedBox(height: 14),
-        _MoreTile(
-          icon: Icons.storefront_outlined,
-          title: 'درباره چایسا',
-          subtitle: 'آشنایی با فروشگاه و داستان ما',
-          onTap: () => _showInfo('درباره چایسا',
-              'چایسا؛ فروشگاهی برای طعم‌های تازه. متن معرفی نهایی در مرحله اتصال محتوای واقعی اضافه می‌شود.'),
-        ),
-        _MoreTile(
-          icon: Icons.question_answer_outlined,
-          title: 'پرسش و پاسخ',
-          subtitle: 'پاسخ پرسش‌های شما',
-          onTap: () => _showInfo('پرسش و پاسخ',
-              'بخش پرسش و پاسخ در این نسخه نمایشی است و در مرحله بعد به سامانه پاسخ‌گویی متصل می‌شود.'),
-        ),
-        _MoreTile(
-          icon: Icons.card_giftcard_outlined,
-          title: 'دعوت دوستان',
-          subtitle: 'چایسا را به دوستانتان معرفی کنید',
-          onTap: () => _showInfo('دعوت دوستان',
-              'امکان ساخت و اشتراک‌گذاری دعوت‌نامه در نسخه بعدی فعال خواهد شد.'),
-        ),
-        _MoreTile(
-          icon: Icons.support_agent_rounded,
-          title: 'راه‌های ارتباطی',
-          subtitle: 'ارتباط با تیم چایسا',
-          onTap: () => _showInfo('راه‌های ارتباطی',
-              'اطلاعات تماس رسمی پس از دریافت نشانی‌های تأییدشده اضافه می‌شود.'),
-        ),
-        const SizedBox(height: 12),
-        const _Notice(
-          text: 'ثبت سفارش و پرداخت همچنان در سایت فروشگاه انجام می‌شود. اتصال دکمه سفارش به صفحه محصول، پس از دریافت نشانی‌های واقعی انجام خواهد شد.',
-        ),
-      ],
-    );
-  }
-
-  Widget _sectionHeading(String title, {required VoidCallback onTap}) {
-    return Row(
-      children: [
-        Expanded(
-          child: Text(
-            title,
-            style: const TextStyle(
-              fontSize: 19,
-              fontWeight: FontWeight.w800,
-              color: ink,
-            ),
-          ),
-        ),
-        TextButton(onPressed: onTap, child: const Text('مشاهده همه')),
-      ],
-    );
-  }
-
-  void _showInfo(String title, String message) {
-    showDialog<void>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(title),
-        content: Text(message),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('متوجه شدم'),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class BrandMark extends StatelessWidget {
-  const BrandMark({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return const Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(Icons.spa_rounded, color: leafGreen, size: 27),
-        SizedBox(width: 7),
-        Text(
-          'CHAYSA',
-          style: TextStyle(
-            color: ink,
-            fontSize: 20,
-            fontWeight: FontWeight.w900,
-            letterSpacing: 1.1,
-          ),
-        ),
-        SizedBox(width: 7),
-        Text(
-          'چایساپ',
-          style: TextStyle(
-            color: leafGreen,
-            fontSize: 13,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _CategoryTile extends StatelessWidget {
-  const _CategoryTile({
-    required this.title,
-    required this.color,
-    required this.symbol,
-    required this.onTap,
-  });
-
-  final String title;
-  final Color color;
-  final String symbol;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      borderRadius: BorderRadius.circular(20),
-      onTap: onTap,
-      child: Container(
-        width: 132,
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.42),
-          borderRadius: BorderRadius.circular(20),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(symbol, style: const TextStyle(fontSize: 25)),
-            Text(
-              title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: ink,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class ProductTile extends StatelessWidget {
-  const ProductTile({super.key, required this.product, required this.onTap});
-
-  final Product product;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(20),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(20),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Row(
-            children: [
-              Container(
-                width: 76,
-                height: 76,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: product.color.withValues(alpha: 0.45),
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Text(product.symbol, style: const TextStyle(fontSize: 34)),
-              ),
-              const SizedBox(width: 13),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      product.name,
-                      style: const TextStyle(
-                        color: ink,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    const SizedBox(height: 5),
-                    Text(
-                      product.category,
-                      style: TextStyle(color: ink.withValues(alpha: 0.65)),
-                    ),
-                    const SizedBox(height: 5),
-                    Text(
-                      product.priceLabel,
-                      style: const TextStyle(
-                        color: leafGreen,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const Icon(Icons.chevron_left_rounded, color: leafGreen),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class ProductDetailsPage extends StatelessWidget {
-  const ProductDetailsPage({super.key, required this.product});
-
-  final Product product;
-
-  @override
-  Widget build(BuildContext context) {
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Scaffold(
-        appBar: AppBar(title: const Text('جزئیات محصول')),
-        body: ListView(
-          padding: const EdgeInsets.all(20),
-          children: [
-            Container(
-              height: 210,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: product.color.withValues(alpha: 0.45),
-                borderRadius: BorderRadius.circular(28),
-              ),
-              child: Text(product.symbol, style: const TextStyle(fontSize: 88)),
-            ),
-            const SizedBox(height: 22),
-            Text(
-              product.name,
-              style: const TextStyle(
-                color: ink,
-                fontSize: 24,
-                fontWeight: FontWeight.w900,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(product.category, style: const TextStyle(color: leafGreen)),
-            const SizedBox(height: 16),
-            Text(
-              product.description,
-              style: const TextStyle(color: ink, fontSize: 16, height: 1.8),
-            ),
-            const SizedBox(height: 18),
-            const _Notice(
-              text: 'این محصول نمونه است. قیمت، موجودی و تصویر واقعی هنوز از فروشگاه دریافت نمی‌شود.',
-            ),
-            const SizedBox(height: 18),
-            FilledButton.icon(
-              onPressed: null,
-              icon: const Icon(Icons.shopping_bag_outlined),
-              label: const Text('سفارش محصول در سایت — به‌زودی'),
-              style: FilledButton.styleFrom(
-                backgroundColor: leafGreen,
-                disabledBackgroundColor: leafGreen.withValues(alpha: 0.45),
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(vertical: 16),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _MoreTile extends StatelessWidget {
-  const _MoreTile({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      color: Colors.white,
-      elevation: 0,
-      margin: const EdgeInsets.only(bottom: 10),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-      child: ListTile(
-        onTap: onTap,
-        leading: CircleAvatar(
-          backgroundColor: pistachio.withValues(alpha: 0.35),
-          foregroundColor: leafGreen,
-          child: Icon(icon),
-        ),
-        title: Text(title, style: const TextStyle(fontWeight: FontWeight.w800)),
-        subtitle: Text(subtitle),
-        trailing: const Icon(Icons.chevron_left_rounded),
-      ),
-    );
-  }
-}
-
-class _Notice extends StatelessWidget {
-  const _Notice({required this.text});
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: sky.withValues(alpha: 0.22),
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Text(
-        text,
-        style: const TextStyle(color: ink, height: 1.7, fontSize: 12),
-      ),
-    );
-  }
-}
+class ExitPage extends StatelessWidget{const ExitPage({super.key});@override Widget build(BuildContext c)=>Directionality(textDirection:TextDirection.rtl,child:Scaffold(backgroundColor:forest,body:Center(child:Container(margin:const EdgeInsets.all(22),padding:const EdgeInsets.all(28),decoration:BoxDecoration(border:Border.all(color:gold),borderRadius:BorderRadius.circular(25)),child:Column(mainAxisSize:MainAxisSize.min,children:[Image.asset('assets/chaysa_logo.png',height:70),const SizedBox(height:20),const Text('فعلاً خداحافظ 😢',style:TextStyle(color:Colors.white,fontSize:25,fontWeight:FontWeight.bold)),const Text('... ولی قول بده زود برگردی 🙏',style:TextStyle(color:Color(0xFFF0D99E),fontSize:19)),const SizedBox(height:20),OutlinedButton(onPressed:()=>Navigator.popUntil(c,(r)=>r.isFirst),style:OutlinedButton.styleFrom(foregroundColor:gold,side:const BorderSide(color:gold)),child:const Text('خدا نگهدارت باشه'))])))));}
