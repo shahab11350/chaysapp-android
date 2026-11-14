@@ -1,11 +1,13 @@
-import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:chaysapp/main.dart';
 
 void main() {
   testWidgets('home has a clean layout and only two bottom destinations', (tester) async {
     await tester.pumpWidget(const ChaysaApp());
     await tester.pump(const Duration(milliseconds: 100));
+    await tester.drag(find.byType(ListView).first, const Offset(0, -900));
+    await tester.pumpAndSettle();
     expect(find.textContaining('از عطر چای و دمنوش'), findsOneWidget);
     expect(find.text('امکانات بیشتر'), findsOneWidget);
     expect(find.text('خانه'), findsOneWidget);
@@ -22,9 +24,14 @@ void main() {
   testWidgets('compact bottom navigation remains visible on secondary pages', (tester) async {
     await tester.pumpWidget(const ChaysaApp());
     await tester.pump(const Duration(milliseconds: 100));
+    await tester.drag(find.byType(ListView).first, const Offset(0, -900));
+    await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('امکانات بیشتر'));
     await tester.tap(find.text('امکانات بیشتر'));
     await tester.pumpAndSettle();
+    await tester.drag(find.byType(ListView).first, const Offset(0, -700));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('دعوت دوستان'));
     await tester.tap(find.text('دعوت دوستان'));
     await tester.pumpAndSettle();
     expect(find.byType(CompactBottomBar), findsOneWidget);

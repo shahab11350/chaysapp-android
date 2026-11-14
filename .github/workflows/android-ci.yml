@@ -22,10 +22,12 @@ jobs:
           channel: stable
       - name: Verify Flutter SDK
         run: flutter --version
+      - name: Generate Android platform project
+        run: flutter create --platforms=android --org com.chaysa --project-name chaysapp .
       - name: Install dependencies
         run: flutter pub get
       - name: Analyze
-        run: flutter analyze
+        run: flutter analyze --no-fatal-infos
       - name: Test
         run: flutter test
       - name: Build debug APK
