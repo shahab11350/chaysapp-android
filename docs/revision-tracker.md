@@ -59,7 +59,7 @@ This section supersedes any older checklist wording above when there is a confli
 - Lightweight, expressive cup mascot with visibly dimensional hands, palms, legs, and shoes; cheerful, lively, kind expression (never sad).
 - Present in a consistent corner position across pages. React naturally to customer actions, move toward the relevant area when appropriate, then return.
 - Persian Iranian speech must be clear and natural, with coordinated lip movement and body/face expression. Keep dialogue short, interruptible, and context-aware; do not add redundant speech bubbles when voice is clear.
-- The existing static/sad mascot is not considered complete. A passing APK build does not close this requirement.
+- The existing static mascot is not considered complete. The painter has received a first visual refinement (rounded shaded limbs, modeled hands/shoes, ceramic highlights, rosy cheeks, and a clear smile); this is only a partial visual pass. Persistent all-page placement, natural action-linked movement, Persian voice, and lip-sync remain open. A passing APK build does not close this requirement.
 
 ### Music
 - Never autoplay. Customer explicitly enables it.
