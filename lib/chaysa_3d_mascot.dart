@@ -19,7 +19,7 @@ class _Chaysa3DMascotState extends State<Chaysa3DMascot>{
   }
   void react(){if(ready)controller.runJavaScript('window.chaysaReact && window.chaysaReact();').catchError((_){});}
   @override void dispose(){chaysaMascotSignal.removeListener(react);super.dispose();}
-  @override Widget build(BuildContext context)=>SizedBox(width:width,height:height,child:WebViewWidget(controller:controller));
+  @override Widget build(BuildContext context)=>SizedBox(width:widget.width,height:widget.height,child:WebViewWidget(controller:controller));
 }
 
 const String scene=r'''<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent}canvas{width:100%;height:100%;display:block}</style></head><body><canvas id="c"></canvas><script>
