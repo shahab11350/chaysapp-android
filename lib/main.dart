@@ -74,9 +74,9 @@ Future<void> openUrl(String s) async { await launchUrl(Uri.parse(s),mode:LaunchM
 
 class MainShell extends StatefulWidget { const MainShell({super.key}); @override State<MainShell> createState()=>_MainShellState(); }
 class _MainShellState extends State<MainShell>{
- int tab=0,track=0; String category='همه',query=''; List<Product> products=fallbackCatalog(); bool synced=false,showMore=false; DateTime now=DateTime.now(); late Timer timer; String customerName='',mascotLine=''; bool mascotForward=false; OverlayEntry? _mascotOverlay;
+ int tab=0,track=0; String category='همه',query=''; List<Product> products=fallbackCatalog(); bool synced=false,showMore=false; DateTime now=DateTime.now(); late Timer timer; Timer? _mascotResetTimer; String customerName='',mascotLine=''; bool mascotForward=false; OverlayEntry? _mascotOverlay;
  @override void initState(){super.initState();timer=Timer.periodic(const Duration(seconds:1),(_){if(mounted)setState(()=>now=DateTime.now());});_loadCustomerIdentity();sync();}
- @override void dispose(){timer.cancel();_mascotOverlay?.remove();super.dispose();}
+ @override void dispose(){timer.cancel();_mascotResetTimer?.cancel();_mascotOverlay?.remove();_mascotOverlay=null;super.dispose();}
  void react([String? line]){
   if(!mounted)return;
   setState((){mascotForward=true;mascotLine=line??'';});
@@ -94,8 +94,13 @@ class _MainShellState extends State<MainShell>{
    ))
   ));
   Overlay.of(context,rootOverlay:true).insert(_mascotOverlay!);
-  Future.delayed(const Duration(milliseconds:1150),(){
-   if(mounted){_mascotOverlay?.remove();_mascotOverlay=null;setState(()=>mascotForward=false);}
+  _mascotResetTimer?.cancel();
+  _mascotResetTimer=Timer(const Duration(milliseconds:1150),(){
+   _mascotResetTimer=null;
+   if(!mounted)return;
+   _mascotOverlay?.remove();
+   _mascotOverlay=null;
+   setState(()=>mascotForward=false);
   });
  }
  Future<void> _loadCustomerIdentity()async{final prefs=await SharedPreferences.getInstance();final saved=prefs.getString('chaysa_customer_name');if(saved!=null&&saved.trim().isNotEmpty){if(mounted)setState(()=>customerName=saved.trim());return;}if(prefs.getBool('chaysa_name_prompt_skipped')==true)return;WidgetsBinding.instance.addPostFrameCallback((_)async{await Future.delayed(const Duration(milliseconds:500));if(!mounted)return;final controller=TextEditingController();final value=await showDialog<String>(context:context,barrierDismissible:false,builder:(ctx)=>Directionality(textDirection:TextDirection.rtl,child:AlertDialog(shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(24)),content:Column(mainAxisSize:MainAxisSize.min,children:[const ChaysaMascot(size:104,surprised:false),const SizedBox(height:8),const Text('سلام! خیلی خوش اومدی به چایسا ☕',textAlign:TextAlign.center,style:TextStyle(fontWeight:FontWeight.bold,color:forest,fontSize:17)),const SizedBox(height:8),const Text('میشه اسمت رو اینجا بنویسی تا از این به بعد با اسم خودت صدات کنم؟ قول می‌دم فقط برای صمیمی‌تر شدن گفت‌وگومونه!',textAlign:TextAlign.center,style:TextStyle(height:1.8)),const SizedBox(height:14),TextField(controller:controller,autofocus:true,textCapitalization:TextCapitalization.words,decoration:const InputDecoration(hintText:'اسم شما',prefixIcon:Icon(Icons.person_outline))),]),actionsAlignment:MainAxisAlignment.spaceBetween,actions:[TextButton(onPressed:()=>Navigator.pop(ctx,''),child:const Text('× رد کردن')),FilledButton(onPressed:()=>Navigator.pop(ctx,controller.text.trim()),child:const Text('ثبت اسم'))])));controller.dispose();if(!mounted)return;if(value!=null&&value.trim().isNotEmpty){await prefs.setString('chaysa_customer_name',value.trim());setState(()=>customerName=value.trim());react('${value.trim()} جان، خوش اومدی! بفرما چایی ☕');}else{await prefs.setBool('chaysa_name_prompt_skipped',true);}});}
