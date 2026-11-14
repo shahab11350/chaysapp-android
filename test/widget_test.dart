@@ -10,11 +10,29 @@ void main() {
     expect(find.text('امکانات بیشتر'), findsOneWidget);
     expect(find.text('خانه'), findsOneWidget);
     expect(find.text('محصولات'), findsOneWidget);
-    final navigation = tester.widget<NavigationBar>(find.byType(NavigationBar));
-    expect(navigation.destinations.length, 2);
+    expect(find.byType(CompactBottomBar), findsOneWidget);
+    final bar = tester.widget<CompactBottomBar>(find.byType(CompactBottomBar));
+    expect(bar.selected, 0);
     expect(find.text('بیشتر'), findsNothing);
     expect(find.text('دسته‌بندی محصولات'), findsNothing);
     expect(find.text('پیشنهادهای چایسا'), findsNothing);
+  });
+
+
+  testWidgets('compact bottom navigation remains visible on secondary pages', (tester) async {
+    await tester.pumpWidget(const ChaysaApp());
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.ensureVisible(find.text('امکانات بیشتر'));
+    await tester.tap(find.text('امکانات بیشتر'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('دعوت دوستان'));
+    await tester.pumpAndSettle();
+    expect(find.byType(CompactBottomBar), findsOneWidget);
+    expect(find.text('ساخت دعوت‌نامه اختصاصی'), findsOneWidget);
+    await tester.tap(find.text('محصولات'));
+    await tester.pumpAndSettle();
+    expect(find.text('محصولات چایسا'), findsOneWidget);
+    expect(find.byType(CompactBottomBar), findsOneWidget);
   });
 
   test('embedded catalogue contains all 47 store products', () {
