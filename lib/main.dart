@@ -156,6 +156,26 @@ class ChaysaMascotPainter extends CustomPainter{
   final w=size.width,h=size.height; final center=w*.49;
   final shadow=Paint()..color=forest.withOpacity(.13)..maskFilter=const MaskFilter.blur(BlurStyle.normal,5);
   canvas.drawOval(Rect.fromCenter(center:Offset(center,h*.88),width:w*.66,height:h*.10),shadow);
+  // Small, visible arms and legs make the cup a complete character.
+  // Limbs are painted first so they naturally tuck behind the cup body.
+  final limb=Paint()..color=const Color(0xFFB99B55)..style=PaintingStyle.stroke..strokeWidth=w*.065..strokeCap=StrokeCap.round..strokeJoin=StrokeJoin.round;
+  final armLeft=Path()
+    ..moveTo(w*.19,h*.53)
+    ..cubicTo(w*.11,h*(surprised?.49:.58),w*(surprised?.08:.04),h*(surprised?.36:.67),w*(surprised?.10:.035),h*(surprised?.32:.72));
+  final armRight=Path()
+    ..moveTo(w*.70,h*.53)
+    ..cubicTo(w*.80,h*(surprised?.48:.59),w*(surprised?.91:.96),h*(surprised?.40:.68),w*(surprised?.91:.36:.96),h*(surprised?.34:.73));
+  canvas.drawPath(armLeft,limb);
+  canvas.drawPath(armRight,limb);
+  final handPaint=Paint()..color=const Color(0xFFE8D4A4);
+  canvas.drawCircle(Offset(w*(surprised?.10:.035),h*(surprised?.32:.72)),w*.052,handPaint);
+  canvas.drawCircle(Offset(w*(surprised?.91:.96),h*(surprised?.34:.73)),w*.052,handPaint);
+  final leg=Paint()..color=const Color(0xFFB99B55)..strokeWidth=w*.065..strokeCap=StrokeCap.round;
+  canvas.drawLine(Offset(w*.34,h*.78),Offset(w*.32,h*.88),leg);
+  canvas.drawLine(Offset(w*.57,h*.78),Offset(w*.59,h*.88),leg);
+  final shoe=Paint()..color=forest;
+  canvas.drawOval(Rect.fromCenter(center:Offset(w*.29,h*.89),width:w*.16,height:h*.075),shoe);
+  canvas.drawOval(Rect.fromCenter(center:Offset(w*.62,h*.89),width:w*.16,height:h*.075),shoe);
   final handle=Paint()..shader=const LinearGradient(colors:[Color(0xFFE8D4A4),Color(0xFFB99B55),Color(0xFFE9D8B5)]).createShader(Rect.fromLTWH(w*.66,h*.34,w*.27,h*.39))..style=PaintingStyle.stroke..strokeWidth=w*.085;
   canvas.drawOval(Rect.fromLTWH(w*.66,h*.36,w*.26,h*.36),handle);
   final body=RRect.fromRectAndRadius(Rect.fromLTWH(w*.13,h*.28,w*.62,h*.53),Radius.circular(w*.16));
