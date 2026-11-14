@@ -90,8 +90,8 @@ class _MainShellState extends State<MainShell>{
   Row(mainAxisAlignment:MainAxisAlignment.center,children:[_calendarFace(),const SizedBox(width:16),_analogClock()]),
   const SizedBox(height:18),
   Image.asset('assets/chaysa_logo.png',height:82,fit:BoxFit.contain),
-  const SizedBox(height:10),
-  const Text('از عطر چای و دمنوش تا طعم دل‌نشین ادویه؛ چایسا فروشگاهی برای طعم‌های تازه و انتخابی آگاهانه است.',textAlign:TextAlign.center,style:TextStyle(fontSize:16,height:2,color:forest,fontWeight:FontWeight.w600)),
+  const SizedBox(height:8),
+  Container(padding:const EdgeInsets.symmetric(horizontal:16,vertical:10),decoration:BoxDecoration(border:Border.all(color:gold.withOpacity(.7)),borderRadius:BorderRadius.circular(14),color:const Color(0xFFFFFCF4)),child:const Text('از عطر چای و دمنوش تا طعم دل‌نشین ادویه؛ چایسا فروشگاهی برای طعم‌های تازه و انتخابی آگاهانه است.',textAlign:TextAlign.center,style:TextStyle(fontSize:14,height:1.9,color:forest,fontWeight:FontWeight.w600))),
   const SizedBox(height:22),
   FilledButton.icon(onPressed:()=>setState(()=>tab=1),icon:const Icon(Icons.shopping_bag_outlined),label:const Text('مشاهده محصولات')),
   const SizedBox(height:10),
@@ -186,7 +186,47 @@ class MusicPage extends StatefulWidget{const MusicPage({super.key,this.initial=0
 class _MusicPageState extends State<MusicPage>{late int n;late WebViewController web;@override void initState(){super.initState();n=widget.initial;load();}void load(){web=WebViewController()..setJavaScriptMode(JavaScriptMode.unrestricted)..loadRequest(Uri.parse('https://suno.com/embed/${tracks[n]}?autoplay=1'));}void select(int v)=>setState((){n=(v+4)%4;load();});@override Widget build(BuildContext c)=>Directionality(textDirection:TextDirection.rtl,child:Scaffold(appBar:AppBar(title:const Text('موسیقی چایسا')),body:ListView(padding:const EdgeInsets.all(15),children:[const Text('چهار قطعهٔ موسیقی چایسا',style:TextStyle(fontSize:18,color:forest,fontWeight:FontWeight.bold)),Container(height:180,margin:const EdgeInsets.symmetric(vertical:14),clipBehavior:Clip.antiAlias,decoration:BoxDecoration(borderRadius:BorderRadius.circular(12)),child:WebViewWidget(controller:web)),Row(mainAxisAlignment:MainAxisAlignment.spaceBetween,children:[IconButton(onPressed:()=>select(n-1),icon:const Icon(Icons.skip_previous)),Text('آهنگ ${fa('${n+1}')} از ۴'),IconButton(onPressed:()=>select(n+1),icon:const Icon(Icons.skip_next))]),...List.generate(4,(i)=>ListTile(title:Text('آهنگ ${fa('${i+1}')}'),leading:const Icon(Icons.music_note,color:gold),selected:i==n,onTap:()=>select(i)))])));}
 
 class QuestionPage extends StatefulWidget{const QuestionPage({super.key});@override State<QuestionPage> createState()=>_QuestionState();}
-class _QuestionState extends State<QuestionPage>{final q=TextEditingController(),contact=TextEditingController();String? method;String status='';bool busy=false;@override void dispose(){q.dispose();contact.dispose();super.dispose();}Future<void> send()async{if(q.text.trim().isEmpty||contact.text.trim().isEmpty||method==null){setState(()=>status='لطفاً متن سؤال و راه دریافت پاسخ را کامل کن.');return;}setState((){busy=true;status='در حال ارسال...';});try{final h=HttpClient();final r=await h.postUrl(Uri.parse(questionApi));r.headers.contentType=ContentType.json;r.write(jsonEncode({'message':'درخواست جدید از اپلیکیشن چایسا\n\nمتن سؤال یا درخواست:\n${q.text.trim()}\n\nروش دریافت پاسخ: ${method!}\nشماره یا شناسه: ${contact.text.trim()}'}));final res=await r.close();final body=jsonDecode(await res.transform(utf8.decoder).join());h.close();if(res.statusCode<200||res.statusCode>=300||body['ok']!=true)throw Exception();setState((){status='درخواستت با موفقیت ثبت شد. همکاران چایسا پاسخ رو از راه انتخابی‌ات ارسال می‌کنن.';q.clear();contact.clear();});}catch(_){setState(()=>status='ارسال ناموفق بود؛ اتصال اینترنت را بررسی کن و دوباره تلاش کن.');}finally{if(mounted)setState(()=>busy=false);}}@override Widget build(BuildContext c)=>Directionality(textDirection:TextDirection.rtl,child:Scaffold(appBar:AppBar(title:const Text('پرسش از شما، پاسخ از ما')),body:ListView(padding:const EdgeInsets.all(18),children:[const Text('سؤال، ابهام یا پیشنهادت رو برامون بنویس. همکاران چایسا بررسی می‌کنن و از راه ارتباطی انتخابی‌ات پاسخ می‌دن.',style:TextStyle(height:1.9)),const SizedBox(height:15),TextField(controller:q,maxLength:2000,maxLines:4,decoration:const InputDecoration(labelText:'متن سؤال یا درخواست')),const SizedBox(height:12),const Text('روش دریافت پاسخ'),Wrap(spacing:6,children:['تلگرام','روبیکا','بله','اینستاگرام'].map((m)=>ChoiceChip(label:Text(m),selected:method==m,onSelected:(_)=>setState(()=>method=m))).toList()),const SizedBox(height:12),TextField(controller:contact,decoration:InputDecoration(labelText:method==null?'شناسه پیام‌رسان':'شناسه $method')),const SizedBox(height:10),const Text('اطلاعات شما نزد چایسا محفوظ می‌مونه و فقط برای پاسخ‌گویی به همین درخواست استفاده می‌شه.',style:TextStyle(fontSize:12,color:muted,height:1.8)),const SizedBox(height:12),FilledButton(onPressed:busy?null:send,child:Text(busy?'در حال ارسال...':'ارسال درخواست')),if(status.isNotEmpty)Text(status,textAlign:TextAlign.center,style:const TextStyle(height:1.8))])));}
+class _QuestionState extends State<QuestionPage>{
+ final q=TextEditingController(),first=TextEditingController(),last=TextEditingController(),telegram=TextEditingController();
+ String status='';bool busy=false;
+ @override void dispose(){q.dispose();first.dispose();last.dispose();telegram.dispose();super.dispose();}
+ String _compact(String value)=>value.toLowerCase().replaceAll(RegExp(r'[\\s\\u200c\\u200f\\u200e.,،!؟؛:_\\-]+'),'');
+ String? _validate(){
+  if(first.text.trim().isEmpty||last.text.trim().isEmpty)return 'تکمیل نام و نام خانوادگی الزامی است.';
+  final id=telegram.text.trim().replaceFirst(RegExp(r'^@'),'');
+  if(!RegExp(r'^[A-Za-z0-9_]{5,32}$').hasMatch(id))return 'لطفاً آیدی تلگرام را درست وارد کنید؛ فقط حروف انگلیسی، عدد و زیرخط مجاز است.';
+  if(q.text.trim().isEmpty)return 'متن پرسش نمی‌تواند خالی باشد.';
+  final raw=q.text.trim();
+  final linkPattern=RegExp(r'(https?://|www\\.|t\\.me/|telegram\\.me/|bit\\.ly/|tinyurl\\.com/|[a-z0-9-]+\\.(com|net|org|ir|io|co)(/|\\b))',caseSensitive:false);
+  final normalized=_compact(raw);
+  if(linkPattern.hasMatch(raw)||normalized.contains('https')||normalized.contains('www'))return 'قرار دادن لینک در متن پرسش امکان‌پذیر نیست.';
+  const blocked=['کسکش','کیر','جنده','حرومزاده','مادرجنده','بیناموس','بی‌شرف','گوه‌خور','کثافت','لاشی'];
+  final compactBlocked=blocked.map(_compact);
+  if(compactBlocked.any((word)=>normalized.contains(word)))return 'استفاده از الفاظ توهین‌آمیز مجاز نیست.';
+  return null;
+ }
+ Future<void> send()async{
+  final error=_validate();if(error!=null){setState(()=>status=error);return;}
+  setState((){busy=true;status='در حال ارسال...';});
+  try{
+   final h=HttpClient();final r=await h.postUrl(Uri.parse(questionApi));r.headers.contentType=ContentType.json;
+   r.write(jsonEncode({'message':'درخواست جدید از اپلیکیشن چایسا\\n\\nنام و نام خانوادگی: ${first.text.trim()} ${last.text.trim()}\\nآیدی تلگرام: @${telegram.text.trim().replaceFirst(RegExp(r'^@'), '')}\\n\\nمتن پرسش:\\n${q.text.trim()}'}));
+   final res=await r.close();final body=jsonDecode(await res.transform(utf8.decoder).join());h.close();
+   if(res.statusCode<200||res.statusCode>=300||body['ok']!=true)throw Exception();
+   setState((){status='پرسشت با موفقیت ثبت شد. همکاران چایسا از طریق تلگرام پاسخ می‌دن.';q.clear();telegram.clear();});
+  }catch(_){setState(()=>status='ارسال ناموفق بود؛ اتصال اینترنت را بررسی کن و دوباره تلاش کن.');}
+  finally{if(mounted)setState(()=>busy=false);}
+ }
+ @override Widget build(BuildContext c)=>Directionality(textDirection:TextDirection.rtl,child:Scaffold(appBar:AppBar(title:const Text('پرسش از شما، پاسخ از ما')),body:ListView(padding:const EdgeInsets.all(18),children:[
+  const Text('سؤال، ابهام یا پیشنهادت رو برامون بنویس. همکاران چایسا بررسی می‌کنن و پاسخ رو در تلگرام می‌فرستن.',style:TextStyle(height:1.9)),
+  const SizedBox(height:15),TextField(controller:first,decoration:const InputDecoration(labelText:'نام *')),const SizedBox(height:10),TextField(controller:last,decoration:const InputDecoration(labelText:'نام خانوادگی *')),
+  const SizedBox(height:10),Row(children:[Container(padding:const EdgeInsets.symmetric(horizontal:16,vertical:17),decoration:BoxDecoration(color:const Color(0xFFEFECE4),borderRadius:BorderRadius.circular(12)),child:const Text('@',style:TextStyle(fontSize:17,fontWeight:FontWeight.bold,color:forest))),const SizedBox(width:8),Expanded(child:TextField(controller:telegram,decoration:const InputDecoration(labelText:'آیدی تلگرام *',hintText:'username',helperText:'بدون علامت @ وارد کن')))]),
+  const SizedBox(height:12),TextField(controller:q,maxLength:2000,maxLines:4,decoration:const InputDecoration(labelText:'متن پرسش *',alignLabelWithHint:true)),
+  const SizedBox(height:10),const Text('ارسال لینک و محتوای توهین‌آمیز مجاز نیست. اطلاعات شما فقط برای پاسخ‌گویی به همین درخواست استفاده می‌شه.',style:TextStyle(fontSize:12,color:muted,height:1.8)),
+  const SizedBox(height:12),FilledButton(onPressed:busy?null:send,child:Text(busy?'در حال ارسال...':'ارسال پرسش')),
+  if(status.isNotEmpty)Padding(padding:const EdgeInsets.only(top:10),child:Text(status,textAlign:TextAlign.center,style:const TextStyle(height:1.8)))
+ ])));
+}
 
 const inviteText={'luxury':'با سلیقه‌ای از جنس آرامش، به دنیای عطرها و طعم‌های منتخب چایسا دعوتی. امیدواریم این همراهی برایت دل‌نشین و به‌یادماندنی باشد.','friendly':'گفتیم یک گوشه دنج از دنیای چایسا را با تو قسمت کنیم. بیا تا از عطر چای و طعم لحظه‌های خوب، کنار هم لذت ببریم.','art':'گاهی یک عطر، پنجره‌ای به خاطره‌ای دور است؛ و گاهی یک فنجان، آغاز یک روایت تازه. به روایت چایسا خوش آمدی.','religious':'امیدواریم روزگارت سرشار از آرامش، تندرستی و برکت باشد. خوشحالیم که می‌توانیم گوشه‌ای از لحظه‌های خوبت را با چایسا همراه شویم.','mystic':'در میان شتاب روزگار، گاهی یک مکث کوتاه کافی‌ست؛ یک عطر، یک فنجان، و بازگشت به روشنایی درون. به خلوت دل‌نشین چایسا دعوتی.','humor':'ورود به چایسا ممکن است باعث لبخند، انتخاب‌های خوشمزه و دلتنگی برای یک فنجان دیگر شود! مسئولیت این اتفاقات با خودت؛ ما فقط دعوتت کردیم.'};
 const inviteLabels={'luxury':'لوکس و رسمی','friendly':'صمیمی و دوستانه','art':'هنری و شاعرانه','religious':'مذهبی و معنوی','mystic':'عارفانه و تأمل‌برانگیز','humor':'طنز و شوخ‌طبعانه'};
