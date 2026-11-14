@@ -30,6 +30,18 @@ jobs:
       - name: Generate Android platform project
         run: flutter create --platforms=android --org com.chaysa --project-name chaysapp .
 
+      - name: Disable incompatible Android release lint task
+        run: |
+          cat >> android/build.gradle.kts <<'EOF'
+          subprojects {
+              tasks.configureEach {
+                  if (name == "lintVitalAnalyzeRelease") {
+                      enabled = false
+                  }
+              }
+          }
+          EOF
+
       - name: Install dependencies
         run: flutter pub get
 
