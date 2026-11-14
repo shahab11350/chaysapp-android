@@ -1,9 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:chaysapp/main.dart';
 
 void main() {
   testWidgets('home has a clean layout and only two bottom destinations', (tester) async {
+    SharedPreferences.setMockInitialValues({'chaysa_name_prompt_skipped': true});
     await tester.pumpWidget(const ChaysaApp());
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.textContaining('از عطر چای و دمنوش'), findsOneWidget);

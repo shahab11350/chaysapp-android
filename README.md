@@ -24,3 +24,11 @@ This is the first installable app scaffold. It includes:
 The GitHub Actions workflow runs on pushes to `main` and can also be started manually. It uploads a debug APK as an Actions artifact for device testing.
 
 The debug APK is for the first UI/device test. Before distributing updates that must install over the same app, configure a persistent signing key and keep the Android application ID and signing key unchanged.
+
+
+## CHAYSA app v1.2.1
+
+- Lightweight animated Chaysa cup mascot with a surprised reaction to app interactions.
+- First-launch optional name greeting, remembered locally on the same device.
+- Telegram-only Q&A form with required name, surname and Telegram username, plus basic link and inappropriate-language checks.
+- App tagline is framed separately from the CHAYSA logo.
