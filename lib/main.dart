@@ -161,15 +161,15 @@ class ChaysaMascotPainter extends CustomPainter{
   final limb=Paint()..color=const Color(0xFFB99B55)..style=PaintingStyle.stroke..strokeWidth=w*.065..strokeCap=StrokeCap.round..strokeJoin=StrokeJoin.round;
   final armLeft=Path()
     ..moveTo(w*.19,h*.53)
-    ..cubicTo(w*.11,h*(surprised?.49:.58),w*(surprised?.08:.04),h*(surprised?.36:.67),w*(surprised?.10:.035),h*(surprised?.32:.72));
+    ..cubicTo(w*.11,h*(surprised ? .49 : .58),w*(surprised ? .08 : .04),h*(surprised ? .36 : .67),w*(surprised ? .10 : .035),h*(surprised ? .32 : .72));
   final armRight=Path()
     ..moveTo(w*.70,h*.53)
-    ..cubicTo(w*.80,h*(surprised?.48:.59),w*(surprised?.91:.96),h*(surprised?.40:.68),w*(surprised?.91:.36:.96),h*(surprised?.34:.73));
+    ..cubicTo(w*.80,h*(surprised ? .48 : .59),w*(surprised ? .91 : .96),h*(surprised ? .40 : .68),w*(surprised ? .91 : .96),h*(surprised ? .34 : .73));
   canvas.drawPath(armLeft,limb);
   canvas.drawPath(armRight,limb);
   final handPaint=Paint()..color=const Color(0xFFE8D4A4);
-  canvas.drawCircle(Offset(w*(surprised?.10:.035),h*(surprised?.32:.72)),w*.052,handPaint);
-  canvas.drawCircle(Offset(w*(surprised?.91:.96),h*(surprised?.34:.73)),w*.052,handPaint);
+  canvas.drawCircle(Offset(w*(surprised ? .10 : .035),h*(surprised ? .32 : .72)),w*.052,handPaint);
+  canvas.drawCircle(Offset(w*(surprised ? .91 : .96),h*(surprised ? .34 : .73)),w*.052,handPaint);
   final leg=Paint()..color=const Color(0xFFB99B55)..strokeWidth=w*.065..strokeCap=StrokeCap.round;
   canvas.drawLine(Offset(w*.34,h*.78),Offset(w*.32,h*.88),leg);
   canvas.drawLine(Offset(w*.57,h*.78),Offset(w*.59,h*.88),leg);
