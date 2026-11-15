@@ -20,6 +20,7 @@
 ## Remaining / verification
 - [ ] Verify the invitation URL and repair the Railway domain/deployment issue. The `invitation.html` page exists in the `chaysa-store` GitHub repository, but the live `chaysa.up.railway.app` address returned a Railway “Not Found / domain provisioned” page during testing. Do not silently switch customers to the backup deployment.
 - [ ] Test the Q&A submission end-to-end and confirm the website has no Telephone option.
+- [ ] Verify the app-to-site cart import and checkout handoff on a real Android device; the app-side cart and URL payload tests are implemented, but live WebView behavior is still pending device verification.
 - [ ] Verify the tutorials link and actual page on the live production domain.
 - [ ] Compare the circular clock/calendar rendering against the website on a real Android device.
 - [ ] Design and integrate the Chaysa cup mascot as a lightweight 3D asset/animation only after selecting an optimized format; avoid adding a heavy 3D engine or large bundled media without measuring APK size.
@@ -76,7 +77,7 @@ This section supersedes any older checklist wording above when there is a confli
 
 ### Customer identity and external handoffs
 - First visit: ask for the customer's name through the agreed delicate tea-leaf interaction; allow skipping with ×. Save a supplied name locally and do not ask again on that device. If skipped, address the customer without a name.
-- Product browsing, selection, cart, and order details should remain in the app. On “ثبت سفارش”, hand off directly to the matching website order/checkout route while preserving the selected cart and details; never send the customer to the website home page or restart the flow.
+- Product browsing, selection and cart remain in the app. On “ثبت سفارش”, hand off directly to the matching website checkout route while preserving product codes, categories and quantities. Customer details, final invoice and Telegram submission remain in the existing website flow; never send the customer to the website home page or restart the selection flow.
 - “کارت پستال و دعوت‌نامه” is one app action that opens the corresponding website section. Creation/sharing tools belong on the website; do not build a duplicate creation tool in the app during this phase.
 
 ### Q&A and exit
