@@ -213,6 +213,19 @@ class _ChaysaWebPageState extends State<ChaysaWebPage> {
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
       ..setNavigationDelegate(NavigationDelegate(
         onProgress:(v){if(mounted)setState(()=>_progress=v);},
+        onPageFinished:(url) async {
+          try {
+            await _controller.runJavaScript("""
+              document.querySelectorAll('a[target="_blank"]').forEach(function(link) {
+                link.target = '_self';
+              });
+              window.open = function(url) {
+                if (url) window.location.href = url;
+                return null;
+              };
+            """);
+          } catch (_) {}
+        },
         onWebResourceError:(e){if(e.isForMainFrame==true&&mounted)setState(()=>_failed=true);},
       ))
       ..loadRequest(Uri.parse(widget.url));
