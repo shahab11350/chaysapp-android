@@ -67,7 +67,6 @@ void main() {
     expect(items.where((p) => p.category == 'دمنوش').length, 14);
     expect(items.where((p) => p.category == 'ادویه').length, 9);
   });
-}
 
   testWidgets('global exit control opens the agreed farewell screen',
       (tester) async {
@@ -82,3 +81,5 @@ void main() {
     expect(find.text('خدا به همراهت'), findsOneWidget);
     expect(find.text('برگشت به چایسا'), findsNothing);
   });
+
+}
