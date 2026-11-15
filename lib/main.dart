@@ -7,6 +7,29 @@ import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
+class ChaysaLogo extends StatelessWidget {
+ const ChaysaLogo({super.key, required this.height, this.light=false});
+ final double height;
+ final bool light;
+ @override
+ Widget build(BuildContext context) => SizedBox(
+  height: height,
+  child: FittedBox(
+   fit: BoxFit.scaleDown,
+   child: Row(mainAxisSize: MainAxisSize.min, children: [
+    Icon(Icons.eco_rounded, size: height * .72, color: light ? gold : forest),
+    const SizedBox(width: 5),
+    Text('CHAYSA', style: TextStyle(
+     color: light ? Colors.white : forest,
+     fontSize: height * .38,
+     fontWeight: FontWeight.w800,
+     letterSpacing: 2.2,
+    )),
+   ]),
+  ),
+ );
+}
+
 void main()=>runApp(const ChaysaApp());
 const forest=Color(0xFF173B2B), green=Color(0xFF244B37), gold=Color(0xFFB99B55), paper=Color(0xFFF7F5EF), ink=Color(0xFF26372B), muted=Color(0xFF777777);
 const site='https://chaysa.up.railway.app/';
@@ -105,11 +128,11 @@ void openSitePage(String title,String url){
     if(mounted)setState(()=>tab=0);
   });
 }
- @override Widget build(BuildContext c)=>Directionality(textDirection:TextDirection.rtl,child:Scaffold(appBar:AppBar(title:Row(mainAxisSize:MainAxisSize.min,children:[Image.asset('assets/chaysa_logo.png',width:92,height:44,fit:BoxFit.contain)]),actions:[SizedBox(width:140,child:Padding(padding:const EdgeInsets.symmetric(vertical:7),child:TextField(textDirection:TextDirection.rtl,onChanged:(v)=>setState(()=>query=v),onSubmitted:(_)=>openSitePage('محصولات چایسا',chaysaRoutes['محصولات']!),decoration:InputDecoration(hintText:'جست‌وجو',prefixIcon:const Icon(Icons.search,size:20),contentPadding:const EdgeInsets.symmetric(vertical:0,horizontal:8),filled:true,fillColor:Colors.white,border:OutlineInputBorder(borderRadius:BorderRadius.circular(22),borderSide:BorderSide.none)))))]),body:home())); 
+ @override Widget build(BuildContext c)=>Directionality(textDirection:TextDirection.rtl,child:Scaffold(appBar:AppBar(title:Row(mainAxisSize:MainAxisSize.min,children:[const SizedBox(width:90, child: ChaysaLogo(height:38))]),actions:[SizedBox(width:140,child:Padding(padding:const EdgeInsets.symmetric(vertical:7),child:TextField(textDirection:TextDirection.rtl,onChanged:(v)=>setState(()=>query=v),onSubmitted:(_)=>openSitePage('محصولات چایسا',chaysaRoutes['محصولات']!),decoration:InputDecoration(hintText:'جست‌وجو',prefixIcon:const Icon(Icons.search,size:20),contentPadding:const EdgeInsets.symmetric(vertical:0,horizontal:8),filled:true,fillColor:Colors.white,border:OutlineInputBorder(borderRadius:BorderRadius.circular(22),borderSide:BorderSide.none)))))]),body:home())); 
  Widget home()=>ListView(padding:const EdgeInsets.all(16),children:[
   Row(mainAxisAlignment:MainAxisAlignment.center,children:[_calendarFace(),const SizedBox(width:16),_analogClock()]),
   const SizedBox(height:18),
-  Image.asset('assets/chaysa_logo.png',height:82,fit:BoxFit.contain),
+  const Center(child: ChaysaLogo(height:76)),
   const SizedBox(height:8),
   Container(padding:const EdgeInsets.symmetric(horizontal:16,vertical:10),decoration:BoxDecoration(border:Border.all(color:gold.withOpacity(.7)),borderRadius:BorderRadius.circular(14),color:const Color(0xFFFFFCF4)),child:const Text('از عطر چای و دمنوش تا طعم دل‌نشین ادویه؛ چایسا فروشگاهی برای طعم‌های تازه و انتخابی آگاهانه است.',textAlign:TextAlign.center,style:TextStyle(fontSize:14,height:1.9,color:forest,fontWeight:FontWeight.w600))),
   const SizedBox(height:22),
@@ -312,4 +335,4 @@ const inviteLabels={'luxury':'لوکس و رسمی','friendly':'صمیمی و د
 class InvitePage extends StatefulWidget{const InvitePage({super.key});@override State<InvitePage> createState()=>_InviteState();}
 class _InviteState extends State<InvitePage>{final name=TextEditingController(),family=TextEditingController(),title=TextEditingController();String style='luxury',link='',message='';@override void dispose(){name.dispose();family.dispose();title.dispose();super.dispose();}void make(){if(name.text.trim().isEmpty)return;final params={'name':name.text.trim(),'style':style};if(family.text.trim().isNotEmpty)params['surname']=family.text.trim();if(title.text.trim().isNotEmpty)params['title']=title.text.trim();link=Uri.parse('${site}invitation.html').replace(queryParameters:params).toString();final full=[name.text.trim(),family.text.trim()].where((x)=>x.isNotEmpty).join(' ');final greeting=title.text.trim().isEmpty?full:'$full، ${title.text.trim()}';message='سلام $greeting 🌿\n\n${inviteText[style]}\n\nخوشحال می‌شویم مهمان دنیای چایسا باشی:\n$link\n\nبا مهر، چایسا';setState((){});}@override Widget build(BuildContext c)=>Directionality(textDirection:TextDirection.rtl,child:Scaffold(appBar:AppBar(title:const Text('ساخت دعوت‌نامه اختصاصی')),body:ListView(padding:const EdgeInsets.all(18),children:[const Text('برای هر دوست، یک دعوت با نام و حال‌وهوای دلخواهت بساز. بدون نیاز به ربات یا تنظیمات اضافی.',style:TextStyle(height:1.9)),TextField(controller:name,decoration:const InputDecoration(labelText:'نام مخاطب *')),TextField(controller:family,decoration:const InputDecoration(labelText:'نام خانوادگی (اختیاری)')),TextField(controller:title,decoration:const InputDecoration(labelText:'خطاب دلخواه (اختیاری)')),const SizedBox(height:12),DropdownButtonFormField(value:style,items:inviteLabels.entries.map((e)=>DropdownMenuItem(value:e.key,child:Text(e.value))).toList(),onChanged:(v)=>setState(()=>style=v??'luxury')),const SizedBox(height:12),FilledButton(onPressed:make,child:const Text('ساخت دعوت‌نامه')),if(link.isNotEmpty)...[const Text('لینک اختصاصی مخاطب'),SelectableText(link),OutlinedButton(onPressed:()=>Clipboard.setData(ClipboardData(text:link)),child:const Text('کپی لینک')),const Text('متن آماده برای ارسال'),SelectableText(message),FilledButton(onPressed:()=>Clipboard.setData(ClipboardData(text:message)),child:const Text('کپی متن کامل دعوت‌نامه')),OutlinedButton(onPressed:()=>openUrl('https://t.me/share/url?url=${Uri.encodeComponent(link)}&text=${Uri.encodeComponent(message)}'),child:const Text('ارسال از طریق تلگرام')),const Text('اطلاعات حساس را در لینک دعوت‌نامه وارد نکن.',style:TextStyle(fontSize:11,color:muted))]])));}
 
-class ExitPage extends StatelessWidget{const ExitPage({super.key});@override Widget build(BuildContext c)=>Directionality(textDirection:TextDirection.rtl,child:Scaffold(backgroundColor:forest,body:Center(child:Container(margin:const EdgeInsets.all(22),padding:const EdgeInsets.all(28),decoration:BoxDecoration(border:Border.all(color:gold),borderRadius:BorderRadius.circular(25)),child:Column(mainAxisSize:MainAxisSize.min,children:[Image.asset('assets/chaysa_logo.png',height:70),const SizedBox(height:20),const Text('فعلاً خداحافظ 😢',style:TextStyle(color:Colors.white,fontSize:25,fontWeight:FontWeight.bold)),const Text('... ولی قول بده زود برگردی 🙏',style:TextStyle(color:Color(0xFFF0D99E),fontSize:19)),const SizedBox(height:20),OutlinedButton(onPressed:()=>SystemNavigator.pop(),style:OutlinedButton.styleFrom(foregroundColor:gold,side:const BorderSide(color:gold)),child:const Text('خدا نگهدارت باشه'))])))));}
+class ExitPage extends StatelessWidget{const ExitPage({super.key});@override Widget build(BuildContext c)=>Directionality(textDirection:TextDirection.rtl,child:Scaffold(backgroundColor:forest,body:Center(child:Container(margin:const EdgeInsets.all(22),padding:const EdgeInsets.all(28),decoration:BoxDecoration(border:Border.all(color:gold),borderRadius:BorderRadius.circular(25)),child:Column(mainAxisSize:MainAxisSize.min,children:[const ChaysaLogo(height:64, light:true),const SizedBox(height:20),const Text('فعلاً خداحافظ 😢',style:TextStyle(color:Colors.white,fontSize:25,fontWeight:FontWeight.bold)),const Text('... ولی قول بده زود برگردی 🙏',style:TextStyle(color:Color(0xFFF0D99E),fontSize:19)),const SizedBox(height:20),OutlinedButton(onPressed:()=>SystemNavigator.pop(),style:OutlinedButton.styleFrom(foregroundColor:gold,side:const BorderSide(color:gold)),child:const Text('خدا نگهدارت باشه'))])))));}
