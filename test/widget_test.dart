@@ -1,9 +1,17 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:chaysapp/main.dart';
 
+void useTestViewport(WidgetTester tester) {
+  tester.view.physicalSize = const Size(800, 1200);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
+}
+
 void main() {
   testWidgets('home uses the new clean layout and two bottom destinations',
       (tester) async {
+    useTestViewport(tester);
     await tester.pumpWidget(const ChaysaApp());
     await tester.pump(const Duration(milliseconds: 100));
 
@@ -12,8 +20,9 @@ void main() {
       findsOneWidget,
     );
     expect(find.byType(CompactBottomBar), findsOneWidget);
-    expect(find.text('خانه'), findsOneWidget);
-    expect(find.text('محصولات'), findsOneWidget);
+    // "خانه" and "محصولات" each appear in both the side menu and bottom bar.
+    expect(find.text('خانه'), findsNWidgets(2));
+    expect(find.text('محصولات'), findsNWidgets(2));
     expect(find.text('دسته‌بندی محصولات'), findsNothing);
     expect(find.text('پیشنهادهای چایسا'), findsNothing);
     expect(find.text('بیشتر'), findsNothing);
@@ -29,6 +38,7 @@ void main() {
 
   testWidgets('bottom navigation remains available on secondary pages',
       (tester) async {
+    useTestViewport(tester);
     await tester.pumpWidget(const ChaysaApp());
     await tester.pump(const Duration(milliseconds: 100));
 
