@@ -76,7 +76,7 @@ Future<void> openUrl(String s) async { await launchUrl(Uri.parse(s),mode:LaunchM
 
 class MainShell extends StatefulWidget { const MainShell({super.key}); @override State<MainShell> createState()=>_MainShellState(); }
 class _MainShellState extends State<MainShell>{
- int tab=0,track=0; String category='همه',query=''; List<Product> products=fallbackCatalog(); bool synced=false,showMore=false; DateTime now=DateTime.now(); late Timer timer; String customerName='',mascotLine=''; bool mascotForward=false;
+ int tab=0,track=0,homeMenu=0; String category='همه',query=''; List<Product> products=fallbackCatalog(); bool synced=false,showMore=false; DateTime now=DateTime.now(); late Timer timer; String customerName='',mascotLine=''; bool mascotForward=false;
  @override void initState(){super.initState();timer=Timer.periodic(const Duration(seconds:1),(_){if(mounted)setState(()=>now=DateTime.now());});_loadCustomerIdentity();sync();}
  @override void dispose(){timer.cancel();super.dispose();}
  void react([String? line]){if(!mounted)return;chaysaMascotSignal.value++;if(line!=null)setState(()=>mascotLine=line);}
@@ -85,31 +85,39 @@ class _MainShellState extends State<MainShell>{
  List<Product> get visible=>products.where((p)=>(category=='همه'||p.category==category)&&(query.isEmpty||p.name.contains(query)||p.code.contains(query)||p.category.contains(query))).toList();
  void push(Widget p)=>Navigator.push(context,MaterialPageRoute(builder:(_)=>p));
  void goTab(int v){if(!mounted)return;setState(()=>tab=v);Navigator.of(context).popUntil((route)=>route.isFirst);}
- @override Widget build(BuildContext c)=>Directionality(textDirection:TextDirection.rtl,child:Scaffold(appBar:AppBar(title:Row(children:[Image.asset('assets/chaysa_logo.png',width:92,height:44),const SizedBox(width:6),const Text('چایسا',style:TextStyle(fontSize:15,fontWeight:FontWeight.bold))]),actions:[SizedBox(width:172,child:Padding(padding:const EdgeInsets.symmetric(vertical:7),child:TextField(textDirection:TextDirection.rtl,onChanged:(v)=>setState(()=>query=v),onSubmitted:(_)=>setState(()=>tab=1),decoration:InputDecoration(hintText:'جست‌وجو',prefixIcon:const Icon(Icons.search,size:20),contentPadding:const EdgeInsets.symmetric(vertical:0,horizontal:8),filled:true,fillColor:Colors.white,border:OutlineInputBorder(borderRadius:BorderRadius.circular(22),borderSide:BorderSide.none)))))]),body:IndexedStack(index:tab,children:[home(),productList()]))); 
- Widget home()=>ListView(padding:const EdgeInsets.all(16),children:[
-  Row(mainAxisAlignment:MainAxisAlignment.center,children:[_calendarFace(),const SizedBox(width:16),_analogClock()]),
-  const SizedBox(height:18),
-  Image.asset('assets/chaysa_logo.png',height:82,fit:BoxFit.contain),
+ @override Widget build(BuildContext c)=>Directionality(textDirection:TextDirection.rtl,child:Scaffold(body:IndexedStack(index:tab,children:[home(),productList()]))); 
+ Widget home()=>ListView(padding:const EdgeInsets.fromLTRB(14,22,14,18),children:[
+  Row(mainAxisAlignment:MainAxisAlignment.center,children:[_calendarFace(),const SizedBox(width:12),_analogClock()]),
+  const SizedBox(height:14),
+  Center(child:Image.asset('assets/chaysa_logo.png',height:86,fit:BoxFit.contain)),
   const SizedBox(height:8),
-  Container(padding:const EdgeInsets.symmetric(horizontal:16,vertical:10),decoration:BoxDecoration(border:Border.all(color:gold.withOpacity(.7)),borderRadius:BorderRadius.circular(14),color:const Color(0xFFFFF0E8)),child:const Text('از عطر چای و دمنوش تا طعم دل‌نشین ادویه؛ چایسا فروشگاهی برای طعم‌های تازه و انتخابی آگاهانه است.',textAlign:TextAlign.center,style:TextStyle(fontSize:14,height:1.9,color:forest,fontWeight:FontWeight.w600))),
-  const SizedBox(height:22),
-  FilledButton.icon(onPressed:(){react('بریم سراغ طعم‌های تازه؟');setState(()=>tab=1);},icon:const Icon(Icons.shopping_bag_outlined),label:const Text('مشاهده محصولات')),
-  const SizedBox(height:10),
-  OutlinedButton.icon(onPressed:(){react('کدوم امکان رو با هم امتحان کنیم؟');setState(()=>showMore=!showMore);},icon:Icon(showMore?Icons.expand_less:Icons.expand_more),label:const Text('امکانات بیشتر')),
-  AnimatedCrossFade(duration:const Duration(milliseconds:220),crossFadeState:showMore?CrossFadeState.showFirst:CrossFadeState.showSecond,firstChild:Column(children:[
-   _more(Icons.card_giftcard,'دعوت دوستان',()=>push(const InvitePage())),
-   _more(Icons.question_answer,'پرسش و پاسخ',()=>push(const QuestionPage())),
-   _more(Icons.storefront,'درباره ما',()=>push(const AboutPage())),
-   _more(Icons.ondemand_video,'ویدئوهای آموزشی',()=>push(const TutorialsPage())),
-   _more(Icons.music_note,'موسیقی چایسا',()=>push(const MusicPage())),
-  ]),secondChild:const SizedBox.shrink()),
-  const SizedBox(height:12),
-  Align(alignment:Alignment.center,child:IconButton(tooltip:'موسیقی چایسا',onPressed:(){react('یه موسیقی دل‌نشین مهمونت کنم؟');push(const MusicPage());},icon:const Icon(Icons.music_note,color:gold,size:22))),
-  const SizedBox(height:8),
-  OutlinedButton.icon(onPressed:(){react('هنوز زوده برای خداحافظی!');SystemNavigator.pop();},icon:const Icon(Icons.exit_to_app),label:const Text('خروج از فروشگاه')),
+  Container(padding:const EdgeInsets.symmetric(horizontal:16,vertical:12),decoration:BoxDecoration(border:Border.all(color:gold.withOpacity(.75)),borderRadius:BorderRadius.circular(16),color:ivory),child:const Text('از عطر چای و دمنوش تا طعم دل‌نشین ادویه؛ چایسا فروشگاهی برای طعم‌های تازه و انتخابی آگاهانه است.',textAlign:TextAlign.center,style:TextStyle(fontSize:14,height:1.9,color:forest,fontWeight:FontWeight.w600))),
+  const SizedBox(height:14),
+  Container(padding:const EdgeInsets.symmetric(horizontal:12,vertical:5),decoration:BoxDecoration(color:Colors.white,borderRadius:BorderRadius.circular(18),border:Border.all(color:gold.withOpacity(.65)),boxShadow:[BoxShadow(color:burgundy.withOpacity(.05),blurRadius:12,offset:const Offset(0,3))]),child:TextField(textDirection:TextDirection.rtl,onChanged:(v)=>setState(()=>query=v),onSubmitted:(_)=>setState(()=>tab=1),decoration:InputDecoration(hintText:'دنبال چه طعمی می‌گردی؟',prefixIcon:const Icon(Icons.search,color:coral),border:InputBorder.none,contentPadding:const EdgeInsets.symmetric(vertical:12,horizontal:8)))),
   const SizedBox(height:18),
-  const Center(child:Text('CHAYSA | چایسا',style:TextStyle(color:forest,fontWeight:FontWeight.bold)))
+  Row(crossAxisAlignment:CrossAxisAlignment.start,children:[
+   SizedBox(width:76,child:Column(children:[
+    _menuEntry(0,Icons.home_outlined,'خانه'),
+    _menuEntry(1,Icons.shopping_bag_outlined,'محصولات'),
+    _menuEntry(2,Icons.widgets_outlined,'امکانات'),
+    _menuEntry(3,Icons.question_answer_outlined,'پرسش و پاسخ'),
+    _menuEntry(4,Icons.card_giftcard_outlined,'دعوت‌نامه'),
+    _menuEntry(5,Icons.info_outline,'درباره ما'),
+   ])),
+   const SizedBox(width:10),
+   Expanded(child:_homeCenter()),
+  ]),
+  const SizedBox(height:18),
+  const Center(child:Text('CHAYSA',style:TextStyle(color:forest,fontWeight:FontWeight.bold,letterSpacing:2)))
  ]);
+ Widget _menuEntry(int index,IconData icon,String label)=>Padding(padding:const EdgeInsets.only(bottom:8),child:Material(color:homeMenu==index?coral.withOpacity(.13):Colors.white,borderRadius:BorderRadius.circular(13),child:InkWell(borderRadius:BorderRadius.circular(13),onTap:(){if(index==1){setState(()=>tab=1);return;}if(index==0){setState(()=>homeMenu=0);return;}if(index==3){push(const QuestionPage());return;}if(index==4){push(const InvitePage());return;}if(index==5){push(const AboutPage());return;}setState(()=>homeMenu=index);},child:Container(padding:const EdgeInsets.symmetric(vertical:9,horizontal:3),decoration:BoxDecoration(borderRadius:BorderRadius.circular(13),border:Border.all(color:homeMenu==index?coral.withOpacity(.5):gold.withOpacity(.22))),child:Column(children:[Icon(icon,size:19,color:homeMenu==index?coral:forest),const SizedBox(height:4),Text(label,textAlign:TextAlign.center,style:TextStyle(fontSize:9,color:forest,fontWeight:homeMenu==index?FontWeight.bold:FontWeight.normal))])))));
+ Widget _homeCenter(){
+  if(homeMenu==2)return Container(padding:const EdgeInsets.all(12),decoration:BoxDecoration(color:Colors.white,borderRadius:BorderRadius.circular(16),border:Border.all(color:gold.withOpacity(.4))),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[const Text('امکانات بیشتر',textAlign:TextAlign.center,style:TextStyle(color:forest,fontWeight:FontWeight.bold,fontSize:16)),const SizedBox(height:8),_more(Icons.card_giftcard,'کارت پستال و دعوت‌نامه',()=>push(const InvitePage())),_more(Icons.question_answer,'پرسش و پاسخ',()=>push(const QuestionPage())),_more(Icons.storefront,'درباره ما',()=>push(const AboutPage())),_more(Icons.ondemand_video,'ویدئوهای آموزشی',()=>push(const TutorialsPage()))]));
+  return Container(padding:const EdgeInsets.all(15),constraints:const BoxConstraints(minHeight:210),decoration:BoxDecoration(color:Colors.white,borderRadius:BorderRadius.circular(18),border:Border.all(color:gold.withOpacity(.45)),boxShadow:[BoxShadow(color:burgundy.withOpacity(.04),blurRadius:12,offset:const Offset(0,3))]),child:Column(mainAxisAlignment:MainAxisAlignment.center,children:[
+   if(homeMenu==0)...[const Text('به دنیای چایسا خوش اومدی!',textAlign:TextAlign.center,style:TextStyle(fontSize:17,color:forest,fontWeight:FontWeight.bold)),const SizedBox(height:9),const Text('اینجا می‌تونی طعم تازهٔ لحظه‌هات رو پیدا کنی.',textAlign:TextAlign.center,style:TextStyle(height:1.9,color:muted)),const SizedBox(height:14),FilledButton.icon(onPressed:(){setState(()=>tab=1);react('بریم سراغ طعم‌های تازه؟');},icon:const Icon(Icons.arrow_back),label:const Text('دیدن محصولات'))]
+   else ...[const Text('محصولات چایسا',style:TextStyle(fontSize:17,color:forest,fontWeight:FontWeight.bold)),const SizedBox(height:8),const Text('برای دیدن و انتخاب محصولات، اینجا رو لمس کن.',textAlign:TextAlign.center,style:TextStyle(height:1.8,color:muted)),const SizedBox(height:12),FilledButton(onPressed:()=>setState(()=>tab=1),child:const Text('رفتن به محصولات'))]
+  ]));
+ }
  Widget _calendarFace()=>Container(width:116,height:116,decoration:BoxDecoration(shape:BoxShape.circle,color:forest,border:Border.all(color:gold,width:2),boxShadow:[BoxShadow(color:forest.withOpacity(.12),blurRadius:8)]),child:Column(mainAxisAlignment:MainAxisAlignment.center,children:[const Text('تقویم',style:TextStyle(color:Color(0xFFF4A6A8),fontSize:11)),Text(jalaliDate(now),style:const TextStyle(color:Colors.white,fontWeight:FontWeight.bold,fontSize:13)),const SizedBox(height:3),Text(fa('${now.year}/${now.month.toString().padLeft(2,'0')}/${now.day.toString().padLeft(2,'0')}'),style:const TextStyle(color:Colors.white70,fontSize:10))]));
  Widget _analogClock()=>SizedBox(width:116,height:116,child:CustomPaint(painter:ClockFacePainter(now)));
  Widget _more(IconData i,String t,VoidCallback f)=>Card(color:Colors.white,child:ListTile(leading:Icon(i,color:gold),title:Text(t),trailing:const Icon(Icons.chevron_left),onTap:(){final line=t=='دعوت دوستان'?'دوستات رو هم به چایسا دعوت می‌کنی؟':t=='پرسش و پاسخ'?'سؤالی داری؟ من گوش می‌دم!':t=='ویدئوهای آموزشی'?'بیا با هم بیشتر یاد بگیریم!':t=='موسیقی چایسا'?'یه موسیقی دل‌نشین گوش کنیم؟':'بیا بیشتر با چایسا آشنا شو!';react(line);f();}));
