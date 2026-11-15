@@ -1,3 +1,4 @@
+# Trigger optimized ARM64 release build
 name: Build CHAYSAPP Android APK
 
 on:
