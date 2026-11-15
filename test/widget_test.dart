@@ -23,6 +23,11 @@ void main() {
     expect(find.text('امکانات بیشتر'), findsOneWidget);
     expect(find.text('خانه'), findsOneWidget);
     expect(find.text('محصولات'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('خروج از فروشگاه'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('خروج از فروشگاه'), findsOneWidget);
     expect(find.byType(ChaysaWebPage), findsNothing);
   });
