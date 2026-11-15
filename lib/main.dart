@@ -313,19 +313,18 @@ void openSitePage(String title,String url){
     title:Text(p.name,style:const TextStyle(fontWeight:FontWeight.bold)),
     subtitle:Text('شناسه کالا: ${p.code}',style:const TextStyle(fontSize:11)),
     trailing:SizedBox(
-     width:112,
-     child:Column(
-      mainAxisSize:MainAxisSize.min,
-      mainAxisAlignment:MainAxisAlignment.center,
+     width:140,
+     child:Row(
+      mainAxisAlignment:MainAxisAlignment.spaceBetween,
       children:[
-       Text(fa(p.priceText),style:const TextStyle(color:forest,fontWeight:FontWeight.bold,fontSize:11)),
+       Flexible(child:Text(fa(p.priceText),maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(color:forest,fontWeight:FontWeight.bold,fontSize:11))),
        IconButton(
         tooltip:'افزودن به سبد خرید',
         onPressed:()=>addToCart(p),
         icon:const Icon(Icons.add_shopping_cart,color:gold),
-        iconSize:20,
+        iconSize:18,
         padding:EdgeInsets.zero,
-        constraints:const BoxConstraints.tightFor(width:38,height:30),
+        constraints:const BoxConstraints.tightFor(width:36,height:36),
        ),
       ],
      ),
