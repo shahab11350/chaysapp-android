@@ -6,14 +6,24 @@ void main() {
     expect(chaysaSite, 'https://chaysa.up.railway.app/');
   });
 
-  test('each app action opens its matching website route', () {
-    expect(chaysaRoutes['خانه سایت'], chaysaSite);
+  test('every home action maps to its matching existing website page or section', () {
     expect(chaysaRoutes['محصولات'], chaysaSite + 'products.html');
-    expect(chaysaRoutes['دعوت‌نامه'], chaysaSite + 'invitation.html');
-    expect(chaysaRoutes['پرسش و پاسخ'], chaysaSite + '#questions');
-    expect(chaysaRoutes['درباره ما'], chaysaSite + '#about');
-    expect(chaysaRoutes['آموزش‌ها'], chaysaSite + 'tutorials.html');
-    expect(chaysaRoutes['موسیقی'], chaysaSite + '#chaysaMusicPlayer');
-    expect(chaysaRoutes['خروج'], chaysaSite + 'exit.html');
+    expect(chaysaRoutes['دعوت دوستان'], chaysaSite + 'invitation.html');
+    expect(chaysaRoutes['پرسش و پاسخ'], chaysaSite + 'index.html#questions');
+    expect(chaysaRoutes['درباره ما'], chaysaSite + 'index.html#about');
+    expect(chaysaRoutes['ویدئوهای آموزشی'], chaysaSite + 'tutorials.html');
+    expect(chaysaRoutes['موسیقی چایسا'], chaysaSite + 'index.html#chaysaMusicPlayer');
+    expect(chaysaRoutes['خروج از فروشگاه'], chaysaSite + 'exit.html');
+  });
+
+  testWidgets('home retains the existing primary controls and navigation', (tester) async {
+    await tester.pumpWidget(const ChaysaApp());
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text('مشاهده محصولات'), findsOneWidget);
+    expect(find.text('امکانات بیشتر'), findsOneWidget);
+    expect(find.text('خانه'), findsOneWidget);
+    expect(find.text('محصولات'), findsOneWidget);
+    expect(find.text('خروج از فروشگاه'), findsOneWidget);
+    expect(find.byType(ChaysaWebPage), findsNothing);
   });
 }
