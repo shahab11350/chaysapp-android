@@ -174,7 +174,7 @@ class _MainShellState extends State<MainShell>{
  void addToCart(Product p,int quantity){setState(()=>cart[p.code]=((cart[p.code]??0)+quantity).clamp(1,999).toInt());}
  int get cartCount=>cart.values.fold(0,(a,b)=>a+b);
  int get cartTotal{var total=0;for(final entry in cart.entries){for(final product in products){if(product.code==entry.key){total+=product.price*entry.value;break;}}}return total;}
- Future<void> checkout(){if(cart.isEmpty)return Future.value();final payload=cart.entries.map((e)=>'${e.key.replaceAll(RegExp(r'[^0-9]'), '')}:${e.value}').where((e)=>e.startsWith(RegExp(r'\\d'))).join(',');if(payload.isEmpty)return Future.value();final query=Uri(queryParameters:{'app_cart':payload}).query;return openUrl('${site}products.html?$query#products');}
+ Future<void> checkout(){if(cart.isEmpty)return Future.value();final payload=cart.entries.map((e)=>'${e.key.replaceAll(RegExp(r'[^0-9]'), '')}:${e.value}').where((e)=>e.startsWith(RegExp(r'^\d'))).join(',');if(payload.isEmpty)return Future.value();final query=Uri(queryParameters:{'app_cart':payload}).query;return openUrl('${site}products.html?$query#products');}
  void push(Widget p)=>Navigator.push(context,MaterialPageRoute(builder:(_)=>p));
  void openExit()=>push(const ExitPage());
  void goTab(int v){if(!mounted)return;setState(()=>tab=v);Navigator.of(context).popUntil((route)=>route.isFirst);}
