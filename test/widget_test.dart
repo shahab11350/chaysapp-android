@@ -44,11 +44,13 @@ void main() {
     await tester.pumpWidget(const ChaysaApp());
     await tester.pump(const Duration(milliseconds: 100));
 
-    await tester.ensureVisible(find.text('دعوت‌نامه'));
-    await tester.tap(find.text('دعوت‌نامه'));
+    await tester.tap(find.text('امکانات'));
+    await tester.pump();
+    await tester.tap(find.text('کارت پستال و دعوت‌نامه'));
     await tester.pumpAndSettle();
 
-    expect(find.text('ساخت دعوت‌نامه اختصاصی'), findsOneWidget);
+    expect(find.text('کارت پستال و دعوت‌نامه'), findsOneWidget);
+    expect(find.text('ورود به بخش دعوت‌نامه در سایت'), findsOneWidget);
     expect(find.byType(CompactBottomBar), findsOneWidget);
 
     await tester.tap(find.text('محصولات').last);
@@ -66,3 +68,17 @@ void main() {
     expect(items.where((p) => p.category == 'ادویه').length, 9);
   });
 }
+
+  testWidgets('global exit control opens the agreed farewell screen',
+      (tester) async {
+    useTestViewport(tester);
+    await tester.pumpWidget(const ChaysaApp());
+    await tester.pump(const Duration(milliseconds: 100));
+
+    await tester.tap(find.byTooltip('خروج'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('فعلاً خداحافظ 😢'), findsOneWidget);
+    expect(find.text('خدا به همراهت'), findsOneWidget);
+    expect(find.text('برگشت به چایسا'), findsNothing);
+  });

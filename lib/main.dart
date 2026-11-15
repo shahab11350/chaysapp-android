@@ -18,8 +18,96 @@ const questionApi='https://black-mud-3a10.faryadereza.workers.dev/';
 const tracks=['c5f7a061-299b-4b1d-a8f4-06743f2aa292','bd6ae157-548b-4b59-a459-7a4b30d97352','69996b36-0658-42e4-8955-d05a9247e799','54319a6b-bb2b-4d49-a1bc-6e04ef23f887'];
 
 final mainShellKey=GlobalKey<_MainShellState>();
-class ChaysaApp extends StatelessWidget { const ChaysaApp({super.key}); @override Widget build(BuildContext c)=>MaterialApp(title:'چایسا',debugShowCheckedModeBanner:false,theme:ThemeData(useMaterial3:true,scaffoldBackgroundColor:ivory,colorScheme:ColorScheme.fromSeed(seedColor:burgundy,primary:burgundy,secondary:coral,tertiary:lavender,surface:ivory),appBarTheme:const AppBarTheme(backgroundColor:burgundy,foregroundColor:Colors.white),filledButtonTheme:FilledButtonThemeData(style:FilledButton.styleFrom(backgroundColor:coral,foregroundColor:Colors.white)),inputDecorationTheme:InputDecorationTheme(filled:true,fillColor:Colors.white,border:OutlineInputBorder(borderRadius:BorderRadius.all(Radius.circular(13))))),builder:(context,child)=>Listener(onPointerDown:(_)=>mainShellKey.currentState?.react(),child:Column(children:[Expanded(child:Stack(children:[Positioned.fill(child:child??const SizedBox.shrink()),if(!Platform.environment.containsKey('FLUTTER_TEST')) const Positioned(right:2,bottom:0,child:Chaysa3DMascot(width:108,height:132))])),CompactBottomBar(selected:mainShellKey.currentState?.tab??0,onSelect:(v)=>mainShellKey.currentState?.goTab(v))])),home:MainShell(key:mainShellKey)); }
+class ChaysaApp extends StatelessWidget { const ChaysaApp({super.key}); @override Widget build(BuildContext c)=>MaterialApp(title:'چایسا',debugShowCheckedModeBanner:false,theme:ThemeData(useMaterial3:true,scaffoldBackgroundColor:ivory,colorScheme:ColorScheme.fromSeed(seedColor:burgundy,primary:burgundy,secondary:coral,tertiary:lavender,surface:ivory),appBarTheme:const AppBarTheme(backgroundColor:burgundy,foregroundColor:Colors.white),filledButtonTheme:FilledButtonThemeData(style:FilledButton.styleFrom(backgroundColor:coral,foregroundColor:Colors.white)),inputDecorationTheme:InputDecorationTheme(filled:true,fillColor:Colors.white,border:OutlineInputBorder(borderRadius:BorderRadius.all(Radius.circular(13))))),builder:(context,child)=>Listener(onPointerDown:(_)=>mainShellKey.currentState?.react(),child:Column(children:[Expanded(child:Stack(children:[Positioned.fill(child:child??const SizedBox.shrink()),if(!Platform.environment.containsKey('FLUTTER_TEST')) const Positioned(right:2,bottom:0,child:Chaysa3DMascot(width:108,height:132)),Positioned(left:8,top:8,child:SafeArea(child:GlobalMusicControl())),Positioned(right:8,top:8,child:SafeArea(child:IconButton.filledTonal(tooltip:'خروج',onPressed:()=>mainShellKey.currentState?.openExit(),icon:const Icon(Icons.logout),style:IconButton.styleFrom(backgroundColor:Colors.white,foregroundColor:burgundy))))])),CompactBottomBar(selected:mainShellKey.currentState?.tab??0,onSelect:(v)=>mainShellKey.currentState?.goTab(v))])),home:MainShell(key:mainShellKey)); }
 class CompactBottomBar extends StatelessWidget { const CompactBottomBar({super.key,required this.selected,required this.onSelect}); final int selected; final ValueChanged<int> onSelect; @override Widget build(BuildContext c)=>Material(color:Colors.white,elevation:8,child:SafeArea(top:false,child:Container(height:48,decoration:const BoxDecoration(border:Border(top:BorderSide(color:Color(0xFFF4A6A8)))),child:Row(children:[_item(0,Icons.home_outlined,'خانه'),_item(1,Icons.shopping_bag_outlined,'محصولات')])))); Widget _item(int i,IconData icon,String label)=>Expanded(child:InkWell(onTap:()=>onSelect(i),child:Column(mainAxisAlignment:MainAxisAlignment.center,children:[Icon(icon,size:19,color:selected==i?forest:muted),Text(label,style:TextStyle(fontSize:10,color:selected==i?forest:muted,fontWeight:selected==i?FontWeight.bold:FontWeight.normal))]))); }
+
+
+class GlobalMusicControl extends StatefulWidget {
+  const GlobalMusicControl({super.key});
+  @override
+  State<GlobalMusicControl> createState() => _GlobalMusicControlState();
+}
+
+class _GlobalMusicControlState extends State<GlobalMusicControl> {
+  WebViewController? _controller;
+  bool _playing = false;
+  bool _lastChoice = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _restoreChoice();
+  }
+
+  Future<void> _restoreChoice() async {
+    if (Platform.environment.containsKey('FLUTTER_TEST')) return;
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    setState(() => _lastChoice = prefs.getBool('chaysa_music_last_enabled') ?? false);
+  }
+
+  Future<void> _toggle() async {
+    if (_playing) {
+      setState(() {
+        _controller = null;
+        _playing = false;
+        _lastChoice = false;
+      });
+    } else {
+      final controller = WebViewController()
+        ..setJavaScriptMode(JavaScriptMode.unrestricted)
+        ..setBackgroundColor(Colors.transparent);
+      try {
+        await controller.loadRequest(
+          Uri.parse('https://suno.com/embed/${tracks[0]}?autoplay=1'),
+        );
+      } catch (_) {
+        return;
+      }
+      if (!mounted) return;
+      setState(() {
+        _controller = controller;
+        _playing = true;
+        _lastChoice = true;
+      });
+    }
+    if (!Platform.environment.containsKey('FLUTTER_TEST')) {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool('chaysa_music_last_enabled', _lastChoice);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Stack(
+        clipBehavior: Clip.none,
+        children: [
+          IconButton.filledTonal(
+            tooltip: _playing
+                ? 'توقف موسیقی'
+                : (_lastChoice ? 'پخش دوباره موسیقی' : 'پخش موسیقی'),
+            onPressed: _toggle,
+            icon: Icon(_playing ? Icons.music_off : Icons.music_note_outlined),
+            style: IconButton.styleFrom(
+              backgroundColor: Colors.white,
+              foregroundColor: burgundy,
+            ),
+          ),
+          if (_controller != null)
+            Positioned(
+              left: -2,
+              top: -2,
+              width: 1,
+              height: 1,
+              child: Opacity(
+                opacity: 0,
+                child: IgnorePointer(
+                  child: WebViewWidget(controller: _controller!),
+                ),
+              ),
+            ),
+        ],
+      );
+}
 
 class Product { const Product(this.category,this.name,this.code,this.price); final String category,name,code; final int price; String get priceText=>'${price.toString().replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'),(_)=>',')} تومان'; }
 const rawCatalog='''چای|چای نارگیل کیسه‌ای|1401008|479000
@@ -84,6 +172,7 @@ class _MainShellState extends State<MainShell>{
  Future<void> sync()async{final h=HttpClient()..connectionTimeout=const Duration(seconds:8);try{final req=await h.getUrl(Uri.parse('${site}products.html'));final res=await req.close().timeout(const Duration(seconds:12));if(res.statusCode!=200)return;final html=await res.transform(utf8.decoder).join();final found=<Product>[];for(final c in RegExp(r'<details class="card category-card">([\s\S]*?)</details>').allMatches(html)){final b=c.group(1)!;final cat=RegExp(r'<h3>(.*?)</h3>').firstMatch(b)?.group(1)??'';for(final m in RegExp(r'<div class="product-row">\s*<img[^>]*>\s*<div class="product-info">\s*<strong>(.*?)</strong>\s*<small>شناسه کالا:\s*(.*?)</small>\s*</div>\s*<b class="product-price">([^<]+)</b>\s*</div>').allMatches(b)){final price=int.tryParse(m.group(3)!.replaceAll(RegExp(r'[^0-9]'),''))??0;if(price>0)found.add(Product(cat,m.group(1)!,m.group(2)!,price));}}if(found.isNotEmpty&&mounted)setState((){products=found;synced=true;});}catch(_){}finally{h.close(force:true);}}
  List<Product> get visible=>products.where((p)=>(category=='همه'||p.category==category)&&(query.isEmpty||p.name.contains(query)||p.code.contains(query)||p.category.contains(query))).toList();
  void push(Widget p)=>Navigator.push(context,MaterialPageRoute(builder:(_)=>p));
+ void openExit()=>push(const ExitPage());
  void goTab(int v){if(!mounted)return;setState(()=>tab=v);Navigator.of(context).popUntil((route)=>route.isFirst);}
  @override Widget build(BuildContext c)=>Directionality(textDirection:TextDirection.rtl,child:Scaffold(body:IndexedStack(index:tab,children:[home(),productList()]))); 
  Widget home()=>ListView(padding:const EdgeInsets.fromLTRB(14,22,14,18),children:[
@@ -100,9 +189,6 @@ class _MainShellState extends State<MainShell>{
     _menuEntry(0,Icons.home_outlined,'خانه'),
     _menuEntry(1,Icons.shopping_bag_outlined,'محصولات'),
     _menuEntry(2,Icons.widgets_outlined,'امکانات'),
-    _menuEntry(3,Icons.question_answer_outlined,'پرسش و پاسخ'),
-    _menuEntry(4,Icons.card_giftcard_outlined,'دعوت‌نامه'),
-    _menuEntry(5,Icons.info_outline,'درباره ما'),
    ])),
    const SizedBox(width:10),
    Expanded(child:_homeCenter()),
@@ -257,14 +343,14 @@ class _QuestionState extends State<QuestionPage>{
  final q=TextEditingController(),first=TextEditingController(),last=TextEditingController(),telegram=TextEditingController();
  String status='';bool busy=false;
  @override void dispose(){q.dispose();first.dispose();last.dispose();telegram.dispose();super.dispose();}
- String _compact(String value)=>value.toLowerCase().replaceAll(RegExp(r'[\\s\\u200c\\u200f\\u200e.,،!؟؛:_\\-]+'),'');
+ String _compact(String value)=>value.toLowerCase().replaceAll(RegExp(r'[\s\u200c\u200f\u200e.,،!؟؛:_\-]+'),'');
  String? _validate(){
   if(first.text.trim().isEmpty||last.text.trim().isEmpty)return 'تکمیل نام و نام خانوادگی الزامی است.';
   final id=telegram.text.trim().replaceFirst(RegExp(r'^@'),'');
   if(!RegExp(r'^[A-Za-z0-9_]{5,32}$').hasMatch(id))return 'لطفاً آیدی تلگرام را درست وارد کنید؛ فقط حروف انگلیسی، عدد و زیرخط مجاز است.';
   if(q.text.trim().isEmpty)return 'متن پرسش نمی‌تواند خالی باشد.';
   final raw=q.text.trim();
-  final linkPattern=RegExp(r'(https?://|www\\.|t\\.me/|telegram\\.me/|bit\\.ly/|tinyurl\\.com/|[a-z0-9-]+\\.(com|net|org|ir|io|co)(/|\\b))',caseSensitive:false);
+  final linkPattern=RegExp(r'(https?://|www\.|t\.me/|telegram\.me/|bit\.ly/|tinyurl\.com/|[a-z0-9-]+\.(com|net|org|ir|io|co)(/|\b))',caseSensitive:false);
   final normalized=_compact(raw);
   if(linkPattern.hasMatch(raw)||normalized.contains('https')||normalized.contains('www'))return 'قرار دادن لینک در متن پرسش امکان‌پذیر نیست.';
   const blocked=['کسکش','کیر','جنده','حرومزاده','مادرجنده','بیناموس','بی‌شرف','گوه‌خور','کثافت','لاشی'];
@@ -297,7 +383,31 @@ class _QuestionState extends State<QuestionPage>{
 
 const inviteText={'luxury':'با سلیقه‌ای از جنس آرامش، به دنیای عطرها و طعم‌های منتخب چایسا دعوتی. امیدواریم این همراهی برایت دل‌نشین و به‌یادماندنی باشد.','friendly':'گفتیم یک گوشه دنج از دنیای چایسا را با تو قسمت کنیم. بیا تا از عطر چای و طعم لحظه‌های خوب، کنار هم لذت ببریم.','art':'گاهی یک عطر، پنجره‌ای به خاطره‌ای دور است؛ و گاهی یک فنجان، آغاز یک روایت تازه. به روایت چایسا خوش آمدی.','religious':'امیدواریم روزگارت سرشار از آرامش، تندرستی و برکت باشد. خوشحالیم که می‌توانیم گوشه‌ای از لحظه‌های خوبت را با چایسا همراه شویم.','mystic':'در میان شتاب روزگار، گاهی یک مکث کوتاه کافی‌ست؛ یک عطر، یک فنجان، و بازگشت به روشنایی درون. به خلوت دل‌نشین چایسا دعوتی.','humor':'ورود به چایسا ممکن است باعث لبخند، انتخاب‌های خوشمزه و دلتنگی برای یک فنجان دیگر شود! مسئولیت این اتفاقات با خودت؛ ما فقط دعوتت کردیم.'};
 const inviteLabels={'luxury':'لوکس و رسمی','friendly':'صمیمی و دوستانه','art':'هنری و شاعرانه','religious':'مذهبی و معنوی','mystic':'عارفانه و تأمل‌برانگیز','humor':'طنز و شوخ‌طبعانه'};
-class InvitePage extends StatefulWidget{const InvitePage({super.key});@override State<InvitePage> createState()=>_InviteState();}
-class _InviteState extends State<InvitePage>{final name=TextEditingController(),family=TextEditingController(),title=TextEditingController();String style='luxury',link='',message='';@override void dispose(){name.dispose();family.dispose();title.dispose();super.dispose();}void make(){if(name.text.trim().isEmpty)return;final params={'name':name.text.trim(),'style':style};if(family.text.trim().isNotEmpty)params['surname']=family.text.trim();if(title.text.trim().isNotEmpty)params['title']=title.text.trim();link=Uri.parse('${site}invitation.html').replace(queryParameters:params).toString();final full=[name.text.trim(),family.text.trim()].where((x)=>x.isNotEmpty).join(' ');final greeting=title.text.trim().isEmpty?full:'$full، ${title.text.trim()}';message='سلام $greeting 🌿\n\n${inviteText[style]}\n\nخوشحال می‌شویم مهمان دنیای چایسا باشی:\n$link\n\nبا مهر، چایسا';setState((){});}@override Widget build(BuildContext c)=>Directionality(textDirection:TextDirection.rtl,child:Scaffold(appBar:AppBar(title:const Text('ساخت دعوت‌نامه اختصاصی')),body:ListView(padding:const EdgeInsets.all(18),children:[const Text('برای هر دوست، یک دعوت با نام و حال‌وهوای دلخواهت بساز. بدون نیاز به ربات یا تنظیمات اضافی.',style:TextStyle(height:1.9)),TextField(controller:name,decoration:const InputDecoration(labelText:'نام مخاطب *')),TextField(controller:family,decoration:const InputDecoration(labelText:'نام خانوادگی (اختیاری)')),TextField(controller:title,decoration:const InputDecoration(labelText:'خطاب دلخواه (اختیاری)')),const SizedBox(height:12),DropdownButtonFormField(value:style,items:inviteLabels.entries.map((e)=>DropdownMenuItem(value:e.key,child:Text(e.value))).toList(),onChanged:(v)=>setState(()=>style=v??'luxury')),const SizedBox(height:12),FilledButton(onPressed:make,child:const Text('ساخت دعوت‌نامه')),if(link.isNotEmpty)...[const Text('لینک اختصاصی مخاطب'),SelectableText(link),OutlinedButton(onPressed:()=>Clipboard.setData(ClipboardData(text:link)),child:const Text('کپی لینک')),const Text('متن آماده برای ارسال'),SelectableText(message),FilledButton(onPressed:()=>Clipboard.setData(ClipboardData(text:message)),child:const Text('کپی متن کامل دعوت‌نامه')),OutlinedButton(onPressed:()=>openUrl('https://t.me/share/url?url=${Uri.encodeComponent(link)}&text=${Uri.encodeComponent(message)}'),child:const Text('ارسال از طریق تلگرام')),const Text('اطلاعات حساس را در لینک دعوت‌نامه وارد نکن.',style:TextStyle(fontSize:11,color:muted))]])));}
+class InvitePage extends StatelessWidget {
+  const InvitePage({super.key});
 
-class ExitPage extends StatelessWidget{const ExitPage({super.key});@override Widget build(BuildContext c)=>Directionality(textDirection:TextDirection.rtl,child:Scaffold(backgroundColor:forest,body:Center(child:Container(margin:const EdgeInsets.all(22),padding:const EdgeInsets.all(28),decoration:BoxDecoration(border:Border.all(color:gold),borderRadius:BorderRadius.circular(25)),child:Column(mainAxisSize:MainAxisSize.min,children:[Image.asset('assets/chaysa_logo.png',height:70),const SizedBox(height:20),const Text('فعلاً خداحافظ 😢',style:TextStyle(color:Colors.white,fontSize:25,fontWeight:FontWeight.bold)),const Text('... ولی قول بده زود برگردی 🙏',style:TextStyle(color:Color(0xFFF4A6A8),fontSize:19)),const SizedBox(height:20),OutlinedButton(onPressed:()=>SystemNavigator.pop(),style:OutlinedButton.styleFrom(foregroundColor:gold,side:const BorderSide(color:gold)),child:const Text('خدا نگهدارت باشه'))])))));}
+  @override
+  Widget build(BuildContext context) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: Scaffold(
+          appBar: AppBar(title: const Text('کارت پستال و دعوت‌نامه')),
+          body: ListView(
+            padding: const EdgeInsets.all(22),
+            children: [
+              const Text(
+                'برای ساخت و ارسال دعوت‌نامه و کارت‌پستال، وارد بخش مربوط در وب‌سایت چایسا شو.',
+                style: TextStyle(fontSize: 16, height: 2),
+              ),
+              const SizedBox(height: 18),
+              FilledButton.icon(
+                onPressed: () => openUrl('${site}invitation-maker.html'),
+                icon: const Icon(Icons.open_in_new),
+                label: const Text('ورود به بخش دعوت‌نامه در سایت'),
+              ),
+            ],
+          ),
+        ),
+      );
+}
+
+class ExitPage extends StatelessWidget{const ExitPage({super.key});@override Widget build(BuildContext c)=>Directionality(textDirection:TextDirection.rtl,child:Scaffold(backgroundColor:forest,body:Center(child:Container(margin:const EdgeInsets.all(22),padding:const EdgeInsets.all(28),decoration:BoxDecoration(border:Border.all(color:gold),borderRadius:BorderRadius.circular(25)),child:Column(mainAxisSize:MainAxisSize.min,children:[Image.asset('assets/chaysa_logo.png',height:70),const SizedBox(height:20),const Text('فعلاً خداحافظ 😢',style:TextStyle(color:Colors.white,fontSize:25,fontWeight:FontWeight.bold)),const Text('... ولی قول بده زود برگردی 🙏',style:TextStyle(color:Color(0xFFF4A6A8),fontSize:19)),const SizedBox(height:20),OutlinedButton(onPressed:()=>SystemNavigator.pop(),style:OutlinedButton.styleFrom(foregroundColor:gold,side:const BorderSide(color:gold)),child:const Text('خدا به همراهت'))])))));}
