@@ -75,7 +75,27 @@ Future<void> openUrl(String s) async { await launchUrl(Uri.parse(s),mode:LaunchM
 class MainShell extends StatefulWidget { const MainShell({super.key}); @override State<MainShell> createState()=>_MainShellState(); }
 class _MainShellState extends State<MainShell>{
  int tab=0,track=0; String category='همه',query=''; List<Product> products=fallbackCatalog(); bool synced=false,showMore=false; DateTime now=DateTime.now(); late Timer timer; String customerName='',mascotLine=''; bool mascotForward=false; OverlayEntry? _mascotOverlay;
- @override void initState(){super.initState();timer=Timer.periodic(const Duration(seconds:1),(_){if(mounted)setState(()=>now=DateTime.now());});_loadCustomerIdentity();sync();}
+ @override void initState(){super.initState();timer=Timer.periodic(const Duration(seconds:1),(_){if(mounted)setState(()=>now=DateTime.now());});_loadCustomerIdentity();sync();_recordAppOpen();}
+ Future<void> _recordAppOpen() async {
+  try {
+   final prefs=await SharedPreferences.getInstance();
+   var installationId=prefs.getString('chaysa_analytics_installation_id');
+   if(installationId==null||installationId.length<16){
+    const chars='abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+    final random=math.Random.secure();
+    installationId=List.generate(32,(_)=>chars[random.nextInt(chars.length)]).join();
+    await prefs.setString('chaysa_analytics_installation_id',installationId);
+   }
+   final client=HttpClient()..connectionTimeout=const Duration(seconds:5);
+   try {
+    final request=await client.postUrl(Uri.parse('${site}api/analytics/apk-open')).timeout(const Duration(seconds:7));
+    request.headers.contentType=ContentType.json;
+    request.write(jsonEncode({'installationId':installationId}));
+    final response=await request.close().timeout(const Duration(seconds:7));
+    await response.drain<void>();
+   } finally { client.close(force:true); }
+  } catch (_) { /* Analytics must never interrupt app startup. */ }
+ }
  @override void dispose(){timer.cancel();_mascotOverlay?.remove();super.dispose();}
  void react([String? line]){
   if(!mounted)return;
