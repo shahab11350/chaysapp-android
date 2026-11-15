@@ -25,7 +25,10 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
 
     await tester.tap(find.text('محصولات').last);
-    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+    // The tab interaction shows a short mascot overlay with a delayed
+    // 1150ms cleanup timer. Advance fake time so the timer is completed.
+    await tester.pump(const Duration(milliseconds: 1200));
+    await tester.pumpAndSettle();
 
     expect(find.text('محصولات چایسا'), findsOneWidget);
     expect(find.byType(CompactBottomBar), findsOneWidget);
