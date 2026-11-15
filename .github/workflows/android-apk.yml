@@ -42,9 +42,40 @@ jobs:
           }
           EOF
 
-      - name: Configure installable release signing
+      - name: Configure stable release signing when secrets are available
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          cat >> android/app/build.gradle.kts <<'EOF'
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ] && [ -n "$ANDROID_KEYSTORE_PASSWORD" ] && [ -n "$ANDROID_KEY_ALIAS" ] && [ -n "$ANDROID_KEY_PASSWORD" ]; then
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/chaysa-release.jks
+            {
+              echo "ANDROID_KEYSTORE_PASSWORD=$ANDROID_KEYSTORE_PASSWORD"
+              echo "ANDROID_KEY_ALIAS=$ANDROID_KEY_ALIAS"
+              echo "ANDROID_KEY_PASSWORD=$ANDROID_KEY_PASSWORD"
+            } >> "$GITHUB_ENV"
+            cat >> android/app/build.gradle.kts <<'EOF'
+          android {
+              signingConfigs {
+                  create("chaysaRelease") {
+                      storeFile = file("chaysa-release.jks")
+                      storePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                      keyAlias = System.getenv("ANDROID_KEY_ALIAS")
+                      keyPassword = System.getenv("ANDROID_KEY_PASSWORD")
+                  }
+              }
+              buildTypes {
+                  getByName("release") {
+                      signingConfig = signingConfigs.getByName("chaysaRelease")
+                  }
+              }
+          }
+          EOF
+            echo "Using persistent CHAYSA release signing key."
+          else
+            cat >> android/app/build.gradle.kts <<'EOF'
           android {
               buildTypes {
                   getByName("release") {
@@ -53,6 +84,8 @@ jobs:
               }
           }
           EOF
+            echo "::warning::Persistent signing secrets are not configured; this build uses a temporary debug key and is not suitable for stable app updates."
+          fi
 
       - name: Install dependencies
         run: flutter pub get
