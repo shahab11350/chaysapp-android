@@ -2,25 +2,36 @@
 
 Independent Flutter Android app for the CHAYSA store.
 
-## Current stage
+## Current app behavior
 
-This is the first installable app scaffold. It includes:
-- Home, categories, search, product details and more sections
-- Persian right-to-left layout
-- Independent app palette: burgundy, coral, blush pink, lavender and warm ivory
-- Local sample products for interface testing
-- GitHub Actions workflow that analyzes, tests and builds a debug APK
+- Opens to the CHAYSA app home screen; it does not automatically launch the website.
+- Keeps the app's burgundy, coral, blush-pink, lavender and warm-ivory visual identity.
+- Preserves the home, search shortcut, expandable “امکانات بیشتر” section, music shortcut, exit action, and the two-item bottom navigation.
+- The app does not maintain a second product catalogue. Product browsing, cart selection, checkout and order submission run on the existing CHAYSA website inside the app's WebView.
+- Website pages remain inside the app. Links that normally open a new browser tab are redirected into the same WebView, and Android Back navigates WebView history before leaving the page.
 
-## Important limitations of this first build
+## App button destinations
 
-- Sample products and descriptions are placeholders, not live store inventory.
-- Product photos, official approved CHAYSA logo artwork and final brand assets are not connected yet.
-- Ordering and payment are not implemented in the app. The intended flow is to open the matching product order page on the existing store website after verified URLs are supplied.
-- FAQ, contact and invitation sections are interface placeholders pending connection to real services.
-- No customer accounts, checkout, or backend API are included yet.
+| App action | Website destination |
+|---|---|
+| Products / search / bottom Products | `products.html` |
+| Postcard and invitation | `invitation.html` |
+| Q&A | `#questions` on the home page |
+| About | `#about` on the home page |
+| Tutorials | `tutorials.html` |
+| Music | `#chaysaMusicPlayer` on the home page |
+| Exit | `exit.html` |
+
+The product website page owns the live catalogue, cart, checkout form and order submission. The app does not duplicate these flows.
+
+## Website and release limitations
+
+- The approved production address remains `https://chaysa.up.railway.app/`. Do not silently switch to the backup Railway deployment.
+- The production domain has previously returned Railway “Not Found / domain provisioned” responses. Route mapping in the app does not prove that the live website is currently healthy; verify the domain before producing a customer-ready release.
+- The website repository is separate and remains unchanged by this Android-only work.
+- This branch and its APK are previews until Flutter analysis, tests, Android build, live-domain checks and device-level navigation tests pass.
+- Configure a persistent signing key before distributing updates that must install over the same app.
 
 ## Build
 
-The GitHub Actions workflow runs on pushes to `main` and can also be started manually. It uploads a debug APK as an Actions artifact for device testing.
-
-The debug APK is for the first UI/device test. Before distributing updates that must install over the same app, configure a persistent signing key and keep the Android application ID and signing key unchanged.
+GitHub Actions runs Flutter analysis, tests and a debug APK build for pull requests targeting `main` and pushes to `main`. The debug APK is for testing, not a signed production release.
