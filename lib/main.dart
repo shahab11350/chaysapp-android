@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:share_plus/share_plus.dart';
 
 class ChaysaLogo extends StatelessWidget {
  const ChaysaLogo({super.key, required this.height, this.light=false});
@@ -43,7 +44,6 @@ const Map<String, String> chaysaRoutes = {
   'درباره ما': '${chaysaSite}index.html#about',
   'ویدئوهای آموزشی': '${chaysaSite}tutorials.html',
   'موسیقی چایسا': '${chaysaSite}index.html#chaysaMusicPlayer',
-  'خروج از فروشگاه': '${chaysaSite}exit.html',
 };
 const questionApi='https://black-mud-3a10.faryadereza.workers.dev/';
 const tracks=['c5f7a061-299b-4b1d-a8f4-06743f2aa292','bd6ae157-548b-4b59-a459-7a4b30d97352','69996b36-0658-42e4-8955-d05a9247e799','54319a6b-bb2b-4d49-a1bc-6e04ef23f887'];
@@ -109,6 +109,102 @@ String buildCartHandoffUrl(List<Map<String, Object>> items) {
       .replace(queryParameters: {'chaysaAppCart': token})
       .toString();
 }
+
+
+String buildInvitationUrl({
+  required String name,
+  String surname = '',
+  String title = '',
+  String style = 'luxury',
+}) {
+  final params = <String, String>{'name': name.trim(), 'style': style};
+  if (surname.trim().isNotEmpty) params['surname'] = surname.trim();
+  if (title.trim().isNotEmpty) params['title'] = title.trim();
+  return Uri.parse('${site}invitation.html')
+      .replace(queryParameters: params)
+      .toString();
+}
+
+String normalizeChaysaText(String value) => value
+    .toLowerCase()
+    .replaceAll('ك', 'ک')
+    .replaceAll('ي', 'ی')
+    .replaceAll('ى', 'ی')
+    .replaceAll('ة', 'ه')
+    .replaceAll('ۀ', 'ه')
+    .replaceAll(RegExp(r'[\u064B-\u065F\u0670\u0640]'), '')
+    .replaceAll(RegExp(r'[^a-z0-9\u0600-\u06FF]+'), '');
+
+bool containsChaysaLink(String value) {
+  final dotted = value
+      .toLowerCase()
+      .replaceAll(
+        RegExp(r'([a-z0-9-]{2,})\s+dot\s+([a-z]{2,})', caseSensitive: false),
+        r'$1.$2',
+      )
+      .replaceAll(
+        RegExp(
+          r'\s*(?:\[\s*dot\s*\]|\(\s*dot\s*\)|\{\s*dot\s*\})\s*',
+          caseSensitive: false,
+        ),
+        '.',
+      )
+      .replaceAll(RegExp(r'\s+'), '');
+  final explicitLink = RegExp(
+    r'(https?://|www\.|t\.me/|telegram\.me/|bit\.ly/|tinyurl\.com/|wa\.me/|instagram\.com/|rubika\.ir/|ble\.ir/)',
+    caseSensitive: false,
+  );
+  final domain = RegExp(
+    r'[a-z0-9-]{2,}\.(com|net|org|ir|io|co|app|dev|me)(/|[?#]|$)',
+    caseSensitive: false,
+  );
+  if (explicitLink.hasMatch(dotted) || domain.hasMatch(dotted)) return true;
+
+  final compact = normalizeChaysaText(value);
+  const obfuscatedMarkers = [
+    'http', 'https', 'www', 'tme', 'telegramme', 'bitly',
+    'tinyurl', 'wame', 'instagramcom', 'rubikair', 'bleir',
+  ];
+  return obfuscatedMarkers.any(compact.contains);
+}
+
+bool containsChaysaAbuse(String value) {
+  final normalized = normalizeChaysaText(value);
+  const blockedWords = [
+    'کسکش', 'کیر', 'جنده', 'حرومزاده', 'مادرجنده',
+    'بیناموس', 'بیشرف', 'گوهخور', 'کثافت', 'لاشی',
+  ];
+  return blockedWords.any(
+    (word) => normalized.contains(normalizeChaysaText(word)),
+  );
+}
+
+String? validateQuestionForm({
+  required String firstName,
+  required String lastName,
+  required String telegramUsername,
+  required String question,
+}) {
+  final first = firstName.trim();
+  final last = lastName.trim();
+  final username = telegramUsername.trim();
+  final message = question.trim();
+  if (first.isEmpty || last.isEmpty) return 'تکمیل نام و نام خانوادگی الزامی است.';
+  if (first.length > 60 || last.length > 60) return 'نام و نام خانوادگی باید حداکثر ۶۰ نویسه باشند.';
+  if (containsChaysaLink(first) || containsChaysaLink(last)) return 'در فیلد نام و نام خانوادگی نمی‌توان لینک وارد کرد.';
+  if (username.startsWith('@')) return 'علامت @ از قبل کنار فیلد قرار دارد؛ آیدی را بدون آن وارد کن.';
+  if (!RegExp(r'^[A-Za-z][A-Za-z0-9_]{4,31}$').hasMatch(username)) {
+    return 'آیدی تلگرام باید ۵ تا ۳۲ نویسه و شامل حروف انگلیسی، عدد یا زیرخط باشد و با حرف شروع شود.';
+  }
+  if (message.isEmpty) return 'متن پرسش نمی‌تواند خالی باشد.';
+  if (message.length > 2000) return 'متن پرسش باید حداکثر ۲۰۰۰ نویسه باشد.';
+  if (containsChaysaLink(message)) return 'قرار دادن لینک در متن پرسش امکان‌پذیر نیست.';
+  if (containsChaysaAbuse(first) || containsChaysaAbuse(last) || containsChaysaAbuse(message)) {
+    return 'استفاده از الفاظ توهین‌آمیز مجاز نیست.';
+  }
+  return null;
+}
+
 const String cartImportScript = r'''
 (function () {
   try {
@@ -175,23 +271,55 @@ Future<void> openUrl(String s) async { await launchUrl(Uri.parse(s),mode:LaunchM
 
 class MainShell extends StatefulWidget { const MainShell({super.key}); @override State<MainShell> createState()=>_MainShellState(); }
 class _MainShellState extends State<MainShell>{
- int tab=0,track=0; String category='همه',query=''; List<Product> products=fallbackCatalog(); bool synced=false,showMore=false,showCart=false; final Map<String,int> cart={}; DateTime now=DateTime.now(); late Timer timer; Timer? _mascotResetTimer; String customerName='',mascotLine=''; bool mascotForward=false; OverlayEntry? _mascotOverlay; bool _namePromptStarted=false;
+ int tab=0,track=0; String category='همه',query=''; List<Product> products=fallbackCatalog(); bool synced=false,showMore=false,showCart=false; final Map<String,int> cart={}; DateTime now=DateTime.now(); late Timer timer; Timer? _mascotResetTimer; String customerName='',mascotLine=''; bool mascotForward=false; OverlayEntry? _mascotOverlay; bool _namePromptStarted=false,_exitPageOpen=false;
  @override void initState(){super.initState();timer=Timer.periodic(const Duration(seconds:1),(_){if(mounted)setState(()=>now=DateTime.now());});WidgetsBinding.instance.addPostFrameCallback((_){if(!mounted)return;_ensureMascotOverlay();_loadCustomerIdentity();});}
  @override void dispose(){timer.cancel();_mascotResetTimer?.cancel();_mascotOverlay?.remove();_mascotOverlay=null;super.dispose();}
  void _ensureMascotOverlay(){
   if(_mascotOverlay!=null)return;
   _mascotOverlay=OverlayEntry(builder:(_)=>Positioned(
-   right:10,bottom:8,
-   child:Directionality(textDirection:TextDirection.rtl,child:Material(color:Colors.transparent,child:GestureDetector(
-    behavior:HitTestBehavior.translucent,
-    onTap:()=>react(customerName.isEmpty?'بفرما چایی ☕':'$customerName جان، بفرما چایی ☕'),
-    child:Row(mainAxisSize:MainAxisSize.min,children:[
-     AnimatedSlide(offset:mascotForward?const Offset(-.10,-.07):Offset.zero,duration:const Duration(milliseconds:240),curve:Curves.easeOutBack,child:AnimatedScale(scale:mascotForward?1.10:1,duration:const Duration(milliseconds:240),curve:Curves.easeOutBack,child:ChaysaMascot(size:66,surprised:mascotForward))),
+   right:10,bottom:74,
+   child:Directionality(textDirection:TextDirection.rtl,child:Material(color:Colors.transparent,child:Row(
+    mainAxisSize:MainAxisSize.min,
+    children:[
+     GestureDetector(
+      behavior:HitTestBehavior.translucent,
+      onTap:()=>react(customerName.isEmpty?'بفرما چایی ☕':'$customerName جان، بفرما چایی ☕'),
+      child:AnimatedSlide(
+       offset:mascotForward?const Offset(-.10,-.07):Offset.zero,
+       duration:const Duration(milliseconds:240),
+       curve:Curves.easeOutBack,
+       child:AnimatedScale(
+        scale:mascotForward?1.10:1,
+        duration:const Duration(milliseconds:240),
+        curve:Curves.easeOutBack,
+        child:ChaysaMascot(size:66,surprised:mascotForward),
+       ),
+      ),
+     ),
      if(mascotLine.isNotEmpty) ...[
       const SizedBox(width:6),
-      Container(constraints:const BoxConstraints(maxWidth:158),padding:const EdgeInsets.symmetric(horizontal:11,vertical:8),decoration:BoxDecoration(color:Colors.white,borderRadius:BorderRadius.circular(16),border:Border.all(color:blush),boxShadow:[BoxShadow(color:burgundy.withOpacity(.12),blurRadius:10,offset:const Offset(0,3))]),child:Text(mascotLine,textAlign:TextAlign.center,style:const TextStyle(color:burgundy,fontSize:12,height:1.6,fontWeight:FontWeight.w600))),
+      Container(
+       constraints:const BoxConstraints(maxWidth:158),
+       padding:const EdgeInsets.symmetric(horizontal:11,vertical:8),
+       decoration:BoxDecoration(color:Colors.white,borderRadius:BorderRadius.circular(16),border:Border.all(color:blush),boxShadow:[BoxShadow(color:burgundy.withOpacity(.12),blurRadius:10,offset:const Offset(0,3))]),
+       child:Text(mascotLine,textAlign:TextAlign.center,style:const TextStyle(color:burgundy,fontSize:12,height:1.6,fontWeight:FontWeight.w600)),
+      ),
      ],
-    ]),
+     if(!_exitPageOpen) ...[
+      const SizedBox(width:5),
+      Container(
+       width:36,height:36,
+       decoration:BoxDecoration(color:Colors.white,shape:BoxShape.circle,border:Border.all(color:blush)),
+       child:IconButton(
+        tooltip:'خروج از فروشگاه',
+        padding:EdgeInsets.zero,
+        constraints:const BoxConstraints.tightFor(width:36,height:36),
+        onPressed:_openExitPage,
+        icon:const Icon(Icons.exit_to_app,size:18,color:burgundy),
+       ),
+      ),
+     ],
+    ],
    ))),
   ));
   Overlay.of(context,rootOverlay:true).insert(_mascotOverlay!);
@@ -209,6 +337,23 @@ class _MainShellState extends State<MainShell>{
    _mascotOverlay?.markNeedsBuild();
   });
  }
+
+ Future<void> _openExitPage() async {
+  if(!mounted||_exitPageOpen)return;
+  setState(()=>_exitPageOpen=true);
+  _mascotOverlay?.markNeedsBuild();
+  try {
+   await Navigator.of(context,rootNavigator:true).push(
+    MaterialPageRoute<void>(builder:(_)=>const ExitPage()),
+   );
+  } finally {
+   if(mounted){
+    setState(()=>_exitPageOpen=false);
+    _mascotOverlay?.markNeedsBuild();
+   }
+  }
+ }
+
  Future<void> _loadCustomerIdentity()async{
   if(_namePromptStarted)return;
   _namePromptStarted=true;
@@ -341,15 +486,14 @@ void openSitePage(String title,String url){
   const SizedBox(height:10),
   OutlinedButton.icon(onPressed:(){react('کدوم امکان رو با هم امتحان کنیم؟');setState(()=>showMore=!showMore);},icon:Icon(showMore?Icons.expand_less:Icons.expand_more),label:const Text('امکانات بیشتر')),
   AnimatedCrossFade(duration:const Duration(milliseconds:220),crossFadeState:showMore?CrossFadeState.showFirst:CrossFadeState.showSecond,firstChild:Column(children:[
-   _more(Icons.card_giftcard,'دعوت دوستان',()=>openSitePage('دعوت دوستان',chaysaRoutes['دعوت دوستان']!)),
-   _more(Icons.question_answer,'پرسش و پاسخ',()=>openSitePage('پرسش و پاسخ',chaysaRoutes['پرسش و پاسخ']!)),
+   _more(Icons.card_giftcard,'دعوت دوستان',()=>push(const InvitePage())),
+   _more(Icons.question_answer,'پرسش و پاسخ',()=>push(const QuestionPage())),
    _more(Icons.storefront,'درباره ما',()=>openSitePage('درباره ما',chaysaRoutes['درباره ما']!)),
    _more(Icons.ondemand_video,'ویدئوهای آموزشی',()=>push(const TutorialsPage())),
   ]),secondChild:const SizedBox.shrink()),
   const SizedBox(height:12),
   Align(alignment:Alignment.center,child:IconButton(tooltip:'موسیقی چایسا',onPressed:()=>push(const MusicPage()),icon:const Icon(Icons.music_note,color:gold,size:22))),
   const SizedBox(height:8),
-  OutlinedButton.icon(onPressed:()=>openSitePage('خروج از فروشگاه',chaysaRoutes['خروج از فروشگاه']!),icon:const Icon(Icons.exit_to_app),label:const Text('خروج از فروشگاه')),
   const SizedBox(height:18),
   const Center(child:Text('CHAYSA | چایسا',style:TextStyle(color:forest,fontWeight:FontWeight.bold)))
  ]);
