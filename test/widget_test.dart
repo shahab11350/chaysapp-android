@@ -149,6 +149,28 @@ void main() {
     );
   });
 
+  test('Q&A validation rejects direct threats and promotional spam', () {
+    expect(
+      validateQuestionForm(
+        firstName: 'شهاب',
+        lastName: 'رضا',
+        telegramUsername: 'shahab_1',
+        question: 'می کشمت',
+      ),
+      contains('تهدید'),
+    );
+    expect(
+      validateQuestionForm(
+        firstName: 'شهاب',
+        lastName: 'رضا',
+        telegramUsername: 'shahab_1',
+        question: 'درآمد تضمینی، عضو کانال ما شو',
+      ),
+      contains('تبلیغات'),
+    );
+    expect(containsChaysaLink('دعوت از طریق bale . ai / share'), isTrue);
+  });
+
   testWidgets('global exit action opens the native farewell screen', (tester) async {
     await tester.pumpWidget(const ChaysaApp());
     await tester.pump(const Duration(milliseconds: 150));
