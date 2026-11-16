@@ -304,7 +304,7 @@ class _GuidePageState extends State<GuidePage> {
     ],
     if(category=='safety')...[
      const SizedBox(height:10),
-     TextField(controller:medicine,decoration:const InputDecoration(labelText:'نام دارو',hintText:'نام ژنریک یا تجاری دارو')),
+     TextField(controller:medicine,decoration:const InputDecoration(labelText:'نام دارو (فقط برای بررسی تداخل)',hintText:'نام ژنریک یا تجاری دارو')),
      const Padding(padding:EdgeInsets.only(top:6),child:Text('فقط نام دارو را بنویسید؛ نام، شماره تماس، نشانی یا شرح پرونده پزشکی را وارد نکنید.',style:TextStyle(fontSize:11,color:muted,height:1.8))),
     ],
     const SizedBox(height:10),
