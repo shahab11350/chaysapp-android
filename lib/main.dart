@@ -151,11 +151,11 @@ bool containsChaysaLink(String value) {
       )
       .replaceAll(RegExp(r'\s+'), '');
   final explicitLink = RegExp(
-    r'(https?://|www\.|t\.me/|telegram\.me/|bit\.ly/|tinyurl\.com/|wa\.me/|instagram\.com/|rubika\.ir/|ble\.ir/)',
+    r'(https?://|www\.|t\.me/|telegram\.me/|bit\.ly/|tinyurl\.com/|wa\.me/|whatsapp\.com/|instagram\.com/|rubika\.ir/|ble\.ir/|bale\.ai/)',
     caseSensitive: false,
   );
   final domain = RegExp(
-    r'[a-z0-9-]{2,}\.(com|net|org|ir|io|co|app|dev|me)(/|[?#]|$)',
+    r'[a-z0-9-]{2,}\.(com|net|org|ir|io|co|app|dev|me|ai|info|biz|xyz|shop|site|online|tech|store)(/|[?#]|$)',
     caseSensitive: false,
   );
   if (explicitLink.hasMatch(dotted) || domain.hasMatch(dotted)) return true;
@@ -163,7 +163,7 @@ bool containsChaysaLink(String value) {
   final compact = normalizeChaysaText(value);
   const obfuscatedMarkers = [
     'http', 'https', 'www', 'tme', 'telegramme', 'bitly',
-    'tinyurl', 'wame', 'instagramcom', 'rubikair', 'bleir',
+    'tinyurl', 'wame', 'whatsappcom', 'instagramcom', 'rubikair', 'bleir', 'baleai',
   ];
   return obfuscatedMarkers.any(compact.contains);
 }
@@ -427,7 +427,7 @@ class _MainShellState extends State<MainShell>{
  void goTab(int v){
   if(!mounted)return;
   Navigator.of(context).popUntil((route)=>route.isFirst);
-  if(v==0){setState((){tab=0;showCart=false;});return;}
+  if(v==0){react('برگشتیم خونه!');setState((){tab=0;showCart=false;});return;}
   openProducts();
 }
 bool _websitePageOpen=false;
@@ -723,8 +723,8 @@ class _ChaysaWebPageState extends State<ChaysaWebPage> {
     textDirection:TextDirection.rtl,
     child:WillPopScope(onWillPop:_handleBack,child:Scaffold(
       appBar:AppBar(title:Text(widget.title),actions:[
-        IconButton(tooltip:'صفحه اصلی اپ',onPressed:()=>Navigator.of(context).pop(),icon:const Icon(Icons.home_outlined)),
-        IconButton(tooltip:'بارگذاری دوباره',onPressed:(){setState(()=>_failed=false);_controller.reload();},icon:const Icon(Icons.refresh)),
+        IconButton(tooltip:'صفحه اصلی اپ',onPressed:(){mainShellKey.currentState?.react('برگشتیم به چایسا.');Navigator.of(context).pop();},icon:const Icon(Icons.home_outlined)),
+        IconButton(tooltip:'بارگذاری دوباره',onPressed:(){mainShellKey.currentState?.react('دوباره صفحه رو بارگذاری می‌کنم.');setState(()=>_failed=false);_controller.reload();},icon:const Icon(Icons.refresh)),
       ]),
       body:Stack(children:[
         WebViewWidget(controller:_controller),
@@ -759,7 +759,7 @@ class InfoPage extends StatelessWidget{const InfoPage(this.title,this.lines,{sup
 
 String musicEmbedUrl(String trackId)=>'https://suno.com/embed/$trackId';
 class MusicPage extends StatefulWidget{const MusicPage({super.key,this.initial=0});final int initial;@override State<MusicPage> createState()=>_MusicPageState();}
-class _MusicPageState extends State<MusicPage>{late int n;late WebViewController web;@override void initState(){super.initState();n=widget.initial;load();}void load(){web=WebViewController()..setJavaScriptMode(JavaScriptMode.unrestricted)..loadRequest(Uri.parse(musicEmbedUrl(tracks[n])));}void select(int v)=>setState((){n=(v+4)%4;load();});@override Widget build(BuildContext c)=>Directionality(textDirection:TextDirection.rtl,child:Scaffold(appBar:AppBar(title:const Text('موسیقی چایسا')),body:ListView(padding:const EdgeInsets.all(15),children:[const Text('چهار قطعهٔ موسیقی چایسا',style:TextStyle(fontSize:18,color:forest,fontWeight:FontWeight.bold)),const Text('پخش موسیقی فقط با انتخاب خودت آغاز می‌شود؛ دکمهٔ پخش را داخل پخش‌کننده لمس کن.',style:TextStyle(height:1.8,color:muted)),Container(height:180,margin:const EdgeInsets.symmetric(vertical:14),clipBehavior:Clip.antiAlias,decoration:BoxDecoration(borderRadius:BorderRadius.circular(12)),child:WebViewWidget(controller:web)),Row(mainAxisAlignment:MainAxisAlignment.spaceBetween,children:[IconButton(onPressed:()=>select(n-1),icon:const Icon(Icons.skip_previous)),Text('آهنگ ${fa('${n+1}')} از ۴'),IconButton(onPressed:()=>select(n+1),icon:const Icon(Icons.skip_next))]),...List.generate(4,(i)=>ListTile(title:Text('آهنگ ${fa('${i+1}')}'),leading:const Icon(Icons.music_note,color:gold),selected:i==n,onTap:()=>select(i)))])));}
+class _MusicPageState extends State<MusicPage>{late int n;late WebViewController web;@override void initState(){super.initState();n=widget.initial;load();}void load(){web=WebViewController()..setJavaScriptMode(JavaScriptMode.unrestricted)..loadRequest(Uri.parse(musicEmbedUrl(tracks[n])));}void select(int v)=>setState((){n=(v+4)%4;load();mainShellKey.currentState?.react('آهنگ دیگه‌ای رو انتخاب کردم.');});@override Widget build(BuildContext c)=>Directionality(textDirection:TextDirection.rtl,child:Scaffold(appBar:AppBar(title:const Text('موسیقی چایسا')),body:ListView(padding:const EdgeInsets.all(15),children:[const Text('چهار قطعهٔ موسیقی چایسا',style:TextStyle(fontSize:18,color:forest,fontWeight:FontWeight.bold)),const Text('پخش موسیقی فقط با انتخاب خودت آغاز می‌شود؛ دکمهٔ پخش را داخل پخش‌کننده لمس کن.',style:TextStyle(height:1.8,color:muted)),Container(height:180,margin:const EdgeInsets.symmetric(vertical:14),clipBehavior:Clip.antiAlias,decoration:BoxDecoration(borderRadius:BorderRadius.circular(12)),child:WebViewWidget(controller:web)),Row(mainAxisAlignment:MainAxisAlignment.spaceBetween,children:[IconButton(onPressed:()=>select(n-1),icon:const Icon(Icons.skip_previous)),Text('آهنگ ${fa('${n+1}')} از ۴'),IconButton(onPressed:()=>select(n+1),icon:const Icon(Icons.skip_next))]),...List.generate(4,(i)=>ListTile(title:Text('آهنگ ${fa('${i+1}')}'),leading:const Icon(Icons.music_note,color:gold),selected:i==n,onTap:()=>select(i)))])));}
 
 class QuestionPage extends StatefulWidget {
   const QuestionPage({super.key});
@@ -796,6 +796,7 @@ class _QuestionState extends State<QuestionPage> {
       return;
     }
 
+    mainShellKey.currentState?.react('دارم پرسشت رو می‌فرستم.');
     setState(() {
       busy = true;
       status = 'در حال ارسال...';
@@ -1006,6 +1007,7 @@ class _InviteState extends State<InvitePage> {
       recipients.add(_InviteRecipient());
       status = '';
     });
+    mainShellKey.currentState?.react('یک دوست دیگه هم به دعوت‌نامه اضافه شد.');
   }
 
   void _removeRecipient(int index) {
@@ -1013,6 +1015,7 @@ class _InviteState extends State<InvitePage> {
     final removed = recipients.removeAt(index);
     removed.dispose();
     setState(() => status = '');
+    mainShellKey.currentState?.react('این مخاطب از فهرست دعوت حذف شد.');
   }
 
   Future<void> _shareRecipient(int index) async {
@@ -1023,6 +1026,7 @@ class _InviteState extends State<InvitePage> {
     }
     final fullName = _fullName(recipient);
     final link = _linkFor(recipient);
+    mainShellKey.currentState?.react('دعوت‌نامهٔ $fullName آمادهٔ فرستادنه.');
     try {
       await SharePlus.instance.share(
         ShareParams(
@@ -1047,6 +1051,7 @@ class _InviteState extends State<InvitePage> {
       return;
     }
     final fullName = _fullName(recipient);
+    mainShellKey.currentState?.react('ببینیم دعوت‌نامهٔ $fullName چه شکلی شده.');
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => ChaysaWebPage(
@@ -1070,6 +1075,7 @@ class _InviteState extends State<InvitePage> {
       return 'برای ${fullName}:\n${_linkFor(recipient)}';
     }).join('\n\n');
     await Clipboard.setData(ClipboardData(text: text));
+    mainShellKey.currentState?.react('لینک‌های دعوت کپی شدن.');
     if (mounted) {
       setState(() => status = 'لینک دعوت‌نامه‌های ${valid.length} مخاطب کپی شد.');
     }
