@@ -41,7 +41,7 @@ void main() {
     expect(chaysaRoutes['درباره ما'], chaysaSite + 'index.html#about');
     expect(chaysaRoutes['ویدئوهای آموزشی'], chaysaSite + 'tutorials.html');
     expect(chaysaRoutes['موسیقی چایسا'], chaysaSite + 'index.html#chaysaMusicPlayer');
-    expect(chaysaRoutes['خروج از فروشگاه'], chaysaSite + 'exit.html');
+    expect(chaysaRoutes.containsKey('خروج از فروشگاه'), isFalse);
   });
 
   testWidgets('home retains the existing primary controls and navigation', (tester) async {
@@ -52,12 +52,7 @@ void main() {
     expect(find.text('امکانات بیشتر'), findsOneWidget);
     expect(find.text('خانه'), findsOneWidget);
     expect(find.text('محصولات'), findsOneWidget);
-    await tester.scrollUntilVisible(
-      find.text('خروج از فروشگاه'),
-      250,
-      scrollable: find.byType(Scrollable).first,
-    );
-    expect(find.text('خروج از فروشگاه'), findsOneWidget);
+    expect(find.byTooltip('خروج از فروشگاه'), findsOneWidget);
     expect(find.byType(ChaysaWebPage), findsNothing);
   });
 
@@ -96,5 +91,84 @@ void main() {
     expect(cartImportScript, contains('.finish-selection'));
     expect(cartImportScript, contains('.go-checkout'));
   });
+
+
+  test('invitation links use the existing website invitation template', () {
+    final uri = Uri.parse(buildInvitationUrl(
+      name: 'علی',
+      surname: 'رضایی',
+      title: 'دوست عزیز',
+      style: 'friendly',
+    ));
+    expect(uri.path, '/invitation.html');
+    expect(uri.queryParameters['name'], 'علی');
+    expect(uri.queryParameters['surname'], 'رضایی');
+    expect(uri.queryParameters['title'], 'دوست عزیز');
+    expect(uri.queryParameters['style'], 'friendly');
+  });
+
+  test('Q&A validation accepts a clean Persian question', () {
+    expect(
+      validateQuestionForm(
+        firstName: 'شهاب',
+        lastName: 'رضا',
+        telegramUsername: 'shahab_1',
+        question: 'لطفاً درباره روش دم‌آوری چای سبز توضیح بده.',
+      ),
+      isNull,
+    );
+  });
+
+  test('Q&A validation rejects links and spaced abusive words', () {
+    expect(
+      validateQuestionForm(
+        firstName: 'شهاب',
+        lastName: 'رضا',
+        telegramUsername: 'shahab_1',
+        question: 'این پیوند t . me / sample است.',
+      ),
+      contains('لینک'),
+    );
+    expect(
+      validateQuestionForm(
+        firstName: 'شهاب',
+        lastName: 'رضا',
+        telegramUsername: 'shahab_1',
+        question: 'ک ی ر',
+      ),
+      contains('توهین'),
+    );
+    expect(
+      validateQuestionForm(
+        firstName: 'شهاب',
+        lastName: 'رضا',
+        telegramUsername: '@shahab_1',
+        question: 'یک پرسش معمولی درباره چای دارم.',
+      ),
+      contains('@'),
+    );
+  });
+
+  testWidgets('global exit action opens the native farewell screen', (tester) async {
+    await tester.pumpWidget(const ChaysaApp());
+    await tester.pump(const Duration(milliseconds: 150));
+    await tester.tap(find.byTooltip('خروج از فروشگاه'));
+    await tester.pump(const Duration(milliseconds: 350));
+    expect(find.text('خدا به همراهت'), findsOneWidget);
+  });
+
+  testWidgets('invitation composer supports more than one recipient', (tester) async {
+    await tester.pumpWidget(const ChaysaApp());
+    await tester.pump(const Duration(milliseconds: 150));
+    await tester.tap(find.text('امکانات بیشتر'));
+    await tester.pump(const Duration(milliseconds: 250));
+    await tester.tap(find.text('دعوت دوستان'));
+    await tester.pump(const Duration(milliseconds: 150));
+    expect(find.text('افزودن مخاطب دیگر'), findsOneWidget);
+    await tester.tap(find.text('افزودن مخاطب دیگر'));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text('مخاطب ۲'), findsOneWidget);
+  });
+
 
 }
