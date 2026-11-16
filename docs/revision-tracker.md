@@ -23,7 +23,7 @@
 - [ ] Verify the app-to-site cart import and checkout handoff on a real Android device; the app-side cart and URL payload tests are implemented, but live WebView behavior is still pending device verification.
 - [ ] Verify the tutorials link and actual page on the live production domain.
 - [ ] Compare the circular clock/calendar rendering against the website on a real Android device.
-- [ ] Design and integrate the Chaysa cup mascot as a lightweight 3D asset/animation only after selecting an optimized format; avoid adding a heavy 3D engine or large bundled media without measuring APK size.
+- [ ] Complete the Chaysa cup mascot as a true lightweight 3D asset/animation only after selecting an optimized format; avoid adding a heavy 3D engine or large bundled media without measuring APK size. The current feature branch has a painter-based 2.5D cup, shaded arms/hands, legs/shoes, a persistent all-route overlay and short tap reactions; it is not a full 3D model and still needs device verification, voice and lip-sync.
 - [ ] Perform full customer-facing website feature audit and close any remaining app parity gaps.
 - [ ] Test app exit behavior on Android devices.
 - [ ] Measure final APK size and verify installation/update signing strategy before release.
@@ -60,13 +60,16 @@ This section supersedes any older checklist wording above when there is a confli
 - Lightweight, expressive cup mascot with visibly dimensional hands, palms, legs, and shoes; cheerful, lively, kind expression (never sad).
 - Present in a consistent corner position across pages. React naturally to customer actions, move toward the relevant area when appropriate, then return.
 - Persian Iranian speech must be clear and natural, with coordinated lip movement and body/face expression. Keep dialogue short, interruptible, and context-aware; do not add redundant speech bubbles when voice is clear.
-- The existing static mascot is not considered complete. The painter has received a first visual refinement (rounded shaded limbs, modeled hands/shoes, ceramic highlights, rosy cheeks, and a clear smile); this is only a partial visual pass. Persistent all-page placement, natural action-linked movement, Persian voice, and lip-sync remain open. A passing APK build does not close this requirement.
+- The feature branch now includes a persistent corner overlay, painter-based 2.5D cup with shaded arms/hands and legs/shoes, animated movement on app touch, short contextual Persian speech bubbles, and a first-visit optional name prompt stored locally. This is a partial implementation, not a full 3D model. Voice, lip-sync, refined context-specific gestures and real-device verification remain open. A passing APK build does not close this requirement.
 
 ### Music
-- Never autoplay. Customer explicitly enables it.
-- Once enabled, music continues across page navigation. A single subtle control remains available on every page so the customer can stop it anywhere.
-- Persist the customer's last on/off choice for future visits, subject to Android audio/lifecycle behavior.
+- Never autoplay. The current embedded player URL no longer requests autoplay; the customer must press Play.
+- Cross-page playback, a global stop control on every page and persistence of the customer's last on/off choice remain unimplemented because the current hosted embed does not provide a verified app-level audio stream/controller.
 - No separate Music item in “امکانات بیشتر”; avoid duplicate controls.
+
+### Tutorials and health guidance
+- The app now shows the informed-choice explanation and the exact health/sensitivity warning before opening the existing website tutorials page.
+- The website tutorial destination remains unchanged and still needs live-domain/device verification.
 
 ### Navigation and layout
 - Keep the home page uncluttered, with no product list, prices, categories, or featured-product suggestions.
@@ -79,6 +82,10 @@ This section supersedes any older checklist wording above when there is a confli
 - First visit: ask for the customer's name through the agreed delicate tea-leaf interaction; allow skipping with ×. Save a supplied name locally and do not ask again on that device. If skipped, address the customer without a name.
 - Product browsing, selection and cart remain in the app. On “ثبت سفارش”, hand off directly to the matching website checkout route while preserving product codes, categories and quantities. Customer details, final invoice and Telegram submission remain in the existing website flow; never send the customer to the website home page or restart the selection flow.
 - “کارت پستال و دعوت‌نامه” is one app action that opens the corresponding website section. Creation/sharing tools belong on the website; do not build a duplicate creation tool in the app during this phase.
+
+### Invitation and Q&A handoff
+- The app routes “دعوت دوستان” and “پرسش و پاسخ” to their existing website sections inside the app WebView; no website code or service was changed in this pass.
+- Multi-recipient invitation behavior and robust server-side Q&A abuse/link filtering remain dependent on the website and are not verified by app-side route tests.
 
 ### Q&A and exit
 - Q&A must be functional and connected to the shared backend, not a mock screen. Require first name, last name, Telegram username, and question. Keep the “@” fixed and separate; Telegram is the only reply channel; remove phone. Apply robust server-side abuse/spam/link filtering and specific validation messages.
