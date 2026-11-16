@@ -10,14 +10,15 @@ Future<void> pumpChaysaAppWithoutNamePrompt(WidgetTester tester) async {
   final prefs = await SharedPreferences.getInstance();
   await prefs.setBool('chaysa_name_prompt_skipped', true);
   await tester.pumpWidget(const ChaysaApp());
-  await tester.pump(const Duration(milliseconds: 500));
+  await tester.pump(const Duration(milliseconds: 1500));
 
   final skipPrompt = find.text('× رد کردن');
   if (skipPrompt.evaluate().isNotEmpty) {
     await tester.tap(skipPrompt);
-    await tester.pump(const Duration(milliseconds: 350));
+    await tester.pump(const Duration(milliseconds: 400));
   }
   expect(find.text('× رد کردن'), findsNothing);
+  expect(find.byType(AlertDialog), findsNothing);
   expect(rootNavigatorKey.currentState, isNotNull);
 }
 
