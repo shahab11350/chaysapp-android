@@ -6,18 +6,8 @@ import 'package:chaysapp/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 Future<void> pumpChaysaAppWithoutNamePrompt(WidgetTester tester) async {
-  SharedPreferences.setMockInitialValues({'chaysa_name_prompt_skipped': true});
-  final prefs = await SharedPreferences.getInstance();
-  await prefs.setBool('chaysa_name_prompt_skipped', true);
-  await tester.pumpWidget(const ChaysaApp());
-  await tester.pump(const Duration(milliseconds: 1500));
-
-  final skipPrompt = find.text('× رد کردن');
-  if (skipPrompt.evaluate().isNotEmpty) {
-    await tester.tap(skipPrompt);
-    await tester.pump(const Duration(milliseconds: 400));
-  }
-  expect(find.text('× رد کردن'), findsNothing);
+  await tester.pumpWidget(const ChaysaApp(enableFirstLaunchPrompt: false));
+  await tester.pump(const Duration(milliseconds: 400));
   expect(find.byType(AlertDialog), findsNothing);
   expect(rootNavigatorKey.currentState, isNotNull);
 }
