@@ -136,6 +136,7 @@ Widget chaysaExitButton(BuildContext context) => IconButton(
     Navigator.of(context).push(
       MaterialPageRoute<void>(builder: (_) => const ExitPage()),
     );
+    debugPrint('CHAYSA_EXIT_AFTER_PUSH:${Navigator.of(context).canPop()}');
   },
   icon: const Icon(Icons.exit_to_app, color: burgundy),
 );
@@ -450,6 +451,7 @@ class _MainShellState extends State<MainShell>{
   Navigator.of(context).push(
     MaterialPageRoute<void>(builder: (_) => page),
   );
+  debugPrint('CHAYSA_PUSH_AFTER:${Navigator.of(context).canPop()}');
  }
  void goTab(int v){
   if(!mounted)return;
