@@ -14,22 +14,21 @@ class ChaysaLogo extends StatelessWidget {
  final double height;
  final bool light;
  @override
- Widget build(BuildContext context) => SizedBox(
-  height: height,
-  child: FittedBox(
-   fit: BoxFit.scaleDown,
-   child: Row(mainAxisSize: MainAxisSize.min, children: [
-    Icon(Icons.eco_rounded, size: height * .72, color: light ? gold : forest),
-    const SizedBox(width: 5),
-    Text('CHAYSA', style: TextStyle(
-     color: light ? Colors.white : forest,
-     fontSize: height * .38,
-     fontWeight: FontWeight.w800,
-     letterSpacing: 2.2,
-    )),
-   ]),
-  ),
- );
+ Widget build(BuildContext context) {
+  final logo = SizedBox(
+   height: height,
+   child: FittedBox(
+    fit: BoxFit.contain,
+    child: Image.asset('assets/chaysa_logo.png', height: height, fit: BoxFit.contain),
+   ),
+  );
+  if (!light) return logo;
+  return Container(
+   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+   decoration: BoxDecoration(color: ivory, borderRadius: BorderRadius.circular(10)),
+   child: logo,
+  );
+ }
 }
 
 void main()=>runApp(const ChaysaApp());
