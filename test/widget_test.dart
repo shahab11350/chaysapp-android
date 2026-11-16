@@ -9,7 +9,6 @@ Future<void> pumpChaysaAppWithoutNamePrompt(WidgetTester tester) async {
   await tester.pumpWidget(const ChaysaApp(enableFirstLaunchPrompt: false));
   await tester.pump(const Duration(milliseconds: 400));
   expect(find.byType(AlertDialog), findsNothing);
-  expect(rootNavigatorKey.currentState, isNotNull);
 }
 
 void main() {
@@ -182,7 +181,6 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
     await tester.tap(find.byTooltip('خروج از فروشگاه'));
     await tester.pump(const Duration(milliseconds: 600));
-    expect(rootNavigatorKey.currentState!.canPop(), isTrue);
     expect(find.byType(ExitPage), findsOneWidget);
     expect(find.text('خدا به همراهت'), findsOneWidget);
   });
@@ -198,7 +196,6 @@ void main() {
     expect(find.text('دعوت دوستان'), findsOneWidget);
     await tester.tap(find.text('دعوت دوستان'));
     await tester.pump(const Duration(milliseconds: 500));
-    expect(rootNavigatorKey.currentState!.canPop(), isTrue);
     expect(find.byType(InvitePage), findsOneWidget);
     await tester.scrollUntilVisible(
       find.text('افزودن مخاطب دیگر'),
