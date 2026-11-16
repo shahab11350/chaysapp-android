@@ -259,7 +259,7 @@ class _GuidePageState extends State<GuidePage> {
   }catch(_){if(mounted)setState(()=>status='دریافت اطلاعات راهنما ممکن نشد. پس از اتصال نسخه جدید سایت دوباره تلاش کنید.');}
   finally{if(mounted)setState(()=>loading=false);}
  }
- void chooseCategory(String id){setState((){category=id;status='';answerUrl='';productSku='';});}
+ void chooseCategory(String id){setState((){category=id;status='';answerUrl='';productSku='';medicine.clear();});}
  Future<void> prepare()async{
   if(question.text.trim().isEmpty){setState(()=>status='پرسش خود را وارد کنید.');return;}
   if((category=='products'||category=='safety')&&productSku.isEmpty){setState(()=>status='ابتدا محصول موردنظر را انتخاب کنید.');return;}
@@ -297,11 +297,11 @@ class _GuidePageState extends State<GuidePage> {
     Text(title,style:const TextStyle(color:forest,fontWeight:FontWeight.bold)),
     Wrap(spacing:7,runSpacing:7,children:prompts.where((x)=>(x as Map)['category']==category).map((item){
      final m=item as Map<String,dynamic>;
-     return ActionChip(label:Text(m['label'].toString()),onPressed:(){setState((){question.text=m['prompt'].toString();status='';answerUrl='';});});
+     return ActionChip(label:Text(m['label'].toString()),onPressed:(){setState((){question.text=m['prompt'].toString();status='';answerUrl='';medicine.clear();});});
     }).toList()),
     if(category=='products'||category=='safety')...[
      const SizedBox(height:10),
-     DropdownButtonFormField<String>(value:productSku.isEmpty?null:productSku,decoration:const InputDecoration(labelText:'محصول چایسا'),items:products.map((x){final p=x as Map<String,dynamic>;return DropdownMenuItem<String>(value:p['sku'].toString(),child:Text(p['name'].toString(),overflow:TextOverflow.ellipsis));}).toList(),onChanged:(v)=>setState((){productSku=v??'';status='';answerUrl='';})),
+     DropdownButtonFormField<String>(value:productSku.isEmpty?null:productSku,decoration:const InputDecoration(labelText:'محصول چایسا'),items:products.map((x){final p=x as Map<String,dynamic>;return DropdownMenuItem<String>(value:p['sku'].toString(),child:Text(p['name'].toString(),overflow:TextOverflow.ellipsis));}).toList(),onChanged:(v)=>setState((){productSku=v??'';status='';answerUrl='';medicine.clear();})),
     ],
     if(category=='safety')...[
      const SizedBox(height:10),
@@ -309,8 +309,8 @@ class _GuidePageState extends State<GuidePage> {
      const Padding(padding:EdgeInsets.only(top:6),child:Text('فقط نام دارو را بنویسید؛ نام، شماره تماس، نشانی یا شرح پرونده پزشکی را وارد نکنید.',style:TextStyle(fontSize:11,color:muted,height:1.8))),
     ],
     const SizedBox(height:10),
-    TextField(controller:question,maxLength:400,maxLines:3,onChanged:(_)=>setState((){status='';answerUrl='';}),decoration:const InputDecoration(labelText:'پرسش شما',hintText:'پرسش مرتبط با چایسا را بنویسید')),
-    if(suggestions.isNotEmpty)Wrap(spacing:7,runSpacing:7,children:suggestions.map((item)=>ActionChip(label:Text('پیشنهاد: '+item['suggestion'].toString()),onPressed:()=>setState((){category=item['category'].toString();question.text=item['suggestion'].toString();productSku='';status='';answerUrl='';}))).toList()),
+    TextField(controller:question,maxLength:400,maxLines:3,onChanged:(_)=>setState((){status='';answerUrl='';medicine.clear();}),decoration:const InputDecoration(labelText:'پرسش شما',hintText:'پرسش مرتبط با چایسا را بنویسید')),
+    if(suggestions.isNotEmpty)Wrap(spacing:7,runSpacing:7,children:suggestions.map((item)=>ActionChip(label:Text('پیشنهاد: '+item['suggestion'].toString()),onPressed:()=>setState((){category=item['category'].toString();question.text=item['suggestion'].toString();productSku='';status='';answerUrl='';medicine.clear();}))).toList()),
     const SizedBox(height:10),
     FilledButton(onPressed:busy?null:prepare,child:Text(busy?'در حال بررسی...':'بررسی و آماده‌سازی پرسش')),
     if(status.isNotEmpty)Padding(padding:const EdgeInsets.only(top:10),child:Text(status,textAlign:TextAlign.center,style:const TextStyle(height:1.9,fontSize:12,color:muted))),
