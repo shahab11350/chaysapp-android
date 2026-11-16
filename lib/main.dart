@@ -755,52 +755,451 @@ String musicEmbedUrl(String trackId)=>'https://suno.com/embed/$trackId';
 class MusicPage extends StatefulWidget{const MusicPage({super.key,this.initial=0});final int initial;@override State<MusicPage> createState()=>_MusicPageState();}
 class _MusicPageState extends State<MusicPage>{late int n;late WebViewController web;@override void initState(){super.initState();n=widget.initial;load();}void load(){web=WebViewController()..setJavaScriptMode(JavaScriptMode.unrestricted)..loadRequest(Uri.parse(musicEmbedUrl(tracks[n])));}void select(int v)=>setState((){n=(v+4)%4;load();});@override Widget build(BuildContext c)=>Directionality(textDirection:TextDirection.rtl,child:Scaffold(appBar:AppBar(title:const Text('موسیقی چایسا')),body:ListView(padding:const EdgeInsets.all(15),children:[const Text('چهار قطعهٔ موسیقی چایسا',style:TextStyle(fontSize:18,color:forest,fontWeight:FontWeight.bold)),const Text('پخش موسیقی فقط با انتخاب خودت آغاز می‌شود؛ دکمهٔ پخش را داخل پخش‌کننده لمس کن.',style:TextStyle(height:1.8,color:muted)),Container(height:180,margin:const EdgeInsets.symmetric(vertical:14),clipBehavior:Clip.antiAlias,decoration:BoxDecoration(borderRadius:BorderRadius.circular(12)),child:WebViewWidget(controller:web)),Row(mainAxisAlignment:MainAxisAlignment.spaceBetween,children:[IconButton(onPressed:()=>select(n-1),icon:const Icon(Icons.skip_previous)),Text('آهنگ ${fa('${n+1}')} از ۴'),IconButton(onPressed:()=>select(n+1),icon:const Icon(Icons.skip_next))]),...List.generate(4,(i)=>ListTile(title:Text('آهنگ ${fa('${i+1}')}'),leading:const Icon(Icons.music_note,color:gold),selected:i==n,onTap:()=>select(i)))])));}
 
-class QuestionPage extends StatefulWidget{const QuestionPage({super.key});@override State<QuestionPage> createState()=>_QuestionState();}
-class _QuestionState extends State<QuestionPage>{
- final q=TextEditingController(),first=TextEditingController(),last=TextEditingController(),telegram=TextEditingController();
- String status='';bool busy=false;
- @override void dispose(){q.dispose();first.dispose();last.dispose();telegram.dispose();super.dispose();}
- String _compact(String value)=>value.toLowerCase().replaceAll(RegExp(r'[\\s\\u200c\\u200f\\u200e.,،!؟؛:_\\-]+'),'');
- String? _validate(){
-  if(first.text.trim().isEmpty||last.text.trim().isEmpty)return 'تکمیل نام و نام خانوادگی الزامی است.';
-  final id=telegram.text.trim().replaceFirst(RegExp(r'^@'),'');
-  if(!RegExp(r'^[A-Za-z0-9_]{5,32}$').hasMatch(id))return 'لطفاً آیدی تلگرام را درست وارد کنید؛ فقط حروف انگلیسی، عدد و زیرخط مجاز است.';
-  if(q.text.trim().isEmpty)return 'متن پرسش نمی‌تواند خالی باشد.';
-  final raw=q.text.trim();
-  final linkPattern=RegExp(r'(https?://|www\\.|t\\.me/|telegram\\.me/|bit\\.ly/|tinyurl\\.com/|[a-z0-9-]+\\.(com|net|org|ir|io|co)(/|\\b))',caseSensitive:false);
-  final normalized=_compact(raw);
-  if(linkPattern.hasMatch(raw)||normalized.contains('https')||normalized.contains('www'))return 'قرار دادن لینک در متن پرسش امکان‌پذیر نیست.';
-  const blocked=['کسکش','کیر','جنده','حرومزاده','مادرجنده','بیناموس','بی‌شرف','گوه‌خور','کثافت','لاشی'];
-  final compactBlocked=blocked.map(_compact);
-  if(compactBlocked.any((word)=>normalized.contains(word)))return 'استفاده از الفاظ توهین‌آمیز مجاز نیست.';
-  return null;
- }
- Future<void> send()async{
-  final error=_validate();if(error!=null){setState(()=>status=error);return;}
-  setState((){busy=true;status='در حال ارسال...';});
-  try{
-   final h=HttpClient();final r=await h.postUrl(Uri.parse(questionApi));r.headers.contentType=ContentType.json;
-   r.write(jsonEncode({'message':'درخواست جدید از اپلیکیشن چایسا\\n\\nنام و نام خانوادگی: ${first.text.trim()} ${last.text.trim()}\\nآیدی تلگرام: @${telegram.text.trim().replaceFirst(RegExp(r'^@'), '')}\\n\\nمتن پرسش:\\n${q.text.trim()}'}));
-   final res=await r.close();final body=jsonDecode(await res.transform(utf8.decoder).join());h.close();
-   if(res.statusCode<200||res.statusCode>=300||body['ok']!=true)throw Exception();
-   setState((){status='پرسشت با موفقیت ثبت شد. همکاران چایسا از طریق تلگرام پاسخ می‌دن.';q.clear();telegram.clear();});
-  }catch(_){setState(()=>status='ارسال ناموفق بود؛ اتصال اینترنت را بررسی کن و دوباره تلاش کن.');}
-  finally{if(mounted)setState(()=>busy=false);}
- }
- @override Widget build(BuildContext c)=>Directionality(textDirection:TextDirection.rtl,child:Scaffold(appBar:AppBar(title:const Text('پرسش از شما، پاسخ از ما')),body:ListView(padding:const EdgeInsets.all(18),children:[
-  const Text('سؤال، ابهام یا پیشنهادت رو برامون بنویس. همکاران چایسا بررسی می‌کنن و پاسخ رو در تلگرام می‌فرستن.',style:TextStyle(height:1.9)),
-  const SizedBox(height:15),TextField(controller:first,decoration:const InputDecoration(labelText:'نام *')),const SizedBox(height:10),TextField(controller:last,decoration:const InputDecoration(labelText:'نام خانوادگی *')),
-  const SizedBox(height:10),Row(children:[Container(padding:const EdgeInsets.symmetric(horizontal:16,vertical:17),decoration:BoxDecoration(color:const Color(0xFFEFECE4),borderRadius:BorderRadius.circular(12)),child:const Text('@',style:TextStyle(fontSize:17,fontWeight:FontWeight.bold,color:forest))),const SizedBox(width:8),Expanded(child:TextField(controller:telegram,decoration:const InputDecoration(labelText:'آیدی تلگرام *',hintText:'username',helperText:'بدون علامت @ وارد کن')))]),
-  const SizedBox(height:12),TextField(controller:q,maxLength:2000,maxLines:4,decoration:const InputDecoration(labelText:'متن پرسش *',alignLabelWithHint:true)),
-  const SizedBox(height:10),const Text('ارسال لینک و محتوای توهین‌آمیز مجاز نیست. اطلاعات شما فقط برای پاسخ‌گویی به همین درخواست استفاده می‌شه.',style:TextStyle(fontSize:12,color:muted,height:1.8)),
-  const SizedBox(height:12),FilledButton(onPressed:busy?null:send,child:Text(busy?'در حال ارسال...':'ارسال پرسش')),
-  if(status.isNotEmpty)Padding(padding:const EdgeInsets.only(top:10),child:Text(status,textAlign:TextAlign.center,style:const TextStyle(height:1.8)))
- ])));
+class QuestionPage extends StatefulWidget {
+  const QuestionPage({super.key});
+  @override
+  State<QuestionPage> createState() => _QuestionState();
 }
 
-const inviteText={'luxury':'با سلیقه‌ای از جنس آرامش، به دنیای عطرها و طعم‌های منتخب چایسا دعوتی. امیدواریم این همراهی برایت دل‌نشین و به‌یادماندنی باشد.','friendly':'گفتیم یک گوشه دنج از دنیای چایسا را با تو قسمت کنیم. بیا تا از عطر چای و طعم لحظه‌های خوب، کنار هم لذت ببریم.','art':'گاهی یک عطر، پنجره‌ای به خاطره‌ای دور است؛ و گاهی یک فنجان، آغاز یک روایت تازه. به روایت چایسا خوش آمدی.','religious':'امیدواریم روزگارت سرشار از آرامش، تندرستی و برکت باشد. خوشحالیم که می‌توانیم گوشه‌ای از لحظه‌های خوبت را با چایسا همراه شویم.','mystic':'در میان شتاب روزگار، گاهی یک مکث کوتاه کافی‌ست؛ یک عطر، یک فنجان، و بازگشت به روشنایی درون. به خلوت دل‌نشین چایسا دعوتی.','humor':'ورود به چایسا ممکن است باعث لبخند، انتخاب‌های خوشمزه و دلتنگی برای یک فنجان دیگر شود! مسئولیت این اتفاقات با خودت؛ ما فقط دعوتت کردیم.'};
-const inviteLabels={'luxury':'لوکس و رسمی','friendly':'صمیمی و دوستانه','art':'هنری و شاعرانه','religious':'مذهبی و معنوی','mystic':'عارفانه و تأمل‌برانگیز','humor':'طنز و شوخ‌طبعانه'};
-class InvitePage extends StatefulWidget{const InvitePage({super.key});@override State<InvitePage> createState()=>_InviteState();}
-class _InviteState extends State<InvitePage>{final name=TextEditingController(),family=TextEditingController(),title=TextEditingController();String style='luxury',link='',message='';@override void dispose(){name.dispose();family.dispose();title.dispose();super.dispose();}void make(){if(name.text.trim().isEmpty)return;final params={'name':name.text.trim(),'style':style};if(family.text.trim().isNotEmpty)params['surname']=family.text.trim();if(title.text.trim().isNotEmpty)params['title']=title.text.trim();link=Uri.parse('${site}invitation.html').replace(queryParameters:params).toString();final full=[name.text.trim(),family.text.trim()].where((x)=>x.isNotEmpty).join(' ');final greeting=title.text.trim().isEmpty?full:'$full، ${title.text.trim()}';message='سلام $greeting 🌿\n\n${inviteText[style]}\n\nخوشحال می‌شویم مهمان دنیای چایسا باشی:\n$link\n\nبا مهر، چایسا';setState((){});}@override Widget build(BuildContext c)=>Directionality(textDirection:TextDirection.rtl,child:Scaffold(appBar:AppBar(title:const Text('ساخت دعوت‌نامه اختصاصی')),body:ListView(padding:const EdgeInsets.all(18),children:[const Text('برای هر دوست، یک دعوت با نام و حال‌وهوای دلخواهت بساز. بدون نیاز به ربات یا تنظیمات اضافی.',style:TextStyle(height:1.9)),TextField(controller:name,decoration:const InputDecoration(labelText:'نام مخاطب *')),TextField(controller:family,decoration:const InputDecoration(labelText:'نام خانوادگی (اختیاری)')),TextField(controller:title,decoration:const InputDecoration(labelText:'خطاب دلخواه (اختیاری)')),const SizedBox(height:12),DropdownButtonFormField(value:style,items:inviteLabels.entries.map((e)=>DropdownMenuItem(value:e.key,child:Text(e.value))).toList(),onChanged:(v)=>setState(()=>style=v??'luxury')),const SizedBox(height:12),FilledButton(onPressed:make,child:const Text('ساخت دعوت‌نامه')),if(link.isNotEmpty)...[const Text('لینک اختصاصی مخاطب'),SelectableText(link),OutlinedButton(onPressed:()=>Clipboard.setData(ClipboardData(text:link)),child:const Text('کپی لینک')),const Text('متن آماده برای ارسال'),SelectableText(message),FilledButton(onPressed:()=>Clipboard.setData(ClipboardData(text:message)),child:const Text('کپی متن کامل دعوت‌نامه')),OutlinedButton(onPressed:()=>openUrl('https://t.me/share/url?url=${Uri.encodeComponent(link)}&text=${Uri.encodeComponent(message)}'),child:const Text('ارسال از طریق تلگرام')),const Text('اطلاعات حساس را در لینک دعوت‌نامه وارد نکن.',style:TextStyle(fontSize:11,color:muted))]])));}
+class _QuestionState extends State<QuestionPage> {
+  final q = TextEditingController();
+  final first = TextEditingController();
+  final last = TextEditingController();
+  final telegram = TextEditingController();
+  String status = '';
+  bool busy = false;
 
-class ExitPage extends StatelessWidget{const ExitPage({super.key});@override Widget build(BuildContext c)=>Directionality(textDirection:TextDirection.rtl,child:Scaffold(backgroundColor:forest,body:Center(child:Container(margin:const EdgeInsets.all(22),padding:const EdgeInsets.all(28),decoration:BoxDecoration(border:Border.all(color:gold),borderRadius:BorderRadius.circular(25)),child:Column(mainAxisSize:MainAxisSize.min,children:[const ChaysaLogo(height:64, light:true),const SizedBox(height:20),const Text('فعلاً خداحافظ 😢',style:TextStyle(color:Colors.white,fontSize:25,fontWeight:FontWeight.bold)),const Text('... ولی قول بده زود برگردی 🙏',style:TextStyle(color:Color(0xFFF4A6A8),fontSize:19)),const SizedBox(height:20),OutlinedButton(onPressed:()=>SystemNavigator.pop(),style:OutlinedButton.styleFrom(foregroundColor:gold,side:const BorderSide(color:gold)),child:const Text('خدا نگهدارت باشه'))])))));}
+  @override
+  void dispose() {
+    q.dispose();
+    first.dispose();
+    last.dispose();
+    telegram.dispose();
+    super.dispose();
+  }
+
+  Future<void> send() async {
+    final error = validateQuestionForm(
+      firstName: first.text,
+      lastName: last.text,
+      telegramUsername: telegram.text,
+      question: q.text,
+    );
+    if (error != null) {
+      setState(() => status = error);
+      return;
+    }
+
+    setState(() {
+      busy = true;
+      status = 'در حال ارسال...';
+    });
+
+    final client = HttpClient()
+      ..connectionTimeout = const Duration(seconds: 8);
+    try {
+      final request = await client
+          .postUrl(Uri.parse(questionApi))
+          .timeout(const Duration(seconds: 8));
+      request.headers.contentType = ContentType.json;
+      request.headers.accept.add('application/json');
+      request.write(jsonEncode({
+        'message':
+            'درخواست جدید از اپلیکیشن چایسا\n\n'
+            'نام و نام خانوادگی: ${first.text.trim()} ${last.text.trim()}\n'
+            'آیدی تلگرام: @${telegram.text.trim()}\n\n'
+            'متن پرسش:\n${q.text.trim()}',
+      }));
+      final response = await request
+          .close()
+          .timeout(const Duration(seconds: 12));
+      final responseBody = await response
+          .transform(utf8.decoder)
+          .join()
+          .timeout(const Duration(seconds: 8));
+      final decoded = jsonDecode(responseBody);
+      if (response.statusCode < 200 ||
+          response.statusCode >= 300 ||
+          decoded is! Map ||
+          decoded['ok'] != true) {
+        throw const FormatException('Question submission was not accepted');
+      }
+      if (!mounted) return;
+      setState(() {
+        status =
+            'پرسشت با موفقیت ثبت شد. همکاران چایسا از طریق تلگرام پاسخ می‌دن.';
+        q.clear();
+        telegram.clear();
+      });
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          status = 'ارسال ناموفق بود؛ اتصال اینترنت را بررسی کن و دوباره تلاش کن.';
+        });
+      }
+    } finally {
+      client.close(force: true);
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext c) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: Scaffold(
+          appBar: AppBar(title: const Text('پرسش از شما، پاسخ از ما')),
+          body: ListView(
+            padding: const EdgeInsets.all(18),
+            children: [
+              const Text(
+                'سؤال، ابهام یا پیشنهادت رو برامون بنویس. همکاران چایسا بررسی می‌کنن و پاسخ رو در تلگرام می‌فرستن.',
+                style: TextStyle(height: 1.9),
+              ),
+              const SizedBox(height: 15),
+              TextField(
+                controller: first,
+                maxLength: 60,
+                textCapitalization: TextCapitalization.words,
+                decoration: const InputDecoration(labelText: 'نام *'),
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: last,
+                maxLength: 60,
+                textCapitalization: TextCapitalization.words,
+                decoration: const InputDecoration(labelText: 'نام خانوادگی *'),
+              ),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 17),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFEFECE4),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Text(
+                      '@',
+                      style: TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.bold,
+                        color: forest,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: TextField(
+                      controller: telegram,
+                      maxLength: 32,
+                      autocorrect: false,
+                      textCapitalization: TextCapitalization.none,
+                      decoration: const InputDecoration(
+                        labelText: 'آیدی تلگرام *',
+                        hintText: 'username',
+                        helperText: 'بدون علامت @ وارد کن',
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: q,
+                maxLength: 2000,
+                maxLines: 4,
+                decoration: const InputDecoration(
+                  labelText: 'متن پرسش *',
+                  alignLabelWithHint: true,
+                ),
+              ),
+              const SizedBox(height: 10),
+              const Text(
+                'ارسال لینک و محتوای توهین‌آمیز مجاز نیست. اطلاعات شما فقط برای پاسخ‌گویی به همین درخواست استفاده می‌شه.',
+                style: TextStyle(fontSize: 12, color: muted, height: 1.8),
+              ),
+              const SizedBox(height: 12),
+              FilledButton(
+                onPressed: busy ? null : send,
+                child: Text(busy ? 'در حال ارسال...' : 'ارسال پرسش'),
+              ),
+              if (status.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: 10),
+                  child: Text(
+                    status,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(height: 1.8),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      );
+}
+
+const inviteLabels = <String, String>{
+  'luxury': 'لوکس و رسمی',
+  'friendly': 'صمیمی و دوستانه',
+  'art': 'هنری و شاعرانه',
+  'religious': 'مذهبی و معنوی',
+  'mystic': 'عارفانه و تأمل‌برانگیز',
+  'humor': 'طنز و شوخ‌طبعانه',
+};
+
+class _InviteRecipient {
+  final name = TextEditingController();
+  final surname = TextEditingController();
+  final title = TextEditingController();
+
+  void dispose() {
+    name.dispose();
+    surname.dispose();
+    title.dispose();
+  }
+}
+
+class InvitePage extends StatefulWidget {
+  const InvitePage({super.key});
+  @override
+  State<InvitePage> createState() => _InviteState();
+}
+
+class _InviteState extends State<InvitePage> {
+  final List<_InviteRecipient> recipients = [_InviteRecipient()];
+  String style = 'luxury';
+  String status = '';
+
+  @override
+  void dispose() {
+    for (final recipient in recipients) {
+      recipient.dispose();
+    }
+    super.dispose();
+  }
+
+  String _fullName(_InviteRecipient recipient) {
+    return [
+      recipient.name.text.trim(),
+      recipient.surname.text.trim(),
+    ].where((part) => part.isNotEmpty).join(' ');
+  }
+
+  String _linkFor(_InviteRecipient recipient) => buildInvitationUrl(
+        name: recipient.name.text,
+        surname: recipient.surname.text,
+        title: recipient.title.text,
+        style: style,
+      );
+
+  void _addRecipient() {
+    if (recipients.length >= 20) {
+      setState(() => status = 'در هر نوبت حداکثر ۲۰ مخاطب می‌توانی اضافه کنی.');
+      return;
+    }
+    setState(() {
+      recipients.add(_InviteRecipient());
+      status = '';
+    });
+  }
+
+  void _removeRecipient(int index) {
+    if (recipients.length <= 1) return;
+    final removed = recipients.removeAt(index);
+    removed.dispose();
+    setState(() => status = '');
+  }
+
+  Future<void> _shareRecipient(int index) async {
+    final recipient = recipients[index];
+    if (recipient.name.text.trim().isEmpty) {
+      setState(() => status = 'نام هر مخاطب برای ساخت دعوت‌نامه الزامی است.');
+      return;
+    }
+    final fullName = _fullName(recipient);
+    final link = _linkFor(recipient);
+    try {
+      await SharePlus.instance.share(
+        ShareParams(
+          subject: 'دعوت‌نامه اختصاصی چایسا',
+          text: 'سلام ${fullName}، دعوت‌نامه اختصاصی چایسا برای تو آماده شده:\n${link}',
+        ),
+      );
+      if (mounted) {
+        setState(() => status = 'دعوت‌نامه برای ${fullName} آمادهٔ اشتراک‌گذاری است.');
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() => status = 'اشتراک‌گذاری در این دستگاه در دسترس نیست؛ لینک را پیش‌نمایش یا کپی کن.');
+      }
+    }
+  }
+
+  void _previewRecipient(int index) {
+    final recipient = recipients[index];
+    if (recipient.name.text.trim().isEmpty) {
+      setState(() => status = 'ابتدا نام مخاطب را وارد کن.');
+      return;
+    }
+    final fullName = _fullName(recipient);
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => ChaysaWebPage(
+          title: 'دعوت‌نامه برای ${fullName}',
+          url: _linkFor(recipient),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _copyAllLinks() async {
+    final valid = recipients
+        .where((recipient) => recipient.name.text.trim().isNotEmpty)
+        .toList();
+    if (valid.isEmpty) {
+      setState(() => status = 'ابتدا نام دست‌کم یک مخاطب را وارد کن.');
+      return;
+    }
+    final text = valid.map((recipient) {
+      final fullName = _fullName(recipient);
+      return 'برای ${fullName}:\n${_linkFor(recipient)}';
+    }).join('\n\n');
+    await Clipboard.setData(ClipboardData(text: text));
+    if (mounted) {
+      setState(() => status = 'لینک دعوت‌نامه‌های ${valid.length} مخاطب کپی شد.');
+    }
+  }
+
+  Widget _recipientCard(int index) {
+    final recipient = recipients[index];
+    final hasName = recipient.name.text.trim().isNotEmpty;
+    final fullName = _fullName(recipient);
+    return Card(
+      color: Colors.white,
+      margin: const EdgeInsets.only(bottom: 12),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'مخاطب ${fa('${index + 1}') }',
+                    style: const TextStyle(color: forest, fontWeight: FontWeight.bold),
+                  ),
+                ),
+                if (recipients.length > 1)
+                  IconButton(
+                    tooltip: 'حذف مخاطب',
+                    onPressed: () => _removeRecipient(index),
+                    icon: const Icon(Icons.close),
+                  ),
+              ],
+            ),
+            TextField(
+              controller: recipient.name,
+              maxLength: 60,
+              onChanged: (_) => setState(() {}),
+              decoration: const InputDecoration(labelText: 'نام مخاطب *'),
+            ),
+            TextField(
+              controller: recipient.surname,
+              maxLength: 60,
+              onChanged: (_) => setState(() {}),
+              decoration: const InputDecoration(labelText: 'نام خانوادگی'),
+            ),
+            TextField(
+              controller: recipient.title,
+              maxLength: 40,
+              onChanged: (_) => setState(() {}),
+              decoration: const InputDecoration(labelText: 'خطاب دلخواه'),
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              children: [
+                OutlinedButton.icon(
+                  onPressed: hasName ? () => _previewRecipient(index) : null,
+                  icon: const Icon(Icons.visibility_outlined),
+                  label: const Text('پیش‌نمایش دعوت‌نامه'),
+                ),
+                FilledButton.icon(
+                  onPressed: hasName ? () => _shareRecipient(index) : null,
+                  icon: const Icon(Icons.share_outlined),
+                  label: const Text('اشتراک‌گذاری'),
+                ),
+              ],
+            ),
+            if (hasName)
+              SelectableText(
+                _linkFor(recipient),
+                style: const TextStyle(fontSize: 11, color: muted),
+              ),
+            if (fullName.isEmpty)
+              const Text(
+                'برای ساخت پیوند اختصاصی، نام مخاطب را وارد کن.',
+                style: TextStyle(fontSize: 11, color: muted),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext c) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: Scaffold(
+          appBar: AppBar(title: const Text('دعوت دوستان')),
+          body: ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              const Text(
+                'برای چند نفر دعوت‌نامهٔ جداگانه بساز. ظاهر و متن نهایی از صفحهٔ رسمی دعوت‌نامهٔ چایسا نمایش داده می‌شود؛ در اینجا فقط اطلاعات مخاطبان را وارد می‌کنی.',
+                style: TextStyle(height: 1.9),
+              ),
+              const SizedBox(height: 12),
+              DropdownButtonFormField<String>(
+                initialValue: style,
+                items: inviteLabels.entries
+                    .map((entry) => DropdownMenuItem<String>(
+                          value: entry.key,
+                          child: Text(entry.value),
+                        ))
+                    .toList(),
+                onChanged: (value) => setState(() => style = value ?? 'luxury'),
+                decoration: const InputDecoration(labelText: 'سبک دعوت‌نامه'),
+              ),
+              const SizedBox(height: 14),
+              ...List.generate(recipients.length, _recipientCard),
+              OutlinedButton.icon(
+                onPressed: _addRecipient,
+                icon: const Icon(Icons.person_add_alt_1),
+                label: const Text('افزودن مخاطب دیگر'),
+              ),
+              const SizedBox(height: 8),
+              FilledButton.icon(
+                onPressed: _copyAllLinks,
+                icon: const Icon(Icons.copy_all_outlined),
+                label: const Text('کپی همهٔ لینک‌های دعوت'),
+              ),
+              if (status.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: 12),
+                  child: Text(status, textAlign: TextAlign.center, style: const TextStyle(height: 1.8)),
+                ),
+              const SizedBox(height: 12),
+              const Text(
+                'اشتراک‌گذاری از پنجرهٔ استاندارد اندروید انجام می‌شود و برنامه‌های قابل انتخاب به برنامه‌های نصب‌شده روی دستگاه بستگی دارند.',
+                style: TextStyle(fontSize: 11, color: muted, height: 1.8),
+              ),
+            ],
+          ),
+        ),
+      );
+}
+
+class ExitPage extends StatelessWidget{const ExitPage({super.key});@override Widget build(BuildContext c)=>Directionality(textDirection:TextDirection.rtl,child:Scaffold(backgroundColor:forest,body:Center(child:Container(margin:const EdgeInsets.all(22),padding:const EdgeInsets.all(28),decoration:BoxDecoration(border:Border.all(color:gold),borderRadius:BorderRadius.circular(25)),child:Column(mainAxisSize:MainAxisSize.min,children:[const ChaysaLogo(height:64, light:true),const SizedBox(height:20),const Text('فعلاً خداحافظ 😢',style:TextStyle(color:Colors.white,fontSize:25,fontWeight:FontWeight.bold)),const Text('... ولی قول بده زود برگردی 🙏',style:TextStyle(color:Color(0xFFF4A6A8),fontSize:19)),const SizedBox(height:20),OutlinedButton(onPressed:()=>SystemNavigator.pop(),style:OutlinedButton.styleFrom(foregroundColor:gold,side:const BorderSide(color:gold)),child:const Text('خدا به همراهت'))])))));}
