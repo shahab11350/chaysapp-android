@@ -21,7 +21,7 @@ Flutter Android companion app for the CHAYSA store.
 |---|---|
 | Products, search submit, bottom Products | Native app catalogue; order handoff to `products.html` checkout |
 | Invitation | Native multi-recipient composer; each personalized link renders the existing invitation.html page and is shared through Android's system share sheet |
-| Q&A | Native required-fields form using the existing Q&A Worker endpoint; client-side validation blocks common links and abusive terms |
+| Q&A | Native required-fields form using the existing Q&A Worker endpoint; client-side validation blocks common links, normalized Persian insults, direct threats and common spam phrases |
 | About | `index.html#about` |
 | Tutorials | `tutorials.html` |
 | Music | `index.html#chaysaMusicPlayer` |
