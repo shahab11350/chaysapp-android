@@ -24,3 +24,16 @@ This is the first installable app scaffold. It includes:
 The GitHub Actions workflow runs on pushes to `main` and can also be started manually. It uploads a debug APK as an Actions artifact for device testing.
 
 The debug APK is for the first UI/device test. Before distributing updates that must install over the same app, configure a persistent signing key and keep the Android application ID and signing key unchanged.
+
+## Isolated preview builds
+
+For a preview APK, point site-backed pages and the guide API at the isolated preview host:
+
+flutter build apk --dart-define=CHAYSA_BASE_URL=https://<preview-host>/
+
+If the question form is also tested, provide a separate test Worker URL:
+
+flutter build apk --dart-define=CHAYSA_BASE_URL=https://<preview-host>/ --dart-define=CHAYSA_QUESTION_API_URL=https://<test-worker-host>/
+
+The defaults remain the existing production endpoints. Do not use a preview APK to submit live questions or orders; the separate question Worker must also be isolated before testing that flow.
+
