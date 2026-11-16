@@ -49,7 +49,8 @@ const questionApi='https://black-mud-3a10.faryadereza.workers.dev/';
 const tracks=['c5f7a061-299b-4b1d-a8f4-06743f2aa292','bd6ae157-548b-4b59-a459-7a4b30d97352','69996b36-0658-42e4-8955-d05a9247e799','54319a6b-bb2b-4d49-a1bc-6e04ef23f887'];
 
 final mainShellKey=GlobalKey<_MainShellState>();
-class ChaysaApp extends StatelessWidget { const ChaysaApp({super.key}); @override Widget build(BuildContext c)=>MaterialApp(title:'چایسا',debugShowCheckedModeBanner:false,theme:ThemeData(useMaterial3:true,scaffoldBackgroundColor:ivory,colorScheme:ColorScheme.fromSeed(seedColor:burgundy,primary:burgundy,secondary:coral,tertiary:lavender,surface:ivory),appBarTheme:const AppBarTheme(backgroundColor:burgundy,foregroundColor:Colors.white),filledButtonTheme:FilledButtonThemeData(style:FilledButton.styleFrom(backgroundColor:coral,foregroundColor:Colors.white)),inputDecorationTheme:InputDecorationTheme(filled:true,fillColor:Colors.white,border:OutlineInputBorder(borderRadius:BorderRadius.all(Radius.circular(13))))),builder:(context,child)=>Column(children:[Expanded(child:child??const SizedBox.shrink()),CompactBottomBar(selected:mainShellKey.currentState?.tab??0,onSelect:(v)=>mainShellKey.currentState?.goTab(v))]),home:MainShell(key:mainShellKey)); }
+final rootNavigatorKey=GlobalKey<NavigatorState>();
+class ChaysaApp extends StatelessWidget { const ChaysaApp({super.key}); @override Widget build(BuildContext c)=>MaterialApp(navigatorKey:rootNavigatorKey,title:'چایسا',debugShowCheckedModeBanner:false,theme:ThemeData(useMaterial3:true,scaffoldBackgroundColor:ivory,colorScheme:ColorScheme.fromSeed(seedColor:burgundy,primary:burgundy,secondary:coral,tertiary:lavender,surface:ivory),appBarTheme:const AppBarTheme(backgroundColor:burgundy,foregroundColor:Colors.white),filledButtonTheme:FilledButtonThemeData(style:FilledButton.styleFrom(backgroundColor:coral,foregroundColor:Colors.white)),inputDecorationTheme:InputDecorationTheme(filled:true,fillColor:Colors.white,border:OutlineInputBorder(borderRadius:BorderRadius.all(Radius.circular(13))))),builder:(context,child)=>Column(children:[Expanded(child:child??const SizedBox.shrink()),CompactBottomBar(selected:mainShellKey.currentState?.tab??0,onSelect:(v)=>mainShellKey.currentState?.goTab(v))]),home:MainShell(key:mainShellKey)); }
 class CompactBottomBar extends StatelessWidget { const CompactBottomBar({super.key,required this.selected,required this.onSelect}); final int selected; final ValueChanged<int> onSelect; @override Widget build(BuildContext c)=>Material(color:Colors.white,elevation:8,child:SafeArea(top:false,child:Container(height:48,decoration:const BoxDecoration(border:Border(top:BorderSide(color:Color(0xFFE8E3D8)))),child:Row(children:[_item(0,Icons.home_outlined,'خانه'),_item(1,Icons.shopping_bag_outlined,'محصولات')])))); Widget _item(int i,IconData icon,String label)=>Expanded(child:InkWell(onTap:()=>onSelect(i),child:Column(mainAxisAlignment:MainAxisAlignment.center,children:[Icon(icon,size:19,color:selected==i?forest:muted),Text(label,style:TextStyle(fontSize:10,color:selected==i?forest:muted,fontWeight:selected==i?FontWeight.bold:FontWeight.normal))]))); }
 
 class Product { const Product(this.category,this.name,this.code,this.price); final String category,name,code; final int price; String get priceText=>'${price.toString().replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'),(_)=>',')} تومان'; }
@@ -131,7 +132,7 @@ Widget chaysaExitButton(BuildContext context) => IconButton(
   constraints: const BoxConstraints.tightFor(width: 36, height: 36),
   onPressed: () {
     mainShellKey.currentState?.react('هر وقت بخوای، چایسا منتظرته.');
-    Navigator.of(context, rootNavigator: true).push(
+    rootNavigatorKey.currentState?.push(
       MaterialPageRoute<void>(builder: (_) => const ExitPage()),
     );
   },
@@ -443,13 +444,13 @@ class _MainShellState extends State<MainShell>{
   openSitePage('ثبت سفارش چایسا',url);
  }
  void push(Widget page) {
-  Navigator.of(context, rootNavigator: true).push(
+  rootNavigatorKey.currentState?.push(
     MaterialPageRoute<void>(builder: (_) => page),
   );
  }
  void goTab(int v){
   if(!mounted)return;
-  Navigator.of(context).popUntil((route)=>route.isFirst);
+  rootNavigatorKey.currentState?.popUntil((route)=>route.isFirst);
   if(v==0){react('برگشتیم خونه!');setState((){tab=0;showCart=false;});return;}
   openProducts();
 }
@@ -458,7 +459,7 @@ void openSitePage(String title,String url){
   if(!mounted || _websitePageOpen)return;
   setState(()=>tab=title=='محصولات چایسا'?1:0);
   _websitePageOpen=true;
-  Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>ChaysaWebPage(title:title,url:url))).then((_){
+  rootNavigatorKey.currentState?.push(MaterialPageRoute<void>(builder:(_)=>ChaysaWebPage(title:title,url:url))).then((_){
     _websitePageOpen=false;
     if(mounted)setState(()=>tab=0);
   });
