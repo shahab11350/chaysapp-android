@@ -315,7 +315,7 @@ class _GuidePageState extends State<GuidePage> {
     if(status.isNotEmpty)Padding(padding:const EdgeInsets.only(top:10),child:Text(status,textAlign:TextAlign.center,style:const TextStyle(height:1.9,fontSize:12,color:muted))),
     if(answerUrl.isNotEmpty)Padding(padding:const EdgeInsets.only(top:8),child:FilledButton.icon(onPressed:()async{await launchUrl(Uri.parse(answerUrl),mode:LaunchMode.externalApplication);},icon:const Icon(Icons.open_in_new),label:const Text('دریافت پاسخ'))),
     if(category=='safety'&&data?['healthNotice']!=null)Padding(padding:const EdgeInsets.only(top:12),child:Container(padding:const EdgeInsets.all(12),decoration:BoxDecoration(color:const Color(0xFFFFF8E8),borderRadius:BorderRadius.circular(10),border:Border(right:BorderSide(color:gold,width:3))),child:Text(data!['healthNotice'].toString(),style:const TextStyle(fontSize:11,height:1.9,color:ink)))),
-    const Padding(padding:EdgeInsets.only(top:12),child:Text('پرسش شما در چایسا ذخیره نمی‌شود. نتایج جست‌وجو تأیید پزشکی چایسا نیستند.',style:TextStyle(fontSize:11,color:muted,height:1.8),textAlign:TextAlign.center)),
+    const Padding(padding:EdgeInsets.only(top:12),child:Text('پرسش شما در داده‌های چایسا ذخیره نمی‌شود. در بخش سلامت، پس از کلیک روی «دریافت پاسخ»، نام محصول و دارو برای جست‌وجو به گوگل فرستاده می‌شود؛ اطلاعات شخصی یا شرح پرونده پزشکی را وارد نکنید.',style:TextStyle(fontSize:11,color:muted,height:1.8),textAlign:TextAlign.center)),
    ]),
   ));
  }
