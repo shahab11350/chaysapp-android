@@ -179,7 +179,7 @@ void main() {
     await pumpChaysaAppWithoutNamePrompt(tester);
     await tester.ensureVisible(find.byTooltip('خروج از فروشگاه'));
     await tester.pump(const Duration(milliseconds: 100));
-    await tester.tap(find.byTooltip('خروج از فروشگاه'));
+    await tester.tap(find.byIcon(Icons.exit_to_app));
     await tester.pump(const Duration(milliseconds: 600));
     expect(find.byType(ExitPage), findsOneWidget);
     expect(find.text('خدا به همراهت'), findsOneWidget);
@@ -189,12 +189,18 @@ void main() {
     await pumpChaysaAppWithoutNamePrompt(tester);
     await tester.ensureVisible(find.text('امکانات بیشتر'));
     await tester.pump(const Duration(milliseconds: 100));
-    await tester.tap(find.text('امکانات بیشتر'));
+    await tester.tap(find.ancestor(
+      of: find.text('امکانات بیشتر'),
+      matching: find.byType(OutlinedButton),
+    ));
     await tester.pump(const Duration(milliseconds: 500));
     await tester.ensureVisible(find.text('دعوت دوستان'));
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.text('دعوت دوستان'), findsOneWidget);
-    await tester.tap(find.text('دعوت دوستان'));
+    await tester.tap(find.ancestor(
+      of: find.text('دعوت دوستان'),
+      matching: find.byType(ListTile),
+    ));
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.byType(InvitePage), findsOneWidget);
     await tester.scrollUntilVisible(
