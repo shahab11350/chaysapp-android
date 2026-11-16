@@ -94,3 +94,21 @@ This section supersedes any older checklist wording above when there is a confli
 ### Quality gates
 - Prioritize security, privacy, stability, accessibility, mobile layout, and modest APK size. Do not represent server-side functionality as complete when it is only a local UI placeholder.
 - Before calling a release/installable build ready, verify the actual artifact exists, its download is available, and its build corresponds to the latest intended commit.
+
+## App-only implementation pass — 2026-11-16
+
+- [x] Add a small global exit control beside the persistent Chaysa companion on app routes. It opens the native farewell screen; actual exit is triggered only by the button labelled “خدا به همراهت”.
+- [x] Replace the unused single-recipient invitation draft with a multi-recipient composer (up to 20 manually entered people). Each recipient gets a distinct URL using the existing invitation.html query parameters and style keys, so the website remains the source of the invitation artwork and wording.
+- [x] Add preview, per-recipient Android system sharing, and copy-all-links actions. The share sheet exposes only the compatible apps installed on the device; WhatsApp, Telegram, Rubika, Bale and Instagram Direct availability is not guaranteed until device testing.
+- [x] Wire “دعوت دوستان” to the app composer and “پرسش و پاسخ” to the native Q&A form.
+- [x] Correct the Q&A text normalization and link checks that previously used over-escaped regular expressions. The app now checks required fields, name length, Telegram username format, common direct/shortened/spaced domain patterns, and normalized Persian abusive terms. Request and response waits are bounded and the HTTP client is closed in finally.
+- [ ] Verify Q&A delivery against the existing Worker endpoint and confirm server-side filtering/rate limiting. No Worker or website code was changed; client-side checks can be bypassed by a modified client.
+- [ ] Verify the native share sheet, invitation preview, global exit placement and final exit behavior on physical Android devices.
+- [ ] Cross-page music playback, a persistent global stop control and stored playback choice remain open; the current hosted embed does not expose a verified app-level playback controller.
+- [ ] Full 3D mascot, natural Persian voice/lip-sync and detailed action-specific gestures remain open. The current companion is a lightweight painter-based 2.5D implementation.
+- [ ] Re-run CI after this pass and verify the new debug APK artifact before considering this branch build current.
+
+### Reference-document availability
+
+docs/CHAYSA_PROJECT_MASTER.md and docs/CHAYSA_SYSTEM_SPEC.md were not present on the inspected main branch or this feature branch. This tracker remains the only available in-repository project decision record; no replacement master/spec documents were fabricated.
+
