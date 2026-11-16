@@ -2,7 +2,7 @@ name: Android Flutter CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'feat/chaysa-real-3d-companion']
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -24,12 +24,10 @@ jobs:
         run: flutter --version
       - name: Generate Android platform project
         run: flutter create --platforms=android --org com.chaysa --project-name chaysapp .
-      - name: Generate Android platform project
-        run: flutter create --platforms=android --org com.chaysa --project-name chaysapp .
       - name: Install dependencies
         run: flutter pub get
       - name: Analyze
-        run: flutter analyze --no-fatal-infos --no-fatal-infos
+        run: flutter analyze --no-fatal-infos
       - name: Test
         run: flutter test
       - name: Build debug APK
