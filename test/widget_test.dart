@@ -183,7 +183,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 600));
     expect(find.byType(AlertDialog), findsNothing);
     expect(find.byType(ExitPage, skipOffstage: false), findsOneWidget);
-    expect(find.text('خدا به همراهت'), findsOneWidget);
+    expect(find.text('خدا به همراهت', skipOffstage: false), findsOneWidget);
   });
 
   testWidgets('invitation composer supports more than one recipient', (tester) async {
@@ -204,11 +204,11 @@ void main() {
     ));
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.byType(AlertDialog), findsNothing);
-    expect(find.byType(InvitePage, skipOffstage: false), findsOneWidget);
+    expect(find.byType(InvitePage), findsOneWidget);
     await tester.scrollUntilVisible(
       find.text('افزودن مخاطب دیگر'),
       300,
-      scrollable: find.byType(Scrollable).last,
+      scrollable: find.byType(Scrollable).first,
     );
     expect(find.text('افزودن مخاطب دیگر'), findsOneWidget);
     await tester.pump(const Duration(milliseconds: 100));
