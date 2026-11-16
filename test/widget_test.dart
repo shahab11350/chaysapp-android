@@ -195,7 +195,16 @@ void main() {
       matching: find.byType(OutlinedButton),
     ));
     await tester.pump(const Duration(milliseconds: 500));
-    await tester.ensureVisible(find.text('دعوت دوستان'));
+    final homeListScroll = find.descendant(
+      of: find.byType(ListView).first,
+      matching: find.byType(Scrollable),
+    ).first;
+    await tester.scrollUntilVisible(
+      find.text('دعوت دوستان'),
+      240,
+      scrollable: homeListScroll,
+    );
+    await tester.drag(homeListScroll, const Offset(0, -140));
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.text('دعوت دوستان'), findsOneWidget);
     await tester.tap(find.ancestor(
