@@ -153,7 +153,7 @@ void main() {
     await tester.pumpWidget(const ChaysaApp());
     await tester.pump(const Duration(milliseconds: 150));
     await tester.tap(find.byTooltip('خروج از فروشگاه'));
-    await tester.pump(const Duration(milliseconds: 350));
+    await tester.pump(const Duration(milliseconds: 600));
     expect(find.text('خدا به همراهت'), findsOneWidget);
   });
 
@@ -161,9 +161,11 @@ void main() {
     await tester.pumpWidget(const ChaysaApp());
     await tester.pump(const Duration(milliseconds: 150));
     await tester.tap(find.text('امکانات بیشتر'));
-    await tester.pump(const Duration(milliseconds: 250));
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.ensureVisible(find.text('دعوت دوستان'));
+    await tester.pump(const Duration(milliseconds: 100));
     await tester.tap(find.text('دعوت دوستان'));
-    await tester.pump(const Duration(milliseconds: 150));
+    await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('افزودن مخاطب دیگر'), findsOneWidget);
     await tester.tap(find.text('افزودن مخاطب دیگر'));
     await tester.pump(const Duration(milliseconds: 100));
