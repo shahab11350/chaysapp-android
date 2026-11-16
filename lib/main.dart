@@ -301,7 +301,7 @@ class _GuidePageState extends State<GuidePage> {
     }).toList()),
     if(category=='products'||category=='safety')...[
      const SizedBox(height:10),
-     DropdownButtonFormField<String>(value:productSku.isEmpty?null:productSku,decoration:const InputDecoration(labelText:'محصول چایسا'),items:products.map((x){final p=x as Map<String,dynamic>;return DropdownMenuItem<String>(value:p['sku'].toString(),child:Text(p['name'].toString(),overflow:TextOverflow.ellipsis));}).toList(),onChanged:(v)=>setState(()=>productSku=v??'')),
+     DropdownButtonFormField<String>(value:productSku.isEmpty?null:productSku,decoration:const InputDecoration(labelText:'محصول چایسا'),items:products.map((x){final p=x as Map<String,dynamic>;return DropdownMenuItem<String>(value:p['sku'].toString(),child:Text(p['name'].toString(),overflow:TextOverflow.ellipsis));}).toList(),onChanged:(v)=>setState((){productSku=v??'';status='';answerUrl='';})),
     ],
     if(category=='safety')...[
      const SizedBox(height:10),
@@ -309,7 +309,7 @@ class _GuidePageState extends State<GuidePage> {
      const Padding(padding:EdgeInsets.only(top:6),child:Text('فقط نام دارو را بنویسید؛ نام، شماره تماس، نشانی یا شرح پرونده پزشکی را وارد نکنید.',style:TextStyle(fontSize:11,color:muted,height:1.8))),
     ],
     const SizedBox(height:10),
-    TextField(controller:question,maxLength:400,maxLines:3,onChanged:(_)=>setState((){}),decoration:const InputDecoration(labelText:'پرسش شما',hintText:'پرسش مرتبط با چایسا را بنویسید')),
+    TextField(controller:question,maxLength:400,maxLines:3,onChanged:(_)=>setState((){status='';answerUrl='';}),decoration:const InputDecoration(labelText:'پرسش شما',hintText:'پرسش مرتبط با چایسا را بنویسید')),
     if(suggestions.isNotEmpty)Wrap(spacing:7,runSpacing:7,children:suggestions.map((item)=>ActionChip(label:Text('پیشنهاد: '+item['suggestion'].toString()),onPressed:()=>setState((){category=item['category'].toString();question.text=item['suggestion'].toString();productSku='';status='';answerUrl='';}))).toList()),
     const SizedBox(height:10),
     FilledButton(onPressed:busy?null:prepare,child:Text(busy?'در حال بررسی...':'بررسی و آماده‌سازی پرسش')),
