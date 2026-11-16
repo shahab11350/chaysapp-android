@@ -130,11 +130,10 @@ Widget chaysaExitButton(BuildContext context) => IconButton(
   padding: EdgeInsets.zero,
   constraints: const BoxConstraints.tightFor(width: 36, height: 36),
   onPressed: () {
-    final shell = mainShellKey.currentState;
-    if (shell != null) {
-      shell.react('هر وقت بخوای، چایسا منتظرته.');
-      shell.push(const ExitPage());
-    }
+    mainShellKey.currentState?.react('هر وقت بخوای، چایسا منتظرته.');
+    Navigator.of(context, rootNavigator: true).push(
+      MaterialPageRoute<void>(builder: (_) => const ExitPage()),
+    );
   },
   icon: const Icon(Icons.exit_to_app, color: burgundy),
 );
@@ -443,7 +442,11 @@ class _MainShellState extends State<MainShell>{
   setState((){tab=0;showCart=false;});
   openSitePage('ثبت سفارش چایسا',url);
  }
- void push(Widget p)=>Navigator.push(context,MaterialPageRoute(builder:(_)=>p));
+ void push(Widget page) {
+  Navigator.of(context, rootNavigator: true).push(
+    MaterialPageRoute<void>(builder: (_) => page),
+  );
+ }
  void goTab(int v){
   if(!mounted)return;
   Navigator.of(context).popUntil((route)=>route.isFirst);
