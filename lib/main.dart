@@ -192,6 +192,39 @@ bool containsChaysaAbuse(String value) {
   );
 }
 
+bool containsChaysaThreat(String value) {
+  final normalized = normalizeChaysaText(value);
+  const threatPhrases = [
+    'میکشمت',
+    'میزنمت',
+    'بهتاسیبمیزنم',
+    'حسابتورمیرسم',
+    'پیداتمیکنم',
+    'آبروتومیبریم',
+    'تهدیدتمیکنم',
+    'میامسراغت',
+    'خفهتمیکنم',
+  ];
+  return threatPhrases.any(normalized.contains);
+}
+
+bool containsChaysaSpam(String value) {
+  final normalized = normalizeChaysaText(value);
+  const spamPhrases = [
+    'درآمدتضمینی',
+    'کسبدرآمدازخانه',
+    'عضوکانالماشوو',
+    'بهکانالماعضوشو',
+    'فالوکن',
+    'فالوکنید',
+    'لینکدربیوببین',
+    'سیگنالخرید',
+    'پیامبههمهارسالکن',
+    'تبلیغخودم',
+  ];
+  return spamPhrases.any(normalized.contains);
+}
+
 String? validateQuestionForm({
   required String firstName,
   required String lastName,
@@ -215,6 +248,8 @@ String? validateQuestionForm({
   if (containsChaysaAbuse(first) || containsChaysaAbuse(last) || containsChaysaAbuse(message)) {
     return 'استفاده از الفاظ توهین‌آمیز مجاز نیست.';
   }
+  if (containsChaysaThreat(message)) return 'متن پرسش نباید شامل تهدید یا آزار باشد.';
+  if (containsChaysaSpam(message)) return 'ارسال تبلیغات و پیام‌های ناخواسته مجاز نیست.';
   return null;
 }
 
@@ -907,7 +942,7 @@ class _QuestionState extends State<QuestionPage> {
               ),
               const SizedBox(height: 10),
               const Text(
-                'ارسال لینک و محتوای توهین‌آمیز مجاز نیست. اطلاعات شما فقط برای پاسخ‌گویی به همین درخواست استفاده می‌شه.',
+                'ارسال لینک، توهین، تهدید یا تبلیغات ناخواسته مجاز نیست. اطلاعات شما فقط برای پاسخ‌گویی به همین درخواست استفاده می‌شه.',
                 style: TextStyle(fontSize: 12, color: muted, height: 1.8),
               ),
               const SizedBox(height: 12),
