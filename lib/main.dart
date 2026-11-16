@@ -386,12 +386,14 @@ class _MainShellState extends State<MainShell>{
  int get cartTotal=>products.fold(0,(sum,p)=>sum+(cart[p.code]??0)*p.price);
  void openProducts([String? initialQuery]){
   if(!mounted)return;
+  react(initialQuery==null?'بریم سراغ طعم‌های تازه؟':'دارم نتیجه‌های جست‌وجوت رو پیدا می‌کنم.');
   setState((){tab=1;showCart=false;if(initialQuery!=null)query=initialQuery;});
   if(!synced)sync();
  }
  void addToCart(Product p){
-  if((cart[p.code]??0)>=999)return;
+  if((cart[p.code]??0)>=999){react('تعداد این محصول به سقف مجاز رسیده.');return;}
   setState(()=>cart[p.code]=(cart[p.code]??0)+1);
+  react('${p.name} به سبدت اضافه شد.');
  }
  void changeCartQuantity(Product p,int delta){
   setState((){
@@ -399,10 +401,12 @@ class _MainShellState extends State<MainShell>{
    if(next<=0)cart.remove(p.code);
    else if(next<=999)cart[p.code]=next;
   });
+  react(delta>0?'تعداد ${p.name} بیشتر شد.':'تعداد ${p.name} کمتر شد.');
  }
- void clearCart()=>setState(cart.clear);
+ void clearCart(){setState(cart.clear);react('سبد خریدت خالی شد.');}
  void openOrderCheckout(){
   if(cart.isEmpty)return;
+  react('سبدت رو برای ثبت سفارش آماده کردم.');
   final items=<Map<String,Object>>[];
   for(final entry in cart.entries){
    final matches=products.where((p)=>p.code==entry.key);
@@ -461,7 +465,7 @@ void openSitePage(String title,String url){
      if(tab==1&&!showCart)
       IconButton(
        tooltip:'سبد خرید',
-       onPressed:()=>setState(()=>showCart=true),
+       onPressed:(){react('بیا سبد خریدت رو با هم ببینیم.');setState(()=>showCart=true);},
        icon:Stack(clipBehavior:Clip.none,children:[
         const Icon(Icons.shopping_cart_outlined),
         if(cartCount>0)Positioned(right:-7,top:-7,child:Container(
@@ -492,7 +496,7 @@ void openSitePage(String title,String url){
    _more(Icons.ondemand_video,'ویدئوهای آموزشی',()=>push(const TutorialsPage())),
   ]),secondChild:const SizedBox.shrink()),
   const SizedBox(height:12),
-  Align(alignment:Alignment.center,child:IconButton(tooltip:'موسیقی چایسا',onPressed:()=>push(const MusicPage()),icon:const Icon(Icons.music_note,color:gold,size:22))),
+  Align(alignment:Alignment.center,child:IconButton(tooltip:'موسیقی چایسا',onPressed:(){react('یه موسیقی دل‌نشین مهمونت کنم؟');push(const MusicPage());},icon:const Icon(Icons.music_note,color:gold,size:22))),
   const SizedBox(height:8),
   const SizedBox(height:18),
   const Center(child:Text('CHAYSA | چایسا',style:TextStyle(color:forest,fontWeight:FontWeight.bold)))
