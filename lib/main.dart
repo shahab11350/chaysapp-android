@@ -12,7 +12,7 @@ void main()=>runApp(const ChaysaApp());
 const forest=Color(0xFF173B2B), green=Color(0xFF244B37), gold=Color(0xFFB99B55), paper=Color(0xFFF7F5EF), ink=Color(0xFF26372B), muted=Color(0xFF777777);
 const site=String.fromEnvironment('CHAYSA_BASE_URL',defaultValue:'https://chaysa.up.railway.app/');
 const orderUrl='${site}products.html#products';
-const questionApi='https://black-mud-3a10.faryadereza.workers.dev/';
+const questionApi=String.fromEnvironment('CHAYSA_QUESTION_API_URL',defaultValue:'https://black-mud-3a10.faryadereza.workers.dev/');
 const tracks=['c5f7a061-299b-4b1d-a8f4-06743f2aa292','bd6ae157-548b-4b59-a459-7a4b30d97352','69996b36-0658-42e4-8955-d05a9247e799','54319a6b-bb2b-4d49-a1bc-6e04ef23f887'];
 
 final mainShellKey=GlobalKey<_MainShellState>();
