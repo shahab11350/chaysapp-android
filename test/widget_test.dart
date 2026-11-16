@@ -181,7 +181,8 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
     await tester.tap(find.byIcon(Icons.exit_to_app));
     await tester.pump(const Duration(milliseconds: 600));
-    expect(find.byType(ExitPage), findsOneWidget);
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(find.byType(ExitPage, skipOffstage: false), findsOneWidget);
     expect(find.text('خدا به همراهت'), findsOneWidget);
   });
 
@@ -202,7 +203,8 @@ void main() {
       matching: find.byType(ListTile),
     ));
     await tester.pump(const Duration(milliseconds: 500));
-    expect(find.byType(InvitePage), findsOneWidget);
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(find.byType(InvitePage, skipOffstage: false), findsOneWidget);
     await tester.scrollUntilVisible(
       find.text('افزودن مخاطب دیگر'),
       300,
