@@ -5,6 +5,20 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:chaysapp/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+Future<void> pumpChaysaAppWithoutNamePrompt(WidgetTester tester) async {
+  SharedPreferences.setMockInitialValues({'chaysa_name_prompt_skipped': true});
+  final prefs = await SharedPreferences.getInstance();
+  await prefs.setBool('chaysa_name_prompt_skipped', true);
+  await tester.pumpWidget(const ChaysaApp());
+  await tester.pump(const Duration(milliseconds: 500));
+
+  final skipPrompt = find.text('× رد کردن');
+  if (skipPrompt.evaluate().isNotEmpty) {
+    await tester.tap(skipPrompt);
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}
+
 void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({'chaysa_name_prompt_skipped': true});
@@ -45,8 +59,7 @@ void main() {
   });
 
   testWidgets('home retains the existing primary controls and navigation', (tester) async {
-    await tester.pumpWidget(const ChaysaApp());
-    await tester.pump(const Duration(milliseconds: 400));
+    await pumpChaysaAppWithoutNamePrompt(tester);
     expect(find.byType(ChaysaMascot), findsOneWidget);
     expect(find.text('مشاهده محصولات'), findsOneWidget);
     expect(find.text('امکانات بیشتر'), findsOneWidget);
@@ -57,8 +70,7 @@ void main() {
   });
 
   testWidgets('products can be selected in app and reviewed before website checkout', (tester) async {
-    await tester.pumpWidget(const ChaysaApp());
-    await tester.pump(const Duration(milliseconds: 100));
+    await pumpChaysaAppWithoutNamePrompt(tester);
     await tester.tap(find.text('مشاهده محصولات'));
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.text('محصولات چایسا'), findsOneWidget);
@@ -172,8 +184,7 @@ void main() {
   });
 
   testWidgets('global exit action opens the native farewell screen', (tester) async {
-    await tester.pumpWidget(const ChaysaApp());
-    await tester.pump(const Duration(milliseconds: 150));
+    await pumpChaysaAppWithoutNamePrompt(tester);
     await tester.ensureVisible(find.byTooltip('خروج از فروشگاه'));
     await tester.pump(const Duration(milliseconds: 100));
     await tester.tap(find.byTooltip('خروج از فروشگاه'));
@@ -183,8 +194,7 @@ void main() {
   });
 
   testWidgets('invitation composer supports more than one recipient', (tester) async {
-    await tester.pumpWidget(const ChaysaApp());
-    await tester.pump(const Duration(milliseconds: 150));
+    await pumpChaysaAppWithoutNamePrompt(tester);
     await tester.ensureVisible(find.text('امکانات بیشتر'));
     await tester.pump(const Duration(milliseconds: 100));
     await tester.tap(find.text('امکانات بیشتر'));
