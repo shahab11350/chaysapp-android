@@ -127,6 +127,8 @@ String buildInvitationUrl({
 
 Widget chaysaExitButton(BuildContext context) => IconButton(
   tooltip: 'خروج از فروشگاه',
+  padding: EdgeInsets.zero,
+  constraints: const BoxConstraints.tightFor(width: 36, height: 36),
   onPressed: () {
     mainShellKey.currentState?.react('هر وقت بخوای، چایسا منتظرته.');
     Navigator.of(context, rootNavigator: true).push(
@@ -430,7 +432,7 @@ void openSitePage(String title,String url){
     title:Row(mainAxisSize:MainAxisSize.min,children:[const SizedBox(width:90,child:ChaysaLogo(height:38))]),
     actions:[
      if(!(tab==1&&showCart))
-      SizedBox(width:tab==1?110:140,child:Padding(
+      SizedBox(width:tab==1?100:120,child:Padding(
        padding:const EdgeInsets.symmetric(vertical:7),
        child:TextField(
         textDirection:TextDirection.rtl,
