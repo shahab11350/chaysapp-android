@@ -3,8 +3,33 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:chaysapp/main.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
+  setUp(() {
+    SharedPreferences.setMockInitialValues({'chaysa_name_prompt_skipped': true});
+  });
+
+  testWidgets('first visit can save an optional customer name locally', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    await tester.pumpWidget(const ChaysaApp());
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(find.text('سلام! به چایسا خوش اومدی ☕'), findsOneWidget);
+    await tester.enterText(find.byType(TextField).last, 'شهاب');
+    await tester.tap(find.text('ثبت اسم'));
+    await tester.pump(const Duration(milliseconds: 100));
+
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getString('chaysa_customer_name'), 'شهاب');
+  });
+
+  test('music embeds do not request autoplay', () {
+    final url = musicEmbedUrl('sample-track');
+    expect(url, 'https://suno.com/embed/sample-track');
+    expect(url, isNot(contains('autoplay=1')));
+  });
+
   test('the app uses the approved CHAYSA website as its route base', () {
     expect(chaysaSite, 'https://chaysa.up.railway.app/');
   });
@@ -21,7 +46,8 @@ void main() {
 
   testWidgets('home retains the existing primary controls and navigation', (tester) async {
     await tester.pumpWidget(const ChaysaApp());
-    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.byType(ChaysaMascot), findsOneWidget);
     expect(find.text('مشاهده محصولات'), findsOneWidget);
     expect(find.text('امکانات بیشتر'), findsOneWidget);
     expect(find.text('خانه'), findsOneWidget);
