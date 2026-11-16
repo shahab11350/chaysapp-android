@@ -240,6 +240,11 @@ class _GuidePageState extends State<GuidePage> {
  List<dynamic> get categories=>(data?['categories'] as List<dynamic>?)??[];
  List<dynamic> get prompts=>(data?['questionBank'] as List<dynamic>?)??[];
  List<dynamic> get products=>(data?['products'] as List<dynamic>?)??[];
+ List<Map<String,dynamic>> get suggestions {
+  final raw=question.text.toLowerCase().replaceAll('ي','ی').replaceAll('ك','ک').replaceAll('\u200c',' ');
+  final rows=(data?['keywords'] as List<dynamic>?)??[];
+  return rows.where((x){final m=x as Map<String,dynamic>;final matches=(m['match'] as List<dynamic>?)??[];return matches.any((term)=>raw.contains(term.toString().toLowerCase().replaceAll('ي','ی').replaceAll('ك','ک')));}).take(4).map((x)=>Map<String,dynamic>.from(x as Map)).toList();
+ }
  @override void initState(){super.initState();load();}
  @override void dispose(){question.dispose();medicine.dispose();client.close(force:true);super.dispose();}
  Future<void> load()async{
@@ -303,7 +308,8 @@ class _GuidePageState extends State<GuidePage> {
      const Padding(padding:EdgeInsets.only(top:6),child:Text('فقط نام دارو را بنویسید؛ نام، شماره تماس، نشانی یا شرح پرونده پزشکی را وارد نکنید.',style:TextStyle(fontSize:11,color:muted,height:1.8))),
     ],
     const SizedBox(height:10),
-    TextField(controller:question,maxLength:400,maxLines:3,decoration:const InputDecoration(labelText:'پرسش شما',hintText:'پرسش مرتبط با چایسا را بنویسید')),
+    TextField(controller:question,maxLength:400,maxLines:3,onChanged:(_)=>setState((){}),decoration:const InputDecoration(labelText:'پرسش شما',hintText:'پرسش مرتبط با چایسا را بنویسید')),
+    if(suggestions.isNotEmpty)Wrap(spacing:7,runSpacing:7,children:suggestions.map((item)=>ActionChip(label:Text('پیشنهاد: '+item['suggestion'].toString()),onPressed:()=>setState((){category=item['category'].toString();question.text=item['suggestion'].toString();productSku='';status='';answerUrl='';}))).toList()),
     const SizedBox(height:10),
     FilledButton(onPressed:busy?null:prepare,child:Text(busy?'در حال بررسی...':'بررسی و آماده‌سازی پرسش')),
     if(status.isNotEmpty)Padding(padding:const EdgeInsets.only(top:10),child:Text(status,textAlign:TextAlign.center,style:const TextStyle(height:1.9,fontSize:12,color:muted))),
