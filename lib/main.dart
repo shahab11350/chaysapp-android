@@ -137,6 +137,7 @@ class _MainShellState extends State<MainShell>{
   const SizedBox(height:10),
   OutlinedButton.icon(onPressed:(){react('کدوم امکان رو با هم امتحان کنیم؟');setState(()=>showMore=!showMore);},icon:Icon(showMore?Icons.expand_less:Icons.expand_more),label:const Text('امکانات بیشتر')),
   AnimatedCrossFade(duration:const Duration(milliseconds:220),crossFadeState:showMore?CrossFadeState.showFirst:CrossFadeState.showSecond,firstChild:Column(children:[
+   _more(Icons.menu_book,'راهنمای چایسا',()=>push(const GuidePage())),
    _more(Icons.card_giftcard,'دعوت دوستان',()=>push(const InvitePage())),
    _more(Icons.question_answer,'پرسش و پاسخ',()=>push(const QuestionPage())),
    _more(Icons.storefront,'درباره ما',()=>push(const AboutPage())),
@@ -224,6 +225,95 @@ class InfoPage extends StatelessWidget{const InfoPage(this.title,this.lines,{sup
 
 class MusicPage extends StatefulWidget{const MusicPage({super.key,this.initial=0});final int initial;@override State<MusicPage> createState()=>_MusicPageState();}
 class _MusicPageState extends State<MusicPage>{late int n;late WebViewController web;@override void initState(){super.initState();n=widget.initial;load();}void load(){web=WebViewController()..setJavaScriptMode(JavaScriptMode.unrestricted)..loadRequest(Uri.parse('https://suno.com/embed/${tracks[n]}?autoplay=1'));}void select(int v)=>setState((){n=(v+4)%4;load();});@override Widget build(BuildContext c)=>Directionality(textDirection:TextDirection.rtl,child:Scaffold(appBar:AppBar(title:const Text('موسیقی چایسا')),body:ListView(padding:const EdgeInsets.all(15),children:[const Text('چهار قطعهٔ موسیقی چایسا',style:TextStyle(fontSize:18,color:forest,fontWeight:FontWeight.bold)),Container(height:180,margin:const EdgeInsets.symmetric(vertical:14),clipBehavior:Clip.antiAlias,decoration:BoxDecoration(borderRadius:BorderRadius.circular(12)),child:WebViewWidget(controller:web)),Row(mainAxisAlignment:MainAxisAlignment.spaceBetween,children:[IconButton(onPressed:()=>select(n-1),icon:const Icon(Icons.skip_previous)),Text('آهنگ ${fa('${n+1}')} از ۴'),IconButton(onPressed:()=>select(n+1),icon:const Icon(Icons.skip_next))]),...List.generate(4,(i)=>ListTile(title:Text('آهنگ ${fa('${i+1}')}'),leading:const Icon(Icons.music_note,color:gold),selected:i==n,onTap:()=>select(i)))])));}
+
+class GuidePage extends StatefulWidget {
+ const GuidePage({super.key});
+ @override State<GuidePage> createState()=>_GuidePageState();
+}
+class _GuidePageState extends State<GuidePage> {
+ final question=TextEditingController(),medicine=TextEditingController();
+ final client=HttpClient()..connectionTimeout=const Duration(seconds:8);
+ Map<String,dynamic>? data;
+ String category='products',status='',answerUrl='';
+ String productSku='';
+ bool loading=true,busy=false;
+ List<dynamic> get categories=>(data?['categories'] as List<dynamic>?)??[];
+ List<dynamic> get prompts=>(data?['questionBank'] as List<dynamic>?)??[];
+ List<dynamic> get products=>(data?['products'] as List<dynamic>?)??[];
+ @override void initState(){super.initState();load();}
+ @override void dispose(){question.dispose();medicine.dispose();client.close(force:true);super.dispose();}
+ Future<void> load()async{
+  try{
+   final req=await client.getUrl(Uri.parse(site+'api/guide/bootstrap'));
+   final res=await req.close().timeout(const Duration(seconds:12));
+   final body=await res.transform(utf8.decoder).join();
+   if(res.statusCode!=200)throw Exception('راهنمای چایسا در دسترس نیست.');
+   final parsed=jsonDecode(body) as Map<String,dynamic>;
+   if(!mounted)return;
+   setState(()=>data=parsed);
+  }catch(_){if(mounted)setState(()=>status='دریافت اطلاعات راهنما ممکن نشد. پس از اتصال نسخه جدید سایت دوباره تلاش کنید.');}
+  finally{if(mounted)setState(()=>loading=false);}
+ }
+ void chooseCategory(String id){setState((){category=id;status='';answerUrl='';productSku='';});}
+ Future<void> prepare()async{
+  if(question.text.trim().isEmpty){setState(()=>status='پرسش خود را وارد کنید.');return;}
+  if((category=='products'||category=='safety')&&productSku.isEmpty){setState(()=>status='ابتدا محصول موردنظر را انتخاب کنید.');return;}
+  if(category=='safety'&&medicine.text.trim().isEmpty){setState(()=>status='نام دارو را در فیلد جداگانه وارد کنید.');return;}
+  setState((){busy=true;status='';answerUrl='';});
+  try{
+   final req=await client.postUrl(Uri.parse(site+'api/guide/resolve'));
+   req.headers.contentType=ContentType.json;
+   req.write(jsonEncode({'category':category,'question':question.text.trim(),'productSku':productSku,'medicine':medicine.text.trim()}));
+   final res=await req.close().timeout(const Duration(seconds:15));
+   final body=await res.transform(utf8.decoder).join();
+   final result=jsonDecode(body) as Map<String,dynamic>;
+   if(res.statusCode!=200)throw Exception(result['error']??'بررسی پرسش انجام نشد.');
+   if(result['allowed']!=true||result['ok']!=true){setState(()=>status=(result['message']??'این پرسش در محدوده راهنمای چایسا نیست.').toString());return;}
+   final uri=Uri.tryParse((result['url']??'').toString());
+   if(uri==null||uri.scheme!='https'||uri.host!='www.google.com'||uri.path!='/search')throw Exception('نشانی جست‌وجو معتبر نیست.');
+   setState((){answerUrl=uri.toString();status='پرسش در محدوده راهنمای چایساست. برای مشاهده نتایج، دکمه زیر را بزنید.';});
+  }catch(e){setState(()=>status=e.toString().replaceFirst('Exception: ',''));}
+  finally{if(mounted)setState(()=>busy=false);}
+ }
+ @override Widget build(BuildContext context){
+  final selected=categories.where((x)=>(x as Map)['id']==category).toList();
+  final title=selected.isEmpty?'راهنمای چایسا':selected.first['title'].toString();
+  return Directionality(textDirection:TextDirection.rtl,child:Scaffold(
+   appBar:AppBar(title:const Text('راهنمای چایسا')),
+   body:loading?const Center(child:CircularProgressIndicator()):ListView(padding:const EdgeInsets.all(16),children:[
+    const Text('پرسش‌های مرتبط با محصولات و خدمات چایسا',style:TextStyle(color:forest,fontWeight:FontWeight.bold,fontSize:16)),
+    const SizedBox(height:12),
+    Wrap(spacing:8,runSpacing:8,children:categories.map((item){
+     final m=item as Map<String,dynamic>;final id=m['id'].toString();
+     return ChoiceChip(label:Text(m['title'].toString()),selected:category==id,onSelected:(_)=>chooseCategory(id),selectedColor:gold.withOpacity(.25),labelStyle:TextStyle(color:category==id?forest:ink));
+    }).toList()),
+    const SizedBox(height:10),
+    Text(title,style:const TextStyle(color:forest,fontWeight:FontWeight.bold)),
+    Wrap(spacing:7,runSpacing:7,children:prompts.where((x)=>(x as Map)['category']==category).map((item){
+     final m=item as Map<String,dynamic>;
+     return ActionChip(label:Text(m['label'].toString()),onPressed:(){setState((){question.text=m['prompt'].toString();status='';answerUrl='';});});
+    }).toList()),
+    if(category=='products'||category=='safety')...[
+     const SizedBox(height:10),
+     DropdownButtonFormField<String>(value:productSku.isEmpty?null:productSku,decoration:const InputDecoration(labelText:'محصول چایسا'),items:products.map((x){final p=x as Map<String,dynamic>;return DropdownMenuItem<String>(value:p['sku'].toString(),child:Text(p['name'].toString(),overflow:TextOverflow.ellipsis));}).toList(),onChanged:(v)=>setState(()=>productSku=v??'')),
+    ],
+    if(category=='safety')...[
+     const SizedBox(height:10),
+     TextField(controller:medicine,decoration:const InputDecoration(labelText:'نام دارو',hintText:'نام ژنریک یا تجاری دارو')),
+     const Padding(padding:EdgeInsets.only(top:6),child:Text('فقط نام دارو را بنویسید؛ نام، شماره تماس، نشانی یا شرح پرونده پزشکی را وارد نکنید.',style:TextStyle(fontSize:11,color:muted,height:1.8))),
+    ],
+    const SizedBox(height:10),
+    TextField(controller:question,maxLength:400,maxLines:3,decoration:const InputDecoration(labelText:'پرسش شما',hintText:'پرسش مرتبط با چایسا را بنویسید')),
+    const SizedBox(height:10),
+    FilledButton(onPressed:busy?null:prepare,child:Text(busy?'در حال بررسی...':'بررسی و آماده‌سازی پرسش')),
+    if(status.isNotEmpty)Padding(padding:const EdgeInsets.only(top:10),child:Text(status,textAlign:TextAlign.center,style:const TextStyle(height:1.9,fontSize:12,color:muted))),
+    if(answerUrl.isNotEmpty)Padding(padding:const EdgeInsets.only(top:8),child:FilledButton.icon(onPressed:()async{await launchUrl(Uri.parse(answerUrl),mode:LaunchMode.externalApplication);},icon:const Icon(Icons.open_in_new),label:const Text('دریافت پاسخ'))),
+    if(category=='safety'&&data?['healthNotice']!=null)Padding(padding:const EdgeInsets.only(top:12),child:Container(padding:const EdgeInsets.all(12),decoration:BoxDecoration(color:const Color(0xFFFFF8E8),borderRadius:BorderRadius.circular(10),border:Border(right:BorderSide(color:gold,width:3))),child:Text(data!['healthNotice'].toString(),style:const TextStyle(fontSize:11,height:1.9,color:ink)))),
+    const Padding(padding:EdgeInsets.only(top:12),child:Text('پرسش شما در چایسا ذخیره نمی‌شود. نتایج جست‌وجو تأیید پزشکی چایسا نیستند.',style:TextStyle(fontSize:11,color:muted,height:1.8),textAlign:TextAlign.center)),
+   ]),
+  ));
+ }
+}
 
 class QuestionPage extends StatefulWidget{const QuestionPage({super.key});@override State<QuestionPage> createState()=>_QuestionState();}
 class _QuestionState extends State<QuestionPage>{
