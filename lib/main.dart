@@ -263,16 +263,17 @@ class _GuidePageState extends State<GuidePage> {
  Future<void> prepare()async{
   if(question.text.trim().isEmpty){setState(()=>status='پرسش خود را وارد کنید.');return;}
   if((category=='products'||category=='safety')&&productSku.isEmpty){setState(()=>status='ابتدا محصول موردنظر را انتخاب کنید.');return;}
-  if(category=='safety'&&medicine.text.trim().isEmpty){setState(()=>status='نام دارو را در فیلد جداگانه وارد کنید.');return;}
+  final snapshotCategory=category,snapshotQuestion=question.text.trim(),snapshotProduct=productSku,snapshotMedicine=medicine.text.trim();
   setState((){busy=true;status='';answerUrl='';});
   try{
    final req=await client.postUrl(Uri.parse(site+'api/guide/resolve'));
    req.headers.contentType=ContentType.json;
-   req.write(jsonEncode({'category':category,'question':question.text.trim(),'productSku':productSku,'medicine':medicine.text.trim()}));
+   req.write(jsonEncode({'category':snapshotCategory,'question':snapshotQuestion,'productSku':snapshotProduct,'medicine':snapshotMedicine}));
    final res=await req.close().timeout(const Duration(seconds:15));
    final body=await res.transform(utf8.decoder).join();
    final result=jsonDecode(body) as Map<String,dynamic>;
    if(res.statusCode!=200)throw Exception(result['error']??'بررسی پرسش انجام نشد.');
+   if(category!=snapshotCategory||question.text.trim()!=snapshotQuestion||productSku!=snapshotProduct||medicine.text.trim()!=snapshotMedicine){setState(()=>status='پرسش هنگام بررسی تغییر کرد؛ دوباره آن را بررسی کنید.');return;}
    if(result['allowed']!=true||result['ok']!=true){setState(()=>status=(result['message']??'این پرسش در محدوده راهنمای چایسا نیست.').toString());return;}
    final uri=Uri.tryParse((result['url']??'').toString());
    if(uri==null||uri.scheme!='https'||uri.host!='www.google.com'||uri.path!='/search')throw Exception('نشانی جست‌وجو معتبر نیست.');
@@ -304,7 +305,7 @@ class _GuidePageState extends State<GuidePage> {
     ],
     if(category=='safety')...[
      const SizedBox(height:10),
-     TextField(controller:medicine,decoration:const InputDecoration(labelText:'نام دارو (فقط برای بررسی تداخل)',hintText:'نام ژنریک یا تجاری دارو')),
+     TextField(controller:medicine,onChanged:(_)=>setState((){status='';answerUrl='';}),decoration:const InputDecoration(labelText:'نام دارو (فقط برای بررسی تداخل)',hintText:'نام ژنریک یا تجاری دارو')),
      const Padding(padding:EdgeInsets.only(top:6),child:Text('فقط نام دارو را بنویسید؛ نام، شماره تماس، نشانی یا شرح پرونده پزشکی را وارد نکنید.',style:TextStyle(fontSize:11,color:muted,height:1.8))),
     ],
     const SizedBox(height:10),
