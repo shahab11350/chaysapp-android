@@ -97,11 +97,12 @@ This section supersedes any older checklist wording above when there is a confli
 
 ## App-only implementation pass — 2026-11-16
 
-- [x] Add a small global exit control beside the persistent Chaysa companion on app routes. It opens the native farewell screen; actual exit is triggered only by the button labelled “خدا به همراهت”.
+- [x] Add an exit control to the app bar of every native app page (home/products, WebView, tutorials, music, Q&A and invitations). It opens the native farewell screen; actual exit is triggered only by the button labelled “خدا به همراهت”.
 - [x] Replace the unused single-recipient invitation draft with a multi-recipient composer (up to 20 manually entered people). Each recipient gets a distinct URL using the existing invitation.html query parameters and style keys, so the website remains the source of the invitation artwork and wording.
 - [x] Add preview, per-recipient Android system sharing, and copy-all-links actions. The share sheet exposes only the compatible apps installed on the device; WhatsApp, Telegram, Rubika, Bale and Instagram Direct availability is not guaranteed until device testing.
 - [x] Wire “دعوت دوستان” to the app composer and “پرسش و پاسخ” to the native Q&A form.
-- [x] Correct the Q&A text normalization and link checks that previously used over-escaped regular expressions. The app now checks required fields, name length, Telegram username format, common direct/shortened/spaced domain patterns, and normalized Persian abusive terms. Request and response waits are bounded and the HTTP client is closed in finally.
+- [x] Add contextual Chaysa responses to product selection, cart quantity changes, checkout preparation, music selection, invitation actions, Q&A submission, WebView refresh and Home navigation. Remove the global pointer-down listener that could interfere with tap targets; the mascot remains directly tappable.
+- [x] Correct the Q&A text normalization and link checks that previously used over-escaped regular expressions. The app now checks required fields, name length, Telegram username format, common direct/shortened/spaced domain patterns (including WhatsApp, Telegram, Rubika, Bale and Instagram forms), and normalized Persian abusive terms. Request and response waits are bounded and the HTTP client is closed in finally.
 - [ ] Verify Q&A delivery against the existing Worker endpoint and confirm server-side filtering/rate limiting. No Worker or website code was changed; client-side checks can be bypassed by a modified client.
 - [ ] Verify the native share sheet, invitation preview, global exit placement and final exit behavior on physical Android devices.
 - [ ] Cross-page music playback, a persistent global stop control and stored playback choice remain open; the current hosted embed does not expose a verified app-level playback controller.
