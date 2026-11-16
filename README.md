@@ -5,7 +5,7 @@ Flutter Android companion app for the CHAYSA store.
 ## Home screen and navigation
 
 - The app opens on its own CHAYSA home screen; it does not immediately open the website.
-- Retains the compact top bar and search field, Jalali/Gregorian calendar, analog clock, introduction, primary Products action, expandable “امکانات بیشتر”, one home-screen music shortcut, Exit action, and fixed Home / Products bottom bar.
+- Retains the compact top bar and search field, Jalali/Gregorian calendar, analog clock, introduction, primary Products action, expandable “امکانات بیشتر”, one home-screen music shortcut, and fixed Home / Products bottom bar. A global corner exit icon opens the native farewell screen; the app closes only after “خدا به همراهت”.
 - Shows a lightweight cup companion in a consistent corner overlay across app routes. It reacts to touch with short, contextual Persian text bubbles and movement.
 - On first launch, the customer may enter a name or skip with ×. A supplied name is stored locally on that device and reused on later visits.
 - Keeps the approved app palette: burgundy, coral, blush pink, lavender and warm ivory.
@@ -20,12 +20,12 @@ Flutter Android companion app for the CHAYSA store.
 | App action | Existing website destination |
 |---|---|
 | Products, search submit, bottom Products | Native app catalogue; order handoff to `products.html` checkout |
-| Postcard / invitation | `invitation.html` |
-| Q&A | `index.html#questions` |
+| Invitation | Native multi-recipient composer; each personalized link renders the existing invitation.html page and is shared through Android's system share sheet |
+| Q&A | Native required-fields form using the existing Q&A Worker endpoint; client-side validation blocks common links and abusive terms |
 | About | `index.html#about` |
 | Tutorials | `tutorials.html` |
 | Music | `index.html#chaysaMusicPlayer` |
-| Exit | `exit.html` |
+| Exit | Native in-app farewell screen; final exit requires “خدا به همراهت” |
 
 These paths and anchors were checked against the website repository. This does not prove that the live Railway domain is healthy.
 
@@ -35,8 +35,9 @@ The app-to-site cart handoff uses the existing product and invoice controls insi
 
 - The cup companion is a lightweight painter-based 2.5D illustration, not a full 3D model. Natural voice, lip-sync and physical-device motion checks remain pending.
 - Cross-page music playback, a global stop control and persistence of the customer's music choice are not implemented. The current embedded player is opt-in only.
-- Invitation and Q&A open their existing website sections. Multi-recipient invitation behavior and server-side Q&A validation still depend on the website and have not been changed or verified in this app-only pass.
-- The latest feature-branch commits still need a fresh CI run and real Android device verification.
+- Invitations support up to 20 manually entered recipients, with a separate URL per person using the existing website invitation template. Sharing targets depend on the apps installed on the Android device; real-device verification remains pending.
+- Q&A now uses the app form and the existing Worker endpoint. The app performs local field, username, common-link and profanity checks; robust server-side filtering and endpoint behavior have not been independently verified or changed.
+- The current feature branch needs a fresh CI run for these latest invitation, Q&A and exit changes, followed by real Android device verification.
 
 ## Website and release limitations
 
