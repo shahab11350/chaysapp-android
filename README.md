@@ -5,7 +5,7 @@ Flutter Android companion app for the CHAYSA store.
 ## Home screen and navigation
 
 - The app opens on its own CHAYSA home screen; it does not immediately open the website.
-- Retains the compact top bar and search field, Jalali/Gregorian calendar, analog clock, introduction, primary Products action, expandable “امکانات بیشتر”, one home-screen music shortcut, and fixed Home / Products bottom bar. A global corner exit icon opens the native farewell screen; the app closes only after “خدا به همراهت”.
+- Retains the compact top bar and search field, Jalali/Gregorian calendar, analog clock, introduction, primary Products action, expandable “امکانات بیشتر”, one home-screen music shortcut, and fixed Home / Products bottom bar. An exit icon in each app page's app bar opens the native farewell screen; the app closes only after “خدا به همراهت”.
 - Shows a lightweight cup companion in a consistent corner overlay across app routes. It reacts to touch with short, contextual Persian text bubbles and movement.
 - On first launch, the customer may enter a name or skip with ×. A supplied name is stored locally on that device and reused on later visits.
 - Keeps the approved app palette: burgundy, coral, blush pink, lavender and warm ivory.
