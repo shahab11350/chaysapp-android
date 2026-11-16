@@ -802,7 +802,6 @@ class _QuestionState extends State<QuestionPage> {
           .postUrl(Uri.parse(questionApi))
           .timeout(const Duration(seconds: 8));
       request.headers.contentType = ContentType.json;
-      request.headers.accept.add('application/json');
       request.write(jsonEncode({
         'message':
             'درخواست جدید از اپلیکیشن چایسا\n\n'
