@@ -125,6 +125,17 @@ String buildInvitationUrl({
       .toString();
 }
 
+Widget chaysaExitButton(BuildContext context) => IconButton(
+  tooltip: 'خروج از فروشگاه',
+  onPressed: () {
+    mainShellKey.currentState?.react('هر وقت بخوای، چایسا منتظرته.');
+    Navigator.of(context, rootNavigator: true).push(
+      MaterialPageRoute<void>(builder: (_) => const ExitPage()),
+    );
+  },
+  icon: const Icon(Icons.exit_to_app, color: burgundy),
+);
+
 String normalizeChaysaText(String value) => value
     .toLowerCase()
     .replaceAll('ك', 'ک')
@@ -271,7 +282,7 @@ Future<void> openUrl(String s) async { await launchUrl(Uri.parse(s),mode:LaunchM
 
 class MainShell extends StatefulWidget { const MainShell({super.key}); @override State<MainShell> createState()=>_MainShellState(); }
 class _MainShellState extends State<MainShell>{
- int tab=0,track=0; String category='همه',query=''; List<Product> products=fallbackCatalog(); bool synced=false,showMore=false,showCart=false; final Map<String,int> cart={}; DateTime now=DateTime.now(); late Timer timer; Timer? _mascotResetTimer; String customerName='',mascotLine=''; bool mascotForward=false; OverlayEntry? _mascotOverlay; bool _namePromptStarted=false,_exitPageOpen=false;
+ int tab=0,track=0; String category='همه',query=''; List<Product> products=fallbackCatalog(); bool synced=false,showMore=false,showCart=false; final Map<String,int> cart={}; DateTime now=DateTime.now(); late Timer timer; Timer? _mascotResetTimer; String customerName='',mascotLine=''; bool mascotForward=false; OverlayEntry? _mascotOverlay; bool _namePromptStarted=false;
  @override void initState(){super.initState();timer=Timer.periodic(const Duration(seconds:1),(_){if(mounted)setState(()=>now=DateTime.now());});WidgetsBinding.instance.addPostFrameCallback((_){if(!mounted)return;_ensureMascotOverlay();_loadCustomerIdentity();});}
  @override void dispose(){timer.cancel();_mascotResetTimer?.cancel();_mascotOverlay?.remove();_mascotOverlay=null;super.dispose();}
  void _ensureMascotOverlay(){
@@ -307,20 +318,6 @@ class _MainShellState extends State<MainShell>{
        ),
       ),
      ],
-     if(!_exitPageOpen) ...[
-      const SizedBox(width:5),
-      Container(
-       width:36,height:36,
-       decoration:BoxDecoration(color:Colors.white,shape:BoxShape.circle,border:Border.all(color:blush)),
-       child:IconButton(
-        tooltip:'خروج از فروشگاه',
-        padding:EdgeInsets.zero,
-        constraints:const BoxConstraints.tightFor(width:36,height:36),
-        onPressed:_openExitPage,
-        icon:const Icon(Icons.exit_to_app,size:18,color:burgundy),
-       ),
-      ),
-     ],
     ],
    ))),
   ));
@@ -340,21 +337,6 @@ class _MainShellState extends State<MainShell>{
   });
  }
 
- Future<void> _openExitPage() async {
-  if(!mounted||_exitPageOpen)return;
-  setState(()=>_exitPageOpen=true);
-  _mascotOverlay?.markNeedsBuild();
-  try {
-   await Navigator.of(context,rootNavigator:true).push(
-    MaterialPageRoute<void>(builder:(_)=>const ExitPage()),
-   );
-  } finally {
-   if(mounted){
-    setState(()=>_exitPageOpen=false);
-    _mascotOverlay?.markNeedsBuild();
-   }
-  }
- }
 
  Future<void> _loadCustomerIdentity()async{
   if(_namePromptStarted)return;
@@ -477,6 +459,7 @@ void openSitePage(String title,String url){
         )),
        ]),
       ),
+     chaysaExitButton(context),
     ],
    ),
    body:tab==0?home():(showCart?cartPage():productList()),
@@ -725,6 +708,7 @@ class _ChaysaWebPageState extends State<ChaysaWebPage> {
       appBar:AppBar(title:Text(widget.title),actions:[
         IconButton(tooltip:'صفحه اصلی اپ',onPressed:(){mainShellKey.currentState?.react('برگشتیم به چایسا.');Navigator.of(context).pop();},icon:const Icon(Icons.home_outlined)),
         IconButton(tooltip:'بارگذاری دوباره',onPressed:(){mainShellKey.currentState?.react('دوباره صفحه رو بارگذاری می‌کنم.');setState(()=>_failed=false);_controller.reload();},icon:const Icon(Icons.refresh)),
+        chaysaExitButton(context),
       ]),
       body:Stack(children:[
         WebViewWidget(controller:_controller),
@@ -754,12 +738,12 @@ class _ChaysaWebPageState extends State<ChaysaWebPage> {
 }
 
 class AboutPage extends StatelessWidget{const AboutPage({super.key});@override Widget build(BuildContext c)=>const InfoPage('درباره چایسا',['در حال حاضر فقط محصولات باکیفیت شرکت Taksoo در چایسا عرضه می‌شوند.']);}
-class TutorialsPage extends StatelessWidget{const TutorialsPage({super.key});@override Widget build(BuildContext c)=>Directionality(textDirection:TextDirection.rtl,child:Scaffold(appBar:AppBar(title:const Text('ویدئوهای آموزشی چایسا')),body:ListView(padding:const EdgeInsets.all(22),children:[const Text('این آموزش‌ها به شناخت بهتر محصولات و انتخاب آگاهانه کمک می‌کنند.',style:TextStyle(fontSize:16,height:2)),const SizedBox(height:14),Container(padding:const EdgeInsets.all(14),decoration:BoxDecoration(color:const Color(0xFFFFF8F5),borderRadius:BorderRadius.circular(14),border:Border.all(color:blush)),child:const Text('پیش از انتخاب و مصرف هر محصول، به شرایط جسمی، بیماری‌ها و حساسیت‌های احتمالی خود توجه کنید. در صورت داشتن بیماری یا مصرف دارو، برای اطمینان از مناسب‌بودن محصول با پزشک یا متخصص مشورت کنید.',style:TextStyle(fontSize:14,height:1.9))),const SizedBox(height:18),FilledButton.icon(onPressed:()=>Navigator.of(c).push(MaterialPageRoute<void>(builder:(_)=>ChaysaWebPage(title:'ویدئوهای آموزشی',url:chaysaRoutes['ویدئوهای آموزشی']!))),icon:const Icon(Icons.open_in_new),label:const Text('مشاهده ویدئوهای آموزشی'))])));}
-class InfoPage extends StatelessWidget{const InfoPage(this.title,this.lines,{super.key});final String title;final List<String> lines;@override Widget build(BuildContext c)=>Directionality(textDirection:TextDirection.rtl,child:Scaffold(appBar:AppBar(title:Text(title)),body:ListView(padding:const EdgeInsets.all(22),children:lines.map((s)=>Padding(padding:const EdgeInsets.only(bottom:14),child:Text(s,style:const TextStyle(fontSize:16,height:2)))).toList())));}
+class TutorialsPage extends StatelessWidget{const TutorialsPage({super.key});@override Widget build(BuildContext c)=>Directionality(textDirection:TextDirection.rtl,child:Scaffold(appBar:AppBar(title:const Text('ویدئوهای آموزشی چایسا'),actions:[chaysaExitButton(c)]),body:ListView(padding:const EdgeInsets.all(22),children:[const Text('این آموزش‌ها به شناخت بهتر محصولات و انتخاب آگاهانه کمک می‌کنند.',style:TextStyle(fontSize:16,height:2)),const SizedBox(height:14),Container(padding:const EdgeInsets.all(14),decoration:BoxDecoration(color:const Color(0xFFFFF8F5),borderRadius:BorderRadius.circular(14),border:Border.all(color:blush)),child:const Text('پیش از انتخاب و مصرف هر محصول، به شرایط جسمی، بیماری‌ها و حساسیت‌های احتمالی خود توجه کنید. در صورت داشتن بیماری یا مصرف دارو، برای اطمینان از مناسب‌بودن محصول با پزشک یا متخصص مشورت کنید.',style:TextStyle(fontSize:14,height:1.9))),const SizedBox(height:18),FilledButton.icon(onPressed:()=>Navigator.of(c).push(MaterialPageRoute<void>(builder:(_)=>ChaysaWebPage(title:'ویدئوهای آموزشی',url:chaysaRoutes['ویدئوهای آموزشی']!))),icon:const Icon(Icons.open_in_new),label:const Text('مشاهده ویدئوهای آموزشی'))])));}
+class InfoPage extends StatelessWidget{const InfoPage(this.title,this.lines,{super.key});final String title;final List<String> lines;@override Widget build(BuildContext c)=>Directionality(textDirection:TextDirection.rtl,child:Scaffold(appBar:AppBar(title:Text(title),actions:[chaysaExitButton(c)]),body:ListView(padding:const EdgeInsets.all(22),children:lines.map((s)=>Padding(padding:const EdgeInsets.only(bottom:14),child:Text(s,style:const TextStyle(fontSize:16,height:2)))).toList())));}
 
 String musicEmbedUrl(String trackId)=>'https://suno.com/embed/$trackId';
 class MusicPage extends StatefulWidget{const MusicPage({super.key,this.initial=0});final int initial;@override State<MusicPage> createState()=>_MusicPageState();}
-class _MusicPageState extends State<MusicPage>{late int n;late WebViewController web;@override void initState(){super.initState();n=widget.initial;load();}void load(){web=WebViewController()..setJavaScriptMode(JavaScriptMode.unrestricted)..loadRequest(Uri.parse(musicEmbedUrl(tracks[n])));}void select(int v)=>setState((){n=(v+4)%4;load();mainShellKey.currentState?.react('آهنگ دیگه‌ای رو انتخاب کردم.');});@override Widget build(BuildContext c)=>Directionality(textDirection:TextDirection.rtl,child:Scaffold(appBar:AppBar(title:const Text('موسیقی چایسا')),body:ListView(padding:const EdgeInsets.all(15),children:[const Text('چهار قطعهٔ موسیقی چایسا',style:TextStyle(fontSize:18,color:forest,fontWeight:FontWeight.bold)),const Text('پخش موسیقی فقط با انتخاب خودت آغاز می‌شود؛ دکمهٔ پخش را داخل پخش‌کننده لمس کن.',style:TextStyle(height:1.8,color:muted)),Container(height:180,margin:const EdgeInsets.symmetric(vertical:14),clipBehavior:Clip.antiAlias,decoration:BoxDecoration(borderRadius:BorderRadius.circular(12)),child:WebViewWidget(controller:web)),Row(mainAxisAlignment:MainAxisAlignment.spaceBetween,children:[IconButton(onPressed:()=>select(n-1),icon:const Icon(Icons.skip_previous)),Text('آهنگ ${fa('${n+1}')} از ۴'),IconButton(onPressed:()=>select(n+1),icon:const Icon(Icons.skip_next))]),...List.generate(4,(i)=>ListTile(title:Text('آهنگ ${fa('${i+1}')}'),leading:const Icon(Icons.music_note,color:gold),selected:i==n,onTap:()=>select(i)))])));}
+class _MusicPageState extends State<MusicPage>{late int n;late WebViewController web;@override void initState(){super.initState();n=widget.initial;load();}void load(){web=WebViewController()..setJavaScriptMode(JavaScriptMode.unrestricted)..loadRequest(Uri.parse(musicEmbedUrl(tracks[n])));}void select(int v)=>setState((){n=(v+4)%4;load();mainShellKey.currentState?.react('آهنگ دیگه‌ای رو انتخاب کردم.');});@override Widget build(BuildContext c)=>Directionality(textDirection:TextDirection.rtl,child:Scaffold(appBar:AppBar(title:const Text('موسیقی چایسا'),actions:[chaysaExitButton(c)]),body:ListView(padding:const EdgeInsets.all(15),children:[const Text('چهار قطعهٔ موسیقی چایسا',style:TextStyle(fontSize:18,color:forest,fontWeight:FontWeight.bold)),const Text('پخش موسیقی فقط با انتخاب خودت آغاز می‌شود؛ دکمهٔ پخش را داخل پخش‌کننده لمس کن.',style:TextStyle(height:1.8,color:muted)),Container(height:180,margin:const EdgeInsets.symmetric(vertical:14),clipBehavior:Clip.antiAlias,decoration:BoxDecoration(borderRadius:BorderRadius.circular(12)),child:WebViewWidget(controller:web)),Row(mainAxisAlignment:MainAxisAlignment.spaceBetween,children:[IconButton(onPressed:()=>select(n-1),icon:const Icon(Icons.skip_previous)),Text('آهنگ ${fa('${n+1}')} از ۴'),IconButton(onPressed:()=>select(n+1),icon:const Icon(Icons.skip_next))]),...List.generate(4,(i)=>ListTile(title:Text('آهنگ ${fa('${i+1}')}'),leading:const Icon(Icons.music_note,color:gold),selected:i==n,onTap:()=>select(i)))])));}
 
 class QuestionPage extends StatefulWidget {
   const QuestionPage({super.key});
@@ -853,7 +837,7 @@ class _QuestionState extends State<QuestionPage> {
   Widget build(BuildContext c) => Directionality(
         textDirection: TextDirection.rtl,
         child: Scaffold(
-          appBar: AppBar(title: const Text('پرسش از شما، پاسخ از ما')),
+          appBar: AppBar(title: const Text('پرسش از شما، پاسخ از ما'), actions: [chaysaExitButton(c)]),
           body: ListView(
             padding: const EdgeInsets.all(18),
             children: [
@@ -1164,7 +1148,7 @@ class _InviteState extends State<InvitePage> {
   Widget build(BuildContext c) => Directionality(
         textDirection: TextDirection.rtl,
         child: Scaffold(
-          appBar: AppBar(title: const Text('دعوت دوستان')),
+          appBar: AppBar(title: const Text('دعوت دوستان'), actions: [chaysaExitButton(c)]),
           body: ListView(
             padding: const EdgeInsets.all(16),
             children: [
