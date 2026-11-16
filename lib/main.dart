@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class ChaysaLogo extends StatelessWidget {
  const ChaysaLogo({super.key, required this.height, this.light=false});
@@ -31,7 +32,8 @@ class ChaysaLogo extends StatelessWidget {
 }
 
 void main()=>runApp(const ChaysaApp());
-const forest=Color(0xFF173B2B), green=Color(0xFF244B37), gold=Color(0xFFB99B55), paper=Color(0xFFF7F5EF), ink=Color(0xFF26372B), muted=Color(0xFF777777);
+const burgundy=Color(0xFF48213B), coral=Color(0xFFE85D75), blush=Color(0xFFF4A6A8), lavender=Color(0xFFB9A0D8), ivory=Color(0xFFFFF0E8);
+const forest=burgundy, green=coral, gold=lavender, paper=ivory, ink=burgundy, muted=Color(0xFF777777);
 const site='https://chaysa.up.railway.app/';
 const chaysaSite = site;
 const Map<String, String> chaysaRoutes = {
@@ -47,7 +49,7 @@ const questionApi='https://black-mud-3a10.faryadereza.workers.dev/';
 const tracks=['c5f7a061-299b-4b1d-a8f4-06743f2aa292','bd6ae157-548b-4b59-a459-7a4b30d97352','69996b36-0658-42e4-8955-d05a9247e799','54319a6b-bb2b-4d49-a1bc-6e04ef23f887'];
 
 final mainShellKey=GlobalKey<_MainShellState>();
-class ChaysaApp extends StatelessWidget { const ChaysaApp({super.key}); @override Widget build(BuildContext c)=>MaterialApp(title:'چایسا',debugShowCheckedModeBanner:false,theme:ThemeData(useMaterial3:true,scaffoldBackgroundColor:paper,colorScheme:ColorScheme.fromSeed(seedColor:forest,primary:forest),appBarTheme:const AppBarTheme(backgroundColor:forest,foregroundColor:Colors.white),inputDecorationTheme:InputDecorationTheme(filled:true,fillColor:Colors.white,border:OutlineInputBorder(borderRadius:BorderRadius.all(Radius.circular(13))))),builder:(context,child)=>Listener(onPointerDown:(_)=>mainShellKey.currentState?.react(),child:Column(children:[Expanded(child:child??const SizedBox.shrink()),CompactBottomBar(selected:mainShellKey.currentState?.tab??0,onSelect:(v)=>mainShellKey.currentState?.goTab(v))])),home:MainShell(key:mainShellKey)); }
+class ChaysaApp extends StatelessWidget { const ChaysaApp({super.key}); @override Widget build(BuildContext c)=>MaterialApp(title:'چایسا',debugShowCheckedModeBanner:false,theme:ThemeData(useMaterial3:true,scaffoldBackgroundColor:ivory,colorScheme:ColorScheme.fromSeed(seedColor:burgundy,primary:burgundy,secondary:coral,tertiary:lavender,surface:ivory),appBarTheme:const AppBarTheme(backgroundColor:burgundy,foregroundColor:Colors.white),filledButtonTheme:FilledButtonThemeData(style:FilledButton.styleFrom(backgroundColor:coral,foregroundColor:Colors.white)),inputDecorationTheme:InputDecorationTheme(filled:true,fillColor:Colors.white,border:OutlineInputBorder(borderRadius:BorderRadius.all(Radius.circular(13))))),builder:(context,child)=>Listener(onPointerDown:(_)=>mainShellKey.currentState?.react(),child:Column(children:[Expanded(child:child??const SizedBox.shrink()),CompactBottomBar(selected:mainShellKey.currentState?.tab??0,onSelect:(v)=>mainShellKey.currentState?.goTab(v))])),home:MainShell(key:mainShellKey)); }
 class CompactBottomBar extends StatelessWidget { const CompactBottomBar({super.key,required this.selected,required this.onSelect}); final int selected; final ValueChanged<int> onSelect; @override Widget build(BuildContext c)=>Material(color:Colors.white,elevation:8,child:SafeArea(top:false,child:Container(height:48,decoration:const BoxDecoration(border:Border(top:BorderSide(color:Color(0xFFE8E3D8)))),child:Row(children:[_item(0,Icons.home_outlined,'خانه'),_item(1,Icons.shopping_bag_outlined,'محصولات')])))); Widget _item(int i,IconData icon,String label)=>Expanded(child:InkWell(onTap:()=>onSelect(i),child:Column(mainAxisAlignment:MainAxisAlignment.center,children:[Icon(icon,size:19,color:selected==i?forest:muted),Text(label,style:TextStyle(fontSize:10,color:selected==i?forest:muted,fontWeight:selected==i?FontWeight.bold:FontWeight.normal))]))); }
 
 class Product { const Product(this.category,this.name,this.code,this.price); final String category,name,code; final int price; String get priceText=>'${price.toString().replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'),(_)=>',')} تومان'; }
@@ -173,10 +175,66 @@ Future<void> openUrl(String s) async { await launchUrl(Uri.parse(s),mode:LaunchM
 
 class MainShell extends StatefulWidget { const MainShell({super.key}); @override State<MainShell> createState()=>_MainShellState(); }
 class _MainShellState extends State<MainShell>{
- int tab=0,track=0; String category='همه',query=''; List<Product> products=fallbackCatalog(); bool synced=false,showMore=false,showCart=false; final Map<String,int> cart={}; DateTime now=DateTime.now(); late Timer timer; String customerName='',mascotLine=''; bool mascotForward=false; OverlayEntry? _mascotOverlay;
- @override void initState(){super.initState();timer=Timer.periodic(const Duration(seconds:1),(_){if(mounted)setState(()=>now=DateTime.now());});}
- @override void dispose(){timer.cancel();_mascotOverlay?.remove();super.dispose();}
- void react([String? line]) {}
+ int tab=0,track=0; String category='همه',query=''; List<Product> products=fallbackCatalog(); bool synced=false,showMore=false,showCart=false; final Map<String,int> cart={}; DateTime now=DateTime.now(); late Timer timer; Timer? _mascotResetTimer; String customerName='',mascotLine=''; bool mascotForward=false; OverlayEntry? _mascotOverlay; bool _namePromptStarted=false;
+ @override void initState(){super.initState();timer=Timer.periodic(const Duration(seconds:1),(_){if(mounted)setState(()=>now=DateTime.now());});WidgetsBinding.instance.addPostFrameCallback((_){if(!mounted)return;_ensureMascotOverlay();_loadCustomerIdentity();});}
+ @override void dispose(){timer.cancel();_mascotResetTimer?.cancel();_mascotOverlay?.remove();_mascotOverlay=null;super.dispose();}
+ void _ensureMascotOverlay(){
+  if(_mascotOverlay!=null)return;
+  _mascotOverlay=OverlayEntry(builder:(_)=>Positioned(
+   right:10,bottom:8,
+   child:Directionality(textDirection:TextDirection.rtl,child:Material(color:Colors.transparent,child:GestureDetector(
+    behavior:HitTestBehavior.translucent,
+    onTap:()=>react(customerName.isEmpty?'بفرما چایی ☕':'$customerName جان، بفرما چایی ☕'),
+    child:Row(mainAxisSize:MainAxisSize.min,children:[
+     AnimatedSlide(offset:mascotForward?const Offset(-.10,-.07):Offset.zero,duration:const Duration(milliseconds:240),curve:Curves.easeOutBack,child:AnimatedScale(scale:mascotForward?1.10:1,duration:const Duration(milliseconds:240),curve:Curves.easeOutBack,child:ChaysaMascot(size:66,surprised:mascotForward))),
+     if(mascotLine.isNotEmpty) ...[
+      const SizedBox(width:6),
+      Container(constraints:const BoxConstraints(maxWidth:158),padding:const EdgeInsets.symmetric(horizontal:11,vertical:8),decoration:BoxDecoration(color:Colors.white,borderRadius:BorderRadius.circular(16),border:Border.all(color:blush),boxShadow:[BoxShadow(color:burgundy.withOpacity(.12),blurRadius:10,offset:const Offset(0,3))]),child:Text(mascotLine,textAlign:TextAlign.center,style:const TextStyle(color:burgundy,fontSize:12,height:1.6,fontWeight:FontWeight.w600))),
+     ],
+    ]),
+   ))),
+  ));
+  Overlay.of(context,rootOverlay:true).insert(_mascotOverlay!);
+ }
+ void react([String? line]){
+  if(!mounted)return;
+  mascotForward=true;
+  if(line!=null&&line.trim().isNotEmpty)mascotLine=line.trim();
+  _mascotResetTimer?.cancel();
+  _ensureMascotOverlay();
+  _mascotOverlay?.markNeedsBuild();
+  _mascotResetTimer=Timer(const Duration(milliseconds:1500),(){
+   if(!mounted)return;
+   mascotForward=false;mascotLine='';
+   _mascotOverlay?.markNeedsBuild();
+  });
+ }
+ Future<void> _loadCustomerIdentity()async{
+  if(_namePromptStarted)return;
+  _namePromptStarted=true;
+  final prefs=await SharedPreferences.getInstance();
+  final saved=prefs.getString('chaysa_customer_name')?.trim();
+  if(saved!=null&&saved.isNotEmpty){
+   if(mounted){setState(()=>customerName=saved);react('خوش برگشتی $saved جان! ☕');}
+   return;
+  }
+  if(prefs.getBool('chaysa_name_prompt_skipped')==true)return;
+  await Future.delayed(const Duration(milliseconds:350));
+  if(!mounted)return;
+  final controller=TextEditingController();
+  final value=await showDialog<String>(context:context,barrierDismissible:false,builder:(dialogContext)=>Directionality(textDirection:TextDirection.rtl,child:AlertDialog(shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(22)),content:Column(mainAxisSize:MainAxisSize.min,children:[const ChaysaMascot(size:88),const SizedBox(height:8),const Text('سلام! به چایسا خوش اومدی ☕',textAlign:TextAlign.center,style:TextStyle(color:burgundy,fontSize:17,fontWeight:FontWeight.bold)),const SizedBox(height:8),const Text('اگه دوست داری اسمت رو بنویس تا از این به بعد با همون صدات کنیم. اجباری نیست.',textAlign:TextAlign.center,style:TextStyle(height:1.8)),const SizedBox(height:12),TextField(controller:controller,autofocus:true,textCapitalization:TextCapitalization.words,decoration:const InputDecoration(hintText:'اسم شما',prefixIcon:Icon(Icons.person_outline)))]),actionsAlignment:MainAxisAlignment.spaceBetween,actions:[TextButton(onPressed:()=>Navigator.pop(dialogContext,''),child:const Text('× رد کردن')),FilledButton(onPressed:()=>Navigator.pop(dialogContext,controller.text.trim()),child:const Text('ثبت اسم'))]))));
+  controller.dispose();
+  if(!mounted)return;
+  if(value!=null&&value.trim().isNotEmpty){
+   final name=value.trim();
+   await prefs.setString('chaysa_customer_name',name);
+   if(!mounted)return;
+   setState(()=>customerName=name);
+   react('$name جان، خوش اومدی! بفرما چایی ☕');
+  }else{
+   await prefs.setBool('chaysa_name_prompt_skipped',true);
+  }
+ }
  Future<void> sync()async{final h=HttpClient()..connectionTimeout=const Duration(seconds:8);try{final req=await h.getUrl(Uri.parse('${site}products.html'));final res=await req.close().timeout(const Duration(seconds:12));if(res.statusCode!=200)return;final html=await res.transform(utf8.decoder).join();final found=<Product>[];for(final c in RegExp(r'<details class="card category-card">([\s\S]*?)</details>').allMatches(html)){final b=c.group(1)!;final cat=RegExp(r'<h3>(.*?)</h3>').firstMatch(b)?.group(1)??'';for(final m in RegExp(r'<div class="product-row">\s*<img[^>]*>\s*<div class="product-info">\s*<strong>(.*?)</strong>\s*<small>شناسه کالا:\s*(.*?)</small>\s*</div>\s*<b class="product-price">([^<]+)</b>\s*</div>').allMatches(b)){final price=int.tryParse(m.group(3)!.replaceAll(RegExp(r'[^0-9]'),''))??0;if(price>0)found.add(Product(cat,m.group(1)!,m.group(2)!,price));}}if(found.isNotEmpty&&mounted)setState((){products=found;synced=true;});}catch(_){}finally{h.close(force:true);}}
  List<Product> get visible=>products.where((p)=>(category=='همه'||p.category==category)&&(query.isEmpty||p.name.contains(query)||p.code.contains(query)||p.category.contains(query))).toList();
  int get cartCount=>cart.values.fold(0,(sum,qty)=>sum+qty);
@@ -286,8 +344,7 @@ void openSitePage(String title,String url){
    _more(Icons.card_giftcard,'دعوت دوستان',()=>openSitePage('دعوت دوستان',chaysaRoutes['دعوت دوستان']!)),
    _more(Icons.question_answer,'پرسش و پاسخ',()=>openSitePage('پرسش و پاسخ',chaysaRoutes['پرسش و پاسخ']!)),
    _more(Icons.storefront,'درباره ما',()=>openSitePage('درباره ما',chaysaRoutes['درباره ما']!)),
-   _more(Icons.ondemand_video,'ویدئوهای آموزشی',()=>openSitePage('ویدئوهای آموزشی',chaysaRoutes['ویدئوهای آموزشی']!)),
-   _more(Icons.music_note,'موسیقی چایسا',()=>push(const MusicPage())),
+   _more(Icons.ondemand_video,'ویدئوهای آموزشی',()=>push(const TutorialsPage())),
   ]),secondChild:const SizedBox.shrink()),
   const SizedBox(height:12),
   Align(alignment:Alignment.center,child:IconButton(tooltip:'موسیقی چایسا',onPressed:()=>push(const MusicPage()),icon:const Icon(Icons.music_note,color:gold,size:22))),
@@ -411,12 +468,18 @@ class ChaysaMascotPainter extends CustomPainter{
   final w=size.width,h=size.height; final center=w*.49;
   final shadow=Paint()..color=forest.withOpacity(.13)..maskFilter=const MaskFilter.blur(BlurStyle.normal,5);
   canvas.drawOval(Rect.fromCenter(center:Offset(center,h*.88),width:w*.66,height:h*.10),shadow);
-  final handle=Paint()..shader=const LinearGradient(colors:[Color(0xFFE8D4A4),Color(0xFFB99B55),Color(0xFFE9D8B5)]).createShader(Rect.fromLTWH(w*.66,h*.34,w*.27,h*.39))..style=PaintingStyle.stroke..strokeWidth=w*.085;
+  final handle=Paint()..shader=const LinearGradient(colors:[Color(0xFFE8DDF2),Color(0xFFB9A0D8),Color(0xFFE8DDF2)]).createShader(Rect.fromLTWH(w*.66,h*.34,w*.27,h*.39))..style=PaintingStyle.stroke..strokeWidth=w*.085;
   canvas.drawOval(Rect.fromLTWH(w*.66,h*.36,w*.26,h*.36),handle);
+  final armPaint=Paint()..color=const Color(0xFFD8B7A8)..strokeWidth=w*.055..strokeCap=StrokeCap.round;
+  canvas.drawLine(Offset(w*.18,h*.56),Offset(w*.045,h*.65),armPaint);
+  canvas.drawLine(Offset(w*.70,h*.56),Offset(w*.955,h*.64),armPaint);
+  final palmPaint=Paint()..shader=const LinearGradient(colors:[Color(0xFFFFE9DF),Color(0xFFE5BFB1)]).createShader(Rect.fromLTWH(0,0,w,h));
+  canvas.drawCircle(Offset(w*.045,h*.66),w*.052,palmPaint);
+  canvas.drawCircle(Offset(w*.955,h*.65),w*.052,palmPaint);
   final body=RRect.fromRectAndRadius(Rect.fromLTWH(w*.13,h*.28,w*.62,h*.53),Radius.circular(w*.16));
-  final cup=Paint()..shader=const LinearGradient(begin:Alignment.topLeft,end:Alignment.bottomRight,colors:[Color(0xFFFFFDF6),Color(0xFFE7D8B8),Color(0xFFB99B55)]).createShader(Rect.fromLTWH(w*.13,h*.28,w*.62,h*.53));
+  final cup=Paint()..shader=const LinearGradient(begin:Alignment.topLeft,end:Alignment.bottomRight,colors:[Color(0xFFFFFDF6),Color(0xFFE7D8B8),Color(0xFFB9A0D8)]).createShader(Rect.fromLTWH(w*.13,h*.28,w*.62,h*.53));
   canvas.drawRRect(body,cup);
-  final rim=Paint()..color=const Color(0xFFB99B55)..style=PaintingStyle.stroke..strokeWidth=2;
+  final rim=Paint()..color=const Color(0xFFB9A0D8)..style=PaintingStyle.stroke..strokeWidth=2;
   canvas.drawOval(Rect.fromLTWH(w*.13,h*.25,w*.62,h*.12),rim);
   final tea=Paint()..shader=const LinearGradient(colors:[Color(0xFF6B4326),Color(0xFFB77A35)]).createShader(Rect.fromLTWH(w*.18,h*.28,w*.52,h*.08));
   canvas.drawOval(Rect.fromLTWH(w*.18,h*.28,w*.52,h*.075),tea);
@@ -431,8 +494,14 @@ class ChaysaMascotPainter extends CustomPainter{
   else{canvas.drawArc(Rect.fromCenter(center:Offset(w*.44,h*.61),width:w*.18,height:h*.12),.15,math.pi-.3,false,mouth);}
   final steam=Paint()..color=gold.withOpacity(.75)..style=PaintingStyle.stroke..strokeWidth=2..strokeCap=StrokeCap.round;
   for(int i=0;i<2;i++){final path=Path()..moveTo(w*(.36+i*.16),h*.22)..cubicTo(w*(.29+i*.16),h*.15,w*(.44+i*.16),h*.11,w*(.37+i*.16),h*.045);canvas.drawPath(path,steam);}
-  final saucer=Paint()..color=const Color(0xFFB99B55).withOpacity(.8);
+  final saucer=Paint()..color=const Color(0xFFB9A0D8).withOpacity(.8);
   canvas.drawOval(Rect.fromCenter(center:Offset(center,h*.83),width:w*.72,height:h*.075),saucer);
+  final legPaint=Paint()..color=const Color(0xFFB9A0D8)..strokeWidth=w*.055..strokeCap=StrokeCap.round;
+  canvas.drawLine(Offset(w*.31,h*.78),Offset(w*.29,h*.90),legPaint);
+  canvas.drawLine(Offset(w*.59,h*.78),Offset(w*.61,h*.90),legPaint);
+  final shoePaint=Paint()..shader=const LinearGradient(colors:[Color(0xFFB9A0D8),Color(0xFF48213B)]).createShader(Rect.fromLTWH(0,h*.88,w,h*.12));
+  canvas.drawOval(Rect.fromCenter(center:Offset(w*.24,h*.92),width:w*.17,height:h*.075),shoePaint);
+  canvas.drawOval(Rect.fromCenter(center:Offset(w*.66,h*.92),width:w*.17,height:h*.075),shoePaint);
  }
  @override bool shouldRepaint(covariant ChaysaMascotPainter old)=>old.surprised!=surprised;
 }
@@ -535,11 +604,12 @@ class _ChaysaWebPageState extends State<ChaysaWebPage> {
 }
 
 class AboutPage extends StatelessWidget{const AboutPage({super.key});@override Widget build(BuildContext c)=>const InfoPage('درباره چایسا',['در حال حاضر فقط محصولات باکیفیت شرکت Taksoo در چایسا عرضه می‌شوند.']);}
-class TutorialsPage extends StatelessWidget{const TutorialsPage({super.key});@override Widget build(BuildContext c)=>Directionality(textDirection:TextDirection.rtl,child:Scaffold(appBar:AppBar(title:const Text('ویدئوهای آموزشی چایسا')),body:ListView(padding:const EdgeInsets.all(22),children:[const Text('دیدن این آموزش‌ها به شما کمک می‌کند محصولات را بهتر بشناسید و با آگاهی بیشتر انتخاب و خرید کنید. همچنین اگر بیماری، شرایط جسمی خاص یا حساسیت دارید، پیش از مصرف محصول به مناسب‌بودن آن توجه کنید و در صورت نیاز با پزشک یا متخصص مشورت کنید.',style:TextStyle(fontSize:16,height:2)),const SizedBox(height:18),FilledButton.icon(onPressed:()=>openUrl('${site}tutorials.html'),icon:const Icon(Icons.open_in_new),label:const Text('مشاهده ویدئوهای آموزشی در سایت چایسا'))])));}
+class TutorialsPage extends StatelessWidget{const TutorialsPage({super.key});@override Widget build(BuildContext c)=>Directionality(textDirection:TextDirection.rtl,child:Scaffold(appBar:AppBar(title:const Text('ویدئوهای آموزشی چایسا')),body:ListView(padding:const EdgeInsets.all(22),children:[const Text('این آموزش‌ها به شناخت بهتر محصولات و انتخاب آگاهانه کمک می‌کنند.',style:TextStyle(fontSize:16,height:2)),const SizedBox(height:14),Container(padding:const EdgeInsets.all(14),decoration:BoxDecoration(color:const Color(0xFFFFF8F5),borderRadius:BorderRadius.circular(14),border:Border.all(color:blush)),child:const Text('پیش از انتخاب و مصرف هر محصول، به شرایط جسمی، بیماری‌ها و حساسیت‌های احتمالی خود توجه کنید. در صورت داشتن بیماری یا مصرف دارو، برای اطمینان از مناسب‌بودن محصول با پزشک یا متخصص مشورت کنید.',style:TextStyle(fontSize:14,height:1.9))),const SizedBox(height:18),FilledButton.icon(onPressed:()=>Navigator.of(c).push(MaterialPageRoute<void>(builder:(_)=>ChaysaWebPage(title:'ویدئوهای آموزشی',url:chaysaRoutes['ویدئوهای آموزشی']!))),icon:const Icon(Icons.open_in_new),label:const Text('مشاهده ویدئوهای آموزشی'))])));}
 class InfoPage extends StatelessWidget{const InfoPage(this.title,this.lines,{super.key});final String title;final List<String> lines;@override Widget build(BuildContext c)=>Directionality(textDirection:TextDirection.rtl,child:Scaffold(appBar:AppBar(title:Text(title)),body:ListView(padding:const EdgeInsets.all(22),children:lines.map((s)=>Padding(padding:const EdgeInsets.only(bottom:14),child:Text(s,style:const TextStyle(fontSize:16,height:2)))).toList())));}
 
+String musicEmbedUrl(String trackId)=>'https://suno.com/embed/$trackId';
 class MusicPage extends StatefulWidget{const MusicPage({super.key,this.initial=0});final int initial;@override State<MusicPage> createState()=>_MusicPageState();}
-class _MusicPageState extends State<MusicPage>{late int n;late WebViewController web;@override void initState(){super.initState();n=widget.initial;load();}void load(){web=WebViewController()..setJavaScriptMode(JavaScriptMode.unrestricted)..loadRequest(Uri.parse('https://suno.com/embed/${tracks[n]}?autoplay=1'));}void select(int v)=>setState((){n=(v+4)%4;load();});@override Widget build(BuildContext c)=>Directionality(textDirection:TextDirection.rtl,child:Scaffold(appBar:AppBar(title:const Text('موسیقی چایسا')),body:ListView(padding:const EdgeInsets.all(15),children:[const Text('چهار قطعهٔ موسیقی چایسا',style:TextStyle(fontSize:18,color:forest,fontWeight:FontWeight.bold)),Container(height:180,margin:const EdgeInsets.symmetric(vertical:14),clipBehavior:Clip.antiAlias,decoration:BoxDecoration(borderRadius:BorderRadius.circular(12)),child:WebViewWidget(controller:web)),Row(mainAxisAlignment:MainAxisAlignment.spaceBetween,children:[IconButton(onPressed:()=>select(n-1),icon:const Icon(Icons.skip_previous)),Text('آهنگ ${fa('${n+1}')} از ۴'),IconButton(onPressed:()=>select(n+1),icon:const Icon(Icons.skip_next))]),...List.generate(4,(i)=>ListTile(title:Text('آهنگ ${fa('${i+1}')}'),leading:const Icon(Icons.music_note,color:gold),selected:i==n,onTap:()=>select(i)))])));}
+class _MusicPageState extends State<MusicPage>{late int n;late WebViewController web;@override void initState(){super.initState();n=widget.initial;load();}void load(){web=WebViewController()..setJavaScriptMode(JavaScriptMode.unrestricted)..loadRequest(Uri.parse(musicEmbedUrl(tracks[n])));}void select(int v)=>setState((){n=(v+4)%4;load();});@override Widget build(BuildContext c)=>Directionality(textDirection:TextDirection.rtl,child:Scaffold(appBar:AppBar(title:const Text('موسیقی چایسا')),body:ListView(padding:const EdgeInsets.all(15),children:[const Text('چهار قطعهٔ موسیقی چایسا',style:TextStyle(fontSize:18,color:forest,fontWeight:FontWeight.bold)),const Text('پخش موسیقی فقط با انتخاب خودت آغاز می‌شود؛ دکمهٔ پخش را داخل پخش‌کننده لمس کن.',style:TextStyle(height:1.8,color:muted)),Container(height:180,margin:const EdgeInsets.symmetric(vertical:14),clipBehavior:Clip.antiAlias,decoration:BoxDecoration(borderRadius:BorderRadius.circular(12)),child:WebViewWidget(controller:web)),Row(mainAxisAlignment:MainAxisAlignment.spaceBetween,children:[IconButton(onPressed:()=>select(n-1),icon:const Icon(Icons.skip_previous)),Text('آهنگ ${fa('${n+1}')} از ۴'),IconButton(onPressed:()=>select(n+1),icon:const Icon(Icons.skip_next))]),...List.generate(4,(i)=>ListTile(title:Text('آهنگ ${fa('${i+1}')}'),leading:const Icon(Icons.music_note,color:gold),selected:i==n,onTap:()=>select(i)))])));}
 
 class QuestionPage extends StatefulWidget{const QuestionPage({super.key});@override State<QuestionPage> createState()=>_QuestionState();}
 class _QuestionState extends State<QuestionPage>{
@@ -589,4 +659,4 @@ const inviteLabels={'luxury':'لوکس و رسمی','friendly':'صمیمی و د
 class InvitePage extends StatefulWidget{const InvitePage({super.key});@override State<InvitePage> createState()=>_InviteState();}
 class _InviteState extends State<InvitePage>{final name=TextEditingController(),family=TextEditingController(),title=TextEditingController();String style='luxury',link='',message='';@override void dispose(){name.dispose();family.dispose();title.dispose();super.dispose();}void make(){if(name.text.trim().isEmpty)return;final params={'name':name.text.trim(),'style':style};if(family.text.trim().isNotEmpty)params['surname']=family.text.trim();if(title.text.trim().isNotEmpty)params['title']=title.text.trim();link=Uri.parse('${site}invitation.html').replace(queryParameters:params).toString();final full=[name.text.trim(),family.text.trim()].where((x)=>x.isNotEmpty).join(' ');final greeting=title.text.trim().isEmpty?full:'$full، ${title.text.trim()}';message='سلام $greeting 🌿\n\n${inviteText[style]}\n\nخوشحال می‌شویم مهمان دنیای چایسا باشی:\n$link\n\nبا مهر، چایسا';setState((){});}@override Widget build(BuildContext c)=>Directionality(textDirection:TextDirection.rtl,child:Scaffold(appBar:AppBar(title:const Text('ساخت دعوت‌نامه اختصاصی')),body:ListView(padding:const EdgeInsets.all(18),children:[const Text('برای هر دوست، یک دعوت با نام و حال‌وهوای دلخواهت بساز. بدون نیاز به ربات یا تنظیمات اضافی.',style:TextStyle(height:1.9)),TextField(controller:name,decoration:const InputDecoration(labelText:'نام مخاطب *')),TextField(controller:family,decoration:const InputDecoration(labelText:'نام خانوادگی (اختیاری)')),TextField(controller:title,decoration:const InputDecoration(labelText:'خطاب دلخواه (اختیاری)')),const SizedBox(height:12),DropdownButtonFormField(value:style,items:inviteLabels.entries.map((e)=>DropdownMenuItem(value:e.key,child:Text(e.value))).toList(),onChanged:(v)=>setState(()=>style=v??'luxury')),const SizedBox(height:12),FilledButton(onPressed:make,child:const Text('ساخت دعوت‌نامه')),if(link.isNotEmpty)...[const Text('لینک اختصاصی مخاطب'),SelectableText(link),OutlinedButton(onPressed:()=>Clipboard.setData(ClipboardData(text:link)),child:const Text('کپی لینک')),const Text('متن آماده برای ارسال'),SelectableText(message),FilledButton(onPressed:()=>Clipboard.setData(ClipboardData(text:message)),child:const Text('کپی متن کامل دعوت‌نامه')),OutlinedButton(onPressed:()=>openUrl('https://t.me/share/url?url=${Uri.encodeComponent(link)}&text=${Uri.encodeComponent(message)}'),child:const Text('ارسال از طریق تلگرام')),const Text('اطلاعات حساس را در لینک دعوت‌نامه وارد نکن.',style:TextStyle(fontSize:11,color:muted))]])));}
 
-class ExitPage extends StatelessWidget{const ExitPage({super.key});@override Widget build(BuildContext c)=>Directionality(textDirection:TextDirection.rtl,child:Scaffold(backgroundColor:forest,body:Center(child:Container(margin:const EdgeInsets.all(22),padding:const EdgeInsets.all(28),decoration:BoxDecoration(border:Border.all(color:gold),borderRadius:BorderRadius.circular(25)),child:Column(mainAxisSize:MainAxisSize.min,children:[const ChaysaLogo(height:64, light:true),const SizedBox(height:20),const Text('فعلاً خداحافظ 😢',style:TextStyle(color:Colors.white,fontSize:25,fontWeight:FontWeight.bold)),const Text('... ولی قول بده زود برگردی 🙏',style:TextStyle(color:Color(0xFFF0D99E),fontSize:19)),const SizedBox(height:20),OutlinedButton(onPressed:()=>SystemNavigator.pop(),style:OutlinedButton.styleFrom(foregroundColor:gold,side:const BorderSide(color:gold)),child:const Text('خدا نگهدارت باشه'))])))));}
+class ExitPage extends StatelessWidget{const ExitPage({super.key});@override Widget build(BuildContext c)=>Directionality(textDirection:TextDirection.rtl,child:Scaffold(backgroundColor:forest,body:Center(child:Container(margin:const EdgeInsets.all(22),padding:const EdgeInsets.all(28),decoration:BoxDecoration(border:Border.all(color:gold),borderRadius:BorderRadius.circular(25)),child:Column(mainAxisSize:MainAxisSize.min,children:[const ChaysaLogo(height:64, light:true),const SizedBox(height:20),const Text('فعلاً خداحافظ 😢',style:TextStyle(color:Colors.white,fontSize:25,fontWeight:FontWeight.bold)),const Text('... ولی قول بده زود برگردی 🙏',style:TextStyle(color:Color(0xFFF4A6A8),fontSize:19)),const SizedBox(height:20),OutlinedButton(onPressed:()=>SystemNavigator.pop(),style:OutlinedButton.styleFrom(foregroundColor:gold,side:const BorderSide(color:gold)),child:const Text('خدا نگهدارت باشه'))])))));}
