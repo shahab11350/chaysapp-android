@@ -174,20 +174,26 @@ void main() {
   testWidgets('global exit action opens the native farewell screen', (tester) async {
     await tester.pumpWidget(const ChaysaApp());
     await tester.pump(const Duration(milliseconds: 150));
+    await tester.ensureVisible(find.byTooltip('خروج از فروشگاه'));
+    await tester.pump(const Duration(milliseconds: 100));
     await tester.tap(find.byTooltip('خروج از فروشگاه'));
     await tester.pump(const Duration(milliseconds: 600));
+    expect(find.byType(ExitPage), findsOneWidget);
     expect(find.text('خدا به همراهت'), findsOneWidget);
   });
 
   testWidgets('invitation composer supports more than one recipient', (tester) async {
     await tester.pumpWidget(const ChaysaApp());
     await tester.pump(const Duration(milliseconds: 150));
+    await tester.ensureVisible(find.text('امکانات بیشتر'));
+    await tester.pump(const Duration(milliseconds: 100));
     await tester.tap(find.text('امکانات بیشتر'));
     await tester.pump(const Duration(milliseconds: 500));
     await tester.ensureVisible(find.text('دعوت دوستان'));
     await tester.pump(const Duration(milliseconds: 100));
     await tester.tap(find.text('دعوت دوستان'));
     await tester.pump(const Duration(milliseconds: 500));
+    expect(find.byType(InvitePage), findsOneWidget);
     expect(find.text('افزودن مخاطب دیگر'), findsOneWidget);
     await tester.ensureVisible(find.text('افزودن مخاطب دیگر'));
     await tester.pump(const Duration(milliseconds: 100));
