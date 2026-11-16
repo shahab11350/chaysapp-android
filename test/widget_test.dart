@@ -167,6 +167,8 @@ void main() {
     await tester.tap(find.text('دعوت دوستان'));
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('افزودن مخاطب دیگر'), findsOneWidget);
+    await tester.ensureVisible(find.text('افزودن مخاطب دیگر'));
+    await tester.pump(const Duration(milliseconds: 100));
     await tester.tap(find.text('افزودن مخاطب دیگر'));
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.text('مخاطب ۲'), findsOneWidget);
