@@ -15,9 +15,55 @@ const site='https://chaysa.up.railway.app/';
 const orderUrl='${site}products.html#products';
 const questionApi='${site}api/questions';
 const tracks=['c5f7a061-299b-4b1d-a8f4-06743f2aa292','bd6ae157-548b-4b59-a459-7a4b30d97352','69996b36-0658-42e4-8955-d05a9247e799','54319a6b-bb2b-4d49-a1bc-6e04ef23f887'];
+ThemeData _buildChaysaTheme(){
+ const radius=BorderRadius.all(Radius.circular(14));
+ final scheme=ColorScheme.fromSeed(seedColor:forest,primary:forest,secondary:gold,surface:paper);
+ return ThemeData(
+  useMaterial3:true,
+  colorScheme:scheme,
+  scaffoldBackgroundColor:paper,
+  appBarTheme:const AppBarTheme(
+   backgroundColor:forest,foregroundColor:Colors.white,
+   elevation:0,centerTitle:false,
+   titleTextStyle:TextStyle(color:Colors.white,fontSize:18,fontWeight:FontWeight.w700),
+   iconTheme:IconThemeData(color:Colors.white),
+  ),
+  inputDecorationTheme:InputDecorationTheme(
+   filled:true,fillColor:Colors.white,
+   contentPadding:const EdgeInsets.symmetric(horizontal:14,vertical:14),
+   border:const OutlineInputBorder(borderRadius:radius,borderSide:BorderSide(color:Color(0xFFD8D2C4))),
+   enabledBorder:const OutlineInputBorder(borderRadius:radius,borderSide:BorderSide(color:Color(0xFFD8D2C4))),
+   focusedBorder:const OutlineInputBorder(borderRadius:radius,borderSide:BorderSide(color:gold,width:1.7)),
+   errorBorder:const OutlineInputBorder(borderRadius:radius,borderSide:BorderSide(color:Color(0xFFB3261E))),
+   focusedErrorBorder:const OutlineInputBorder(borderRadius:radius,borderSide:BorderSide(color:Color(0xFFB3261E),width:1.7)),
+   labelStyle:const TextStyle(color:muted),
+   hintStyle:const TextStyle(color:Color(0xFF8A8A8A)),
+  ),
+  filledButtonTheme:FilledButtonThemeData(style:FilledButton.styleFrom(
+   backgroundColor:forest,foregroundColor:Colors.white,
+   disabledBackgroundColor:const Color(0xFFE7E3D9),disabledForegroundColor:muted,
+   padding:const EdgeInsets.symmetric(horizontal:20,vertical:14),
+   shape:RoundedRectangleBorder(borderRadius:radius),
+  )),
+  outlinedButtonTheme:OutlinedButtonThemeData(style:OutlinedButton.styleFrom(
+   foregroundColor:forest,side:const BorderSide(color:gold),
+   padding:const EdgeInsets.symmetric(horizontal:18,vertical:13),
+   shape:RoundedRectangleBorder(borderRadius:radius),
+  )),
+  textButtonTheme:TextButtonThemeData(style:TextButton.styleFrom(foregroundColor:forest)),
+  snackBarTheme:SnackBarThemeData(
+   behavior:SnackBarBehavior.floating,backgroundColor:forest,
+   contentTextStyle:const TextStyle(color:Colors.white),
+   shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(14)),
+  ),
+  dividerTheme:const DividerThemeData(color:Color(0xFFE5E0D5),thickness:1,space:1),
+  progressIndicatorTheme:const ProgressIndicatorThemeData(color:forest),
+ );
+}
+
 
 final mainShellKey=GlobalKey<_MainShellState>();
-class ChaysaApp extends StatelessWidget { const ChaysaApp({super.key}); @override Widget build(BuildContext c)=>MaterialApp(title:'چایسا',debugShowCheckedModeBanner:false,theme:ThemeData(useMaterial3:true,scaffoldBackgroundColor:paper,colorScheme:ColorScheme.fromSeed(seedColor:forest,primary:forest),appBarTheme:const AppBarTheme(backgroundColor:forest,foregroundColor:Colors.white),inputDecorationTheme:InputDecorationTheme(filled:true,fillColor:Colors.white,border:OutlineInputBorder(borderRadius:BorderRadius.all(Radius.circular(13))))),builder:(context,child)=>Listener(onPointerDown:(_)=>mainShellKey.currentState?.react(),child:Column(children:[Expanded(child:child??const SizedBox.shrink()),CompactBottomBar(selected:mainShellKey.currentState?.tab??0,onSelect:(v)=>mainShellKey.currentState?.goTab(v))])),home:MainShell(key:mainShellKey)); }
+class ChaysaApp extends StatelessWidget { const ChaysaApp({super.key}); @override Widget build(BuildContext c)=>MaterialApp(title:'چایسا',debugShowCheckedModeBanner:false,theme:_buildChaysaTheme(),builder:(context,child)=>Listener(onPointerDown:(_)=>mainShellKey.currentState?.react(),child:Column(children:[Expanded(child:child??const SizedBox.shrink()),CompactBottomBar(selected:mainShellKey.currentState?.tab??0,onSelect:(v)=>mainShellKey.currentState?.goTab(v))])),home:MainShell(key:mainShellKey)); }
 class CompactBottomBar extends StatelessWidget { const CompactBottomBar({super.key,required this.selected,required this.onSelect}); final int selected; final ValueChanged<int> onSelect; @override Widget build(BuildContext c)=>Material(color:Colors.white,elevation:8,child:SafeArea(top:false,child:Container(height:48,decoration:const BoxDecoration(border:Border(top:BorderSide(color:Color(0xFFE8E3D8)))),child:Row(children:[_item(0,Icons.home_outlined,'خانه'),_item(1,Icons.shopping_bag_outlined,'محصولات')])))); Widget _item(int i,IconData icon,String label)=>Expanded(child:InkWell(onTap:()=>onSelect(i),child:Column(mainAxisAlignment:MainAxisAlignment.center,children:[Icon(icon,size:19,color:selected==i?forest:muted),Text(label,style:TextStyle(fontSize:10,color:selected==i?forest:muted,fontWeight:selected==i?FontWeight.bold:FontWeight.normal))]))); }
 
 class Product { const Product(this.category,this.name,this.code,this.price,{this.priceVerified=false}); final String category,name,code; final int price; final bool priceVerified; String get priceText=>'${price.toString().replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'),(_)=>',')} تومان'; }
