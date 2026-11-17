@@ -32,3 +32,11 @@
 - Keep APK size modest; prefer optimized/vector or compressed assets and lazy loading.
 - Do not expose administrative panels or credentials in the customer app.
 - Product checkout continues on the website when the customer taps “تکمیل سفارش”.
+
+
+## 2026-11-17 — Independent native app scope
+- Confirmed product direction: a standalone Flutter app with its own mobile UX, containing all public site content and customer capabilities, including CHAYSA health advisor.
+- Website opening is optional only; it must not be required for normal app journeys.
+- Created `docs/INDEPENDENT_APP_PRODUCT_PLAN.md` with architecture, scope, safety gates, audit findings, phases, and acceptance criteria.
+- Initial code audit: product list currently syncs by parsing `products.html`; order flow redirects to the website; native checkout/payment not verified; Q&A uses a separate Cloudflare Worker requiring ownership/data-flow audit; native health advisor not verified.
+- No app runtime code changed, no merge, no APK release, and no production deployment.
