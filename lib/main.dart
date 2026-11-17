@@ -64,7 +64,38 @@ ThemeData _buildChaysaTheme(){
 
 final mainShellKey=GlobalKey<_MainShellState>();
 class ChaysaApp extends StatelessWidget { const ChaysaApp({super.key}); @override Widget build(BuildContext c)=>MaterialApp(title:'چایسا',debugShowCheckedModeBanner:false,theme:_buildChaysaTheme(),builder:(context,child)=>Listener(onPointerDown:(_)=>mainShellKey.currentState?.react(),child:Column(children:[Expanded(child:child??const SizedBox.shrink()),CompactBottomBar(selected:mainShellKey.currentState?.tab??0,onSelect:(v)=>mainShellKey.currentState?.goTab(v))])),home:MainShell(key:mainShellKey)); }
-class CompactBottomBar extends StatelessWidget { const CompactBottomBar({super.key,required this.selected,required this.onSelect}); final int selected; final ValueChanged<int> onSelect; @override Widget build(BuildContext c)=>Material(color:Colors.white,elevation:8,child:SafeArea(top:false,child:Container(height:48,decoration:const BoxDecoration(border:Border(top:BorderSide(color:Color(0xFFE8E3D8)))),child:Row(children:[_item(0,Icons.home_outlined,'خانه'),_item(1,Icons.shopping_bag_outlined,'محصولات')])))); Widget _item(int i,IconData icon,String label)=>Expanded(child:InkWell(onTap:()=>onSelect(i),child:Column(mainAxisAlignment:MainAxisAlignment.center,children:[Icon(icon,size:19,color:selected==i?forest:muted),Text(label,style:TextStyle(fontSize:10,color:selected==i?forest:muted,fontWeight:selected==i?FontWeight.bold:FontWeight.normal))]))); }
+class CompactBottomBar extends StatelessWidget {
+ const CompactBottomBar({super.key,required this.selected,required this.onSelect});
+ final int selected;
+ final ValueChanged<int> onSelect;
+ @override Widget build(BuildContext c)=>Material(
+  color:Colors.white,elevation:8,
+  child:SafeArea(top:false,child:Container(
+   height:62,
+   decoration:const BoxDecoration(border:Border(top:BorderSide(color:Color(0xFFE8E3D8)))),
+   child:Row(children:[
+    _item(0,Icons.home_outlined,'خانه','main-nav-home'),
+    _item(1,Icons.shopping_bag_outlined,'محصولات','main-nav-products'),
+   ])
+  ))
+ );
+ Widget _item(int i,IconData icon,String label,String keyName)=>Expanded(child:Semantics(
+  button:true,selected:selected==i,label:label,
+  child:InkWell(
+   key:ValueKey(keyName),onTap:()=>onSelect(i),
+   child:Center(child:AnimatedContainer(
+    duration:const Duration(milliseconds:180),
+    padding:const EdgeInsets.symmetric(horizontal:22,vertical:5),
+    decoration:BoxDecoration(color:selected==i?const Color(0xFFEAF0E8):Colors.transparent,borderRadius:BorderRadius.circular(18)),
+    child:Row(mainAxisSize:MainAxisSize.min,children:[
+     Icon(icon,size:20,color:selected==i?forest:muted),
+     const SizedBox(width:7),
+     Text(label,style:TextStyle(fontSize:12,color:selected==i?forest:muted,fontWeight:selected==i?FontWeight.bold:FontWeight.normal)),
+    ])
+   ))
+  )
+ ));
+}
 
 class Product { const Product(this.category,this.name,this.code,this.price,{this.priceVerified=false}); final String category,name,code; final int price; final bool priceVerified; String get priceText=>'${price.toString().replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'),(_)=>',')} تومان'; }
 
@@ -248,7 +279,7 @@ class _MainShellState extends State<MainShell>{
  void addToCart(Product p){if(!p.priceVerified){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('ابتدا فهرست و قیمت‌ها را به‌روز کنید.')));return;}setState(()=>cart[p.code]=(cart[p.code]??0)+1);react('به سبد خرید اضافه شد.');}
  void openCart()=>push(CartPage(products:products,initialCart:Map<String,int>.from(cart),onCartChanged:(v)=>setState(()=>cart=Map<String,int>.from(v)),onCheckout:(v)=>push(CheckoutPage(products:products,cart:Map<String,int>.from(v),onOrderRegistered:(){if(mounted)setState(()=>cart.clear());}))));
  void goTab(int v){if(!mounted)return;setState(()=>tab=v);Navigator.of(context).popUntil((route)=>route.isFirst);}
- @override Widget build(BuildContext c)=>Directionality(textDirection:TextDirection.rtl,child:Scaffold(appBar:AppBar(title:Row(children:[Image.asset('assets/chaysa_logo.png',width:92,height:44),const SizedBox(width:6),const Text('چایسا',style:TextStyle(fontSize:15,fontWeight:FontWeight.bold))]),actions:[IconButton(tooltip:'سبد خرید',onPressed:openCart,icon:Badge(label:Text(fa('${cart.values.fold<int>(0,(a,b)=>a+b)}')),isLabelVisible:cart.isNotEmpty,child:const Icon(Icons.shopping_cart_outlined))),SizedBox(width:172,child:Padding(padding:const EdgeInsets.symmetric(vertical:7),child:TextField(textDirection:TextDirection.rtl,onChanged:(v)=>setState(()=>query=v),onSubmitted:(_)=>setState(()=>tab=1),decoration:InputDecoration(hintText:'جست‌وجو',prefixIcon:const Icon(Icons.search,size:20),contentPadding:const EdgeInsets.symmetric(vertical:0,horizontal:8),filled:true,fillColor:Colors.white,border:OutlineInputBorder(borderRadius:BorderRadius.circular(22),borderSide:BorderSide.none)))))]),body:IndexedStack(index:tab,children:[home(),productList()]))); 
+ @override Widget build(BuildContext c)=>Directionality(textDirection:TextDirection.rtl,child:Scaffold(appBar:AppBar(title:Row(children:[Image.asset('assets/chaysa_logo.png',width:92,height:44),const SizedBox(width:6),const Text('چایسا',style:TextStyle(fontSize:15,fontWeight:FontWeight.bold))]),actions:[IconButton(tooltip:'سبد خرید',onPressed:openCart,icon:Badge(label:Text(fa('${cart.values.fold<int>(0,(a,b)=>a+b)}')),isLabelVisible:cart.isNotEmpty,child:const Icon(Icons.shopping_cart_outlined))),SizedBox(width:172,child:Padding(padding:const EdgeInsets.symmetric(vertical:7),child:TextField(textDirection:TextDirection.rtl,onChanged:(v)=>setState(()=>query=v),onSubmitted:(_)=>setState(()=>tab=1),decoration:InputDecoration(hintText:'جست‌وجو',prefixIcon:const Icon(Icons.search,size:20),contentPadding:const EdgeInsets.symmetric(vertical:0,horizontal:8),filled:true,fillColor:Colors.white,border:OutlineInputBorder(borderRadius:BorderRadius.circular(22),borderSide:BorderSide.none)))))]),body:IndexedStack(index:tab,children:[home(),productList()]),bottomNavigationBar:CompactBottomBar(selected:tab,onSelect:goTab))); 
  Widget home()=>ListView(padding:const EdgeInsets.all(16),children:[
   ChaysaCompanionCard(name:customerName,message:mascotLine.isEmpty?(customerName.isEmpty?'سلام! به چایسا خوش اومدی. دوست داری با چه اسمی صدات کنم؟':'${customerName} جان، بفرما چایی! نوش جان ☕'):mascotLine,forward:mascotForward),
   const SizedBox(height:16),
