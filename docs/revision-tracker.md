@@ -111,11 +111,11 @@ This section supersedes any older checklist wording above when there is a confli
 
 ## 3D companion integration pass — 2026-11-17
 
-- Added the MIT-licensed `flutter_3d_controller` viewer and connected the generated `assets/chaysa_companion.glb` asset to the persistent companion widget.
 - The standard-library generator produces a 140,896-byte GLB with 32 nodes and seven named clips: Idle, Greeting, Point, Walk, Happy, Dance and Talk. The generator validates the GLB header and animation targets.
-- Contextual app events select an action clip; the controller returns to the looping Idle clip after the action duration.
-- CI generates the model before dependency resolution and bundles it into the APK. Android cleartext access is limited by Network Security Configuration to localhost and 127.0.0.1.
-- CI run #180 reached Flutter analysis but failed on the Dart `react` parameter declaration and a missing `dart:typed_data` import in the GLB test. The analyzer errors are corrected in the next commit; test and APK build steps were skipped. Physical-device rendering/motion verification remains pending. A painter fallback remains for viewer failure.
+- The companion uses `model_viewer_plus` 1.9.3 (Apache-2.0) over the app's existing `webview_flutter` stack. A JavaScript channel reports the available clips; contextual app events switch animations with crossfade, and action clips return to looping Idle.
+- CI generates the model before dependency resolution and bundles it into the APK. Android cleartext access is limited by Network Security Configuration to localhost and 127.0.0.1. Flutter's generated minSdk is preserved rather than lowered.
+- The initial `flutter_3d_controller` 2.3.0 integration passed analysis and all 15 tests in CI #181, but APK compilation failed because its transitive `flutter_inappwebview_android` 1.1.3 Gradle script uses the removed `proguard-android.txt` default under the Flutter 3.50/AGP 9 toolchain. That dependency was removed rather than patched in the pub cache.
+- CI for the `model_viewer_plus` replacement and physical-device rendering/motion verification are pending. A painter fallback remains for viewer failure.
 
 ### Reference-document availability
 

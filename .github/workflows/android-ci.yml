@@ -65,13 +65,6 @@ jobs:
               )
           manifest_path.write_text(manifest, encoding="utf-8")
 
-          gradle_path = Path("android/app/build.gradle.kts")
-          gradle = gradle_path.read_text(encoding="utf-8")
-          if "minSdk = flutter.minSdkVersion" in gradle:
-              gradle = gradle.replace("minSdk = flutter.minSdkVersion", "minSdk = 21", 1)
-          elif "minSdk = 21" not in gradle:
-              raise SystemExit("The generated Android project must use minSdk 21 or higher.")
-          gradle_path.write_text(gradle, encoding="utf-8")
           PY
       - name: Install dependencies
         run: flutter pub get

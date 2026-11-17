@@ -8,7 +8,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:share_plus/share_plus.dart';
-import 'package:flutter_3d_controller/flutter_3d_controller.dart';
+import 'package:model_viewer_plus/model_viewer_plus.dart';
 
 class ChaysaLogo extends StatelessWidget {
  const ChaysaLogo({super.key, required this.height, this.light=false});
@@ -655,28 +655,45 @@ class ChaysaMascot extends StatefulWidget{
  @override State<ChaysaMascot> createState()=>_ChaysaMascotState();
 }
 class _ChaysaMascotState extends State<ChaysaMascot>{
- late final Flutter3DController _controller;
+ late final JavascriptChannel _readyChannel;
+ WebViewController? _webController;
  Set<String> _availableAnimations=<String>{};
  bool _modelLoaded=false,_modelFailed=false;
- @override void initState(){super.initState();_controller=Flutter3DController();}
+ @override void initState(){
+  super.initState();
+  _readyChannel=JavascriptChannel('ChaysaModelReady',onMessageReceived:_handleModelReady);
+ }
  @override void didUpdateWidget(covariant ChaysaMascot oldWidget){
   super.didUpdateWidget(oldWidget);
   if(_modelLoaded&&oldWidget.animationName!=widget.animationName)_playAnimation(widget.animationName);
  }
- Future<void> _handleModelLoaded(String _)async{
+ void _handleModelReady(JavaScriptMessage message){
   try{
-   final animations=await _controller.getAvailableAnimations();
-   if(!mounted)return;
-   _availableAnimations=animations.toSet();
-   final missing=chaysaCompanionAnimationNames.where((name)=>!_availableAnimations.contains(name)).toList();
+   final decoded=jsonDecode(message.message);
+   if(decoded is! List<dynamic>)throw const FormatException('Invalid 3D animation list.');
+   final animations=decoded.whereType<String>().toSet();
+   final missing=chaysaCompanionAnimationNames.where((name)=>!animations.contains(name)).toList();
    if(missing.isNotEmpty)throw StateError('Missing 3D animation clips: ${missing.join(', ')}');
+   if(!mounted)return;
+   setState(()=>_availableAnimations=animations);
    setState(()=>_modelLoaded=true);
    _playAnimation(widget.animationName);
   }catch(error){_handleModelError(error.toString());}
  }
  void _playAnimation(String name){
+  if(!_modelLoaded||_webController==null)return;
   final selected=_availableAnimations.contains(name)?name:'Idle';
-  _controller.playAnimation(animationName:selected,loopCount:selected=='Idle'?0:1);
+  final loop=selected=='Idle'?'true':'false';
+  final encoded=jsonEncode(selected);
+  unawaited(_webController!.runJavaScript('''
+(() => {
+  const viewer = document.querySelector('model-viewer');
+  if (!viewer) return;
+  viewer.loop = $loop;
+  viewer.animationName = $encoded;
+  viewer.play();
+})();
+''').catchError((Object error){_handleModelError(error.toString());}));
  }
  void _handleModelError(String error){
   if(!mounted)return;
@@ -696,14 +713,43 @@ class _ChaysaMascotState extends State<ChaysaMascot>{
     children:[
      if(!_modelLoaded)_painterFallback(),
      IgnorePointer(
-      child:Flutter3DViewer(
-       activeGestureInterceptor:false,
-       enableTouch:false,
-       progressBarColor:Colors.transparent,
-       controller:_controller,
+      child:ModelViewer(
        src:chaysaCompanionAsset,
-       onLoad:_handleModelLoaded,
-       onError:_handleModelError,
+       backgroundColor:Colors.transparent,
+       ar:false,
+       cameraControls:false,
+       disablePan:true,
+       disableTap:true,
+       disableZoom:true,
+       autoPlay:true,
+       animationName:'Idle',
+       animationCrossfadeDuration:220,
+       loading:Loading.eager,
+       reveal:Reveal.auto,
+       debugLogging:false,
+       javascriptChannels:{_readyChannel},
+       relatedJs:r'''
+customElements.whenDefined('model-viewer').then(() => {
+  const waitForViewer = () => {
+    const viewer = document.querySelector('model-viewer');
+    if (!viewer) {
+      requestAnimationFrame(waitForViewer);
+      return;
+    }
+    const reportReady = () => {
+      viewer.loop = true;
+      ChaysaModelReady.postMessage(JSON.stringify(viewer.availableAnimations || []));
+    };
+    if (viewer.loaded) {
+      reportReady();
+    } else {
+      viewer.addEventListener('load', reportReady, { once: true });
+    }
+  };
+  waitForViewer();
+});
+''',
+       onWebViewCreated:(controller){_webController=controller;},
       ),
      ),
     ],
