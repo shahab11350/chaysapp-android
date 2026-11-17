@@ -256,6 +256,42 @@ class ProductPage extends StatelessWidget{
   FilledButton.icon(onPressed:onAdd,icon:const Icon(Icons.add_shopping_cart),label:const Text('افزودن به سبد خرید')),
  ])));
 }
+
+class CartPage extends StatefulWidget{
+ const CartPage({super.key,required this.products,required this.initialCart,required this.onCartChanged,required this.onCheckout});
+ final List<Product> products;final Map<String,int> initialCart;
+ final ValueChanged<Map<String,int>> onCartChanged;final ValueChanged<Map<String,int>> onCheckout;
+ @override State<CartPage> createState()=>_CartPageState();
+}
+class _CartPageState extends State<CartPage>{
+ late Map<String,int> quantities;
+ @override void initState(){super.initState();quantities=Map<String,int>.from(widget.initialCart);}
+ Product? _product(String sku){for(final p in widget.products){if(p.code==sku)return p;}return null;}
+ void _setQty(String sku,int qty){setState((){if(qty<1){quantities.remove(sku);}else{quantities[sku]=qty;}});widget.onCartChanged(Map<String,int>.from(quantities));}
+ int get total=>quantities.entries.fold(0,(sum,e){final p=_product(e.key);return sum+(p==null?0:p.price*e.value);});
+ @override Widget build(BuildContext context)=>Directionality(textDirection:TextDirection.rtl,child:Scaffold(appBar:AppBar(title:const Text('سبد خرید')),body:quantities.isEmpty?const Center(child:Text('سبد خرید شما خالی است.')):Column(children:[
+  Expanded(child:ListView(padding:const EdgeInsets.all(14),children:quantities.entries.map((entry){
+   final p=_product(entry.key);if(p==null)return const SizedBox.shrink();
+   return Card(color:Colors.white,child:Padding(padding:const EdgeInsets.all(12),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+    Text(p.name,style:const TextStyle(fontWeight:FontWeight.bold,color:forest)),const SizedBox(height:5),Text(p.priceText),
+    Row(children:[
+     IconButton(tooltip:'کاهش تعداد',onPressed:()=>_setQty(entry.key,entry.value-1),icon:const Icon(Icons.remove_circle_outline)),
+     Text(fa('${entry.value}'),style:const TextStyle(fontWeight:FontWeight.bold)),
+     IconButton(tooltip:'افزایش تعداد',onPressed:entry.value>=99?null:()=>_setQty(entry.key,entry.value+1),icon:const Icon(Icons.add_circle_outline)),
+     const Spacer(),
+     Text('${(p.price*entry.value).toString().replaceAllMapped(RegExp(r'\\B(?=(\\d{3})+(?!\\d))'),(_)=>',')} تومان',style:const TextStyle(fontWeight:FontWeight.bold,color:forest)),
+     IconButton(tooltip:'حذف کالا',onPressed:()=>_setQty(entry.key,0),icon:const Icon(Icons.delete_outline,color:Colors.redAccent)),
+    ])
+   ])));
+  }).toList())),
+  SafeArea(top:false,child:Container(padding:const EdgeInsets.all(16),color:Colors.white,child:Column(children:[
+   Row(mainAxisAlignment:MainAxisAlignment.spaceBetween,children:[const Text('جمع تقریبی'),Text('${total.toString().replaceAllMapped(RegExp(r'\\B(?=(\\d{3})+(?!\\d))'),(_)=>',')} تومان',style:const TextStyle(fontWeight:FontWeight.bold,color:forest,fontSize:17))]),
+   const SizedBox(height:6),const Text('قیمت نهایی هر کالا هنگام ثبت سفارش از سرور خوانده و محاسبه می‌شود.',style:TextStyle(fontSize:11,color:muted)),
+   const SizedBox(height:10),SizedBox(width:double.infinity,child:FilledButton.icon(onPressed:()=>widget.onCheckout(Map<String,int>.from(quantities)),icon:const Icon(Icons.receipt_long),label:const Text('ادامه و ثبت سفارش'))),
+  ]))),
+ ])));
+}
+
 class AboutPage extends StatelessWidget{const AboutPage({super.key});@override Widget build(BuildContext c)=>const InfoPage('درباره چایسا',['در حال حاضر فقط محصولات باکیفیت شرکت Taksoo در چایسا عرضه می‌شوند.']);}
 class TutorialsPage extends StatelessWidget{const TutorialsPage({super.key});@override Widget build(BuildContext c)=>Directionality(textDirection:TextDirection.rtl,child:Scaffold(appBar:AppBar(title:const Text('ویدئوهای آموزشی چایسا')),body:ListView(padding:const EdgeInsets.all(22),children:[const Text('دیدن این آموزش‌ها به شما کمک می‌کند محصولات را بهتر بشناسید و با آگاهی بیشتر انتخاب و خرید کنید. همچنین اگر بیماری، شرایط جسمی خاص یا حساسیت دارید، پیش از مصرف محصول به مناسب‌بودن آن توجه کنید و در صورت نیاز با پزشک یا متخصص مشورت کنید.',style:TextStyle(fontSize:16,height:2)),const SizedBox(height:18),FilledButton.icon(onPressed:()=>openUrl('${site}tutorials.html'),icon:const Icon(Icons.open_in_new),label:const Text('مشاهده ویدئوهای آموزشی در سایت چایسا'))])));}
 class InfoPage extends StatelessWidget{const InfoPage(this.title,this.lines,{super.key});final String title;final List<String> lines;@override Widget build(BuildContext c)=>Directionality(textDirection:TextDirection.rtl,child:Scaffold(appBar:AppBar(title:Text(title)),body:ListView(padding:const EdgeInsets.all(22),children:lines.map((s)=>Padding(padding:const EdgeInsets.only(bottom:14),child:Text(s,style:const TextStyle(fontSize:16,height:2)))).toList())));}
