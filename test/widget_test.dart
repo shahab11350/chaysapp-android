@@ -144,4 +144,40 @@ test('store API parser accepts active products and rejects invalid or inactive r
     expect(find.textContaining('240000 تومان'), findsOneWidget);
   });
 
+
+  test('guide bootstrap parser exposes only supported public categories', () {
+    final payload = {
+      'categories': [
+        {'id': 'services', 'title': 'خدمات'},
+        {'id': 'custom', 'title': 'پرسش اختصاصی'},
+        {'id': 'medical', 'title': 'پزشکی'},
+      ],
+      'questionBank': [
+        {'category': 'services', 'label': 'پیگیری خرید'},
+        {'category': 'custom', 'label': 'پرسش دیگر'},
+        {'category': 'medical', 'label': 'درمان'},
+      ],
+    };
+    expect(parseGuideCategories(payload).map((e) => e['id']), ['services', 'custom']);
+    expect(parseGuidePrompts(payload).map((e) => e['category']), ['services', 'custom']);
+    expect(parseGuideCategories({'categories': 'invalid'}), isEmpty);
+  });
+
+  test('guide resolve payload trims text and does not send product or medicine data', () {
+    expect(buildGuideResolvePayload(category: 'services', question: '  پرسش نمونه  '), {
+      'category': 'services',
+      'question': 'پرسش نمونه',
+      'productSku': '',
+      'medicine': '',
+    });
+  });
+
+  test('guide accepts only HTTPS Google search URLs without alternate hosts or paths', () {
+    expect(isAllowedGuideSearchUrl('https://www.google.com/search?q=chaysa'), isTrue);
+    expect(isAllowedGuideSearchUrl('http://www.google.com/search?q=chaysa'), isFalse);
+    expect(isAllowedGuideSearchUrl('https://google.com/search?q=chaysa'), isFalse);
+    expect(isAllowedGuideSearchUrl('https://www.google.com.evil.example/search?q=x'), isFalse);
+    expect(isAllowedGuideSearchUrl('https://www.google.com/url?q=https://evil.example'), isFalse);
+    expect(isAllowedGuideSearchUrl('javascript:alert(1)'), isFalse);
+  });
 }
