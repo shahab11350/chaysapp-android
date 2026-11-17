@@ -46,3 +46,12 @@
 - Build audit: current CI performs analyze, three existing tests and debug APK build; release workflow warns that a temporary debug key is unsuitable for stable updates if signing secrets are unavailable. PR #5 CI run 44038227172 was in progress at last check; no test/build success claimed.
 
 - First implementation: replaced HTML scraping for product sync with GET /api/products and added validation for active rows with non-empty name/category/SKU and positive server price; added a parser unit test. CI result pending.
+
+
+## 2026-11-17 — پیگیری خطای CI و ممیزی Android
+- [x] انتقال آزمون parser محصولات به داخل تابع `main()`؛ خطای نحوی سطح فایل رفع شد (commit `d2fa48d8d139ac0160a68ef082e419fa8db03d52`).
+- [x] تأیید قرارداد کدی `GET /api/products`: آرایه مستقیم، فیلدهای seed شامل name/sku/price/category/image/active؛ آزمون زنده endpoint هنوز انجام نشده است.
+- [x] کشف مانع build: پوشه `android/` در ریشه شاخه فعلی اپ وجود ندارد؛ scaffold اندروید هنوز باید ساخته و ممیزی شود.
+- [ ] دریافت نتیجه نهایی CI run `44038955757`؛ نتیجه هنوز در حال اجراست.
+- [ ] ساخت و آزمون scaffold Android و تولید APK آزمایشی در CI.
+- [ ] طراحی API امن حساب مشتری، پرداخت و رهگیری سفارش؛ در حال حاضر routeهای لازم در سرور بررسی‌شده موجود نیستند.
