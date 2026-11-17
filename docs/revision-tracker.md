@@ -115,7 +115,10 @@ This section supersedes any older checklist wording above when there is a confli
 - The companion uses `model_viewer_plus` 1.9.3 (Apache-2.0) over the app's existing `webview_flutter` stack. A JavaScript channel reports the available clips; contextual app events switch animations with crossfade, and action clips return to looping Idle.
 - CI generates the model before dependency resolution and bundles it into the APK. Android cleartext access is limited by Network Security Configuration to localhost and 127.0.0.1. Flutter's generated minSdk is preserved rather than lowered.
 - The initial `flutter_3d_controller` 2.3.0 integration passed analysis and all 15 tests in CI #181, but APK compilation failed because its transitive `flutter_inappwebview_android` 1.1.3 Gradle script uses the removed `proguard-android.txt` default under the Flutter 3.50/AGP 9 toolchain. That dependency was removed rather than patched in the pub cache.
-- CI for the `model_viewer_plus` replacement and physical-device rendering/motion verification are pending. A painter fallback remains for viewer failure.
+- CI run #182 for commit `da605c508b6e4b7e2e75ed430aecb291c5b84cb2` completed successfully at 2026-11-17 11:52:47 UTC: Flutter analysis passed, all 15 tests passed, the arm64 debug APK built, and artifact upload succeeded.
+- Artifact: `chaysapp-debug-apk-arm64`, ID `14325197689`, archive size 52,275,413 bytes, not expired. Download: https://github.com/shahab11350/chaysapp-android/actions/runs/44076854763/artifacts/14325197689
+- This is a debug APK, not a release build. Successful CI confirms asset bundling and compilation, not real-device visual quality. Physical-device rendering, transparency, touch capture, performance and natural-motion verification remain pending. A painter fallback remains for viewer failure.
+- `main` remains at `aa9fb4c6fb5ed45e8a345d56fdb807919afb6d23`; PR #4 remains open and unmerged (`dirty` merge state). No website files or production services were changed.
 
 ### Reference-document availability
 
