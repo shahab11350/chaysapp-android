@@ -38,6 +38,23 @@ void main() {
     expect(find.text('ادویه'), findsOneWidget);
   });
 
+  testWidgets('persistent bottom navigation switches between home and products', (tester) async {
+    await tester.pumpWidget(const ChaysaApp());
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(find.byKey(const ValueKey('main-nav-home')), findsOneWidget);
+    expect(find.byKey(const ValueKey('main-nav-products')), findsOneWidget);
+    expect(find.text('محصولات چایسا'), findsNothing);
+
+    await tester.tap(find.byKey(const ValueKey('main-nav-products')));
+    await tester.pumpAndSettle();
+    expect(find.text('محصولات چایسا'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('main-nav-home')));
+    await tester.pumpAndSettle();
+    expect(find.text('مشاهده محصولات'), findsOneWidget);
+  });
+
   testWidgets('home category shortcut opens the matching product filter', (tester) async {
     await tester.pumpWidget(const ChaysaApp());
     await tester.pump(const Duration(milliseconds: 100));
