@@ -63,3 +63,10 @@
 - [x] تغییر Build به ARM64 و نام‌گذاری artifact `chaysapp-debug-apk-arm64`.
 - [ ] نتیجه CI run `44039180342` و وجود artifact را تأیید کن.
 - [ ] scaffold Android را به‌صورت پایدار و بازبینی‌شده در مخزن ثبت کن؛ CI فعلی آن را فقط در runner می‌سازد.
+
+## 2026-11-17 — اتصال پرسش‌وپاسخ به API اصلی
+- [x] جایگزینی endpoint ریشه Cloudflare Worker با `${site}api/questions` در اپ.
+- [x] همسان‌سازی payload با قرارداد سرور: firstName, lastName, question, telegramUsername.
+- [x] افزودن آزمون واحد ساخت payload و مدیریت timeout/بستن اتصال.
+- [ ] تأیید CI run `44039319745` شامل Analyze، تمام تست‌ها و ساخت APK ARM64.
+- [ ] آزمون end-to-end کنترل‌شده پس از هماهنگی؛ هیچ پرسش آزمایشی به گیرندگان واقعی تلگرام ارسال نشده است.
