@@ -40,6 +40,7 @@ void main() {
   test('embedded catalogue contains all 47 store products', () {
     final items = fallbackCatalog();
     expect(items.length, 47);
+    expect(items.every((p) => !p.priceVerified), isTrue);
     expect(items.where((p) => p.category == 'چای').length, 24);
     expect(items.where((p) => p.category == 'دمنوش').length, 14);
     expect(items.where((p) => p.category == 'ادویه').length, 9);
@@ -55,6 +56,7 @@ test('store API parser accepts active products and rejects invalid or inactive r
   expect(products, hasLength(1));
   expect(products.single.name, 'چای نمونه');
   expect(products.single.price, 125000);
+  expect(products.single.priceVerified, isTrue);
 });
 
   test('Q&A payload matches the website API contract', () {
