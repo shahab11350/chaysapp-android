@@ -124,3 +124,14 @@ This section supersedes any older checklist wording above when there is a confli
 
 docs/CHAYSA_PROJECT_MASTER.md and docs/CHAYSA_SYSTEM_SPEC.md were not present on the inspected main branch or this feature branch. This tracker remains the only available in-repository project decision record; no replacement master/spec documents were fabricated.
 
+
+
+## Android architecture correction — 2026-11-17
+
+- Owner decision: remove the 3D character and all companion/mascot implementation from the Android project.
+- Owner decision: the Android app must expose the complete official CHAYSA website experience inside the app, rather than maintain a partial native catalogue and hand off checkout to a separate website page.
+- The official website is the source of truth. The app now loads `https://chaysa.up.railway.app/` in an in-app WebView and provides in-app shortcuts to Home, Products, Health Advisor, Buying & Services Guide, Q&A, Tutorials, Invitations, About, Music, and Exit.
+- This architecture keeps website content and checkout logic on the existing site and avoids duplicating product prices, catalogue data, or order rules in the Android client.
+- The WebView enables JavaScript, supports HTTPS navigation, offers back/refresh controls, and displays a functional retry screen for main-frame loading failures. Non-HTTPS schemes are delegated to Android handlers.
+- Removed the 3D viewer dependency, 3D asset generator, and tests tied to GLB animation clips. No website source, backend service, production deployment, or `main` branch is changed.
+- CI analysis, tests, APK build, and artifact upload are pending for this commit. Build success will not be described as proof of real-device checkout/payment behavior.

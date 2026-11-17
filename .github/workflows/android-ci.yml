@@ -24,22 +24,8 @@ jobs:
         run: flutter --version
       - name: Generate Android platform project
         run: flutter create --platforms=android --org com.chaysa --project-name chaysapp .
-      - name: Generate CHAYSA 3D companion asset
-        run: python3 tool/generate_chaysa_companion.py
-      - name: Configure scoped local 3D viewer traffic
+      - name: Configure Android network permission
         run: |
-          test -s assets/chaysa_companion.glb
-          mkdir -p android/app/src/main/res/xml
-          cat > android/app/src/main/res/xml/network_security_config.xml <<'EOF'
-          <?xml version="1.0" encoding="utf-8"?>
-          <network-security-config>
-              <base-config cleartextTrafficPermitted="false" />
-              <domain-config cleartextTrafficPermitted="true">
-                  <domain includeSubdomains="false">localhost</domain>
-                  <domain includeSubdomains="false">127.0.0.1</domain>
-              </domain-config>
-          </network-security-config>
-          EOF
           python3 - <<'PY'
           from pathlib import Path
 
@@ -56,15 +42,13 @@ jobs:
                   + '    <uses-permission android:name="android.permission.INTERNET" />'
                   + manifest[tag_end + 1:]
               )
-          if "android:networkSecurityConfig=" not in manifest:
+          if "android:usesCleartextTraffic=" not in manifest:
               manifest = manifest.replace(
                   "<application",
-                  '<application android:networkSecurityConfig="@xml/network_security_config" '
-                  'android:usesCleartextTraffic="false"',
+                  '<application android:usesCleartextTraffic="false"',
                   1,
               )
           manifest_path.write_text(manifest, encoding="utf-8")
-
           PY
       - name: Install dependencies
         run: flutter pub get
@@ -72,11 +56,12 @@ jobs:
         run: flutter analyze --no-fatal-infos
       - name: Test
         run: flutter test
-      - name: Build debug APK
+      - name: Build installable ARM64 debug APK
         run: flutter build apk --debug --target-platform android-arm64
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
-          name: chaysapp-debug-apk-arm64
+          name: chaysapp-android-webview-arm64
           path: build/app/outputs/flutter-apk/app-debug.apk
           if-no-files-found: error
+          retention-days: 14
