@@ -213,6 +213,9 @@ void main() {
     ));
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.byType(AlertDialog), findsNothing);
+    debugPrint('CHAYSA_INVITE_PAGE_COUNT:${find.byType(InvitePage, skipOffstage: false).evaluate().length}');
+    debugPrint('CHAYSA_NAVIGATOR_COUNT:${find.byType(Navigator, skipOffstage: false).evaluate().length}');
+    debugDumpApp();
     expect(find.byType(InvitePage), findsOneWidget);
     await tester.scrollUntilVisible(
       find.text('افزودن مخاطب دیگر'),
