@@ -12,7 +12,7 @@ void main()=>runApp(const ChaysaApp());
 const forest=Color(0xFF173B2B), green=Color(0xFF244B37), gold=Color(0xFFB99B55), paper=Color(0xFFF7F5EF), ink=Color(0xFF26372B), muted=Color(0xFF777777);
 const site='https://chaysa.up.railway.app/';
 const orderUrl='${site}products.html#products';
-const questionApi='https://black-mud-3a10.faryadereza.workers.dev/';
+const questionApi='${site}api/questions';
 const tracks=['c5f7a061-299b-4b1d-a8f4-06743f2aa292','bd6ae157-548b-4b59-a459-7a4b30d97352','69996b36-0658-42e4-8955-d05a9247e799','54319a6b-bb2b-4d49-a1bc-6e04ef23f887'];
 
 final mainShellKey=GlobalKey<_MainShellState>();
@@ -37,6 +37,13 @@ List<Product> parseStoreProducts(dynamic payload){
  }
  return result;
 }
+Map<String,String> buildQuestionPayload({required String firstName,required String lastName,required String question,required String telegramUsername}) => {
+ 'firstName':firstName.trim(),
+ 'lastName':lastName.trim(),
+ 'question':question.trim(),
+ 'telegramUsername':telegramUsername.trim().replaceFirst(RegExp(r'^@'), ''),
+};
+
 const rawCatalog='''چای|چای نارگیل کیسه‌ای|1401008|479000
 چای|چای کوهی|1401029|745000
 چای|چای سبز و رزماری|1401034|799000
@@ -265,14 +272,29 @@ class _QuestionState extends State<QuestionPage>{
  Future<void> send()async{
   final error=_validate();if(error!=null){setState(()=>status=error);return;}
   setState((){busy=true;status='در حال ارسال...';});
+  final client=HttpClient()..connectionTimeout=const Duration(seconds:8);
   try{
-   final h=HttpClient();final r=await h.postUrl(Uri.parse(questionApi));r.headers.contentType=ContentType.json;
-   r.write(jsonEncode({'message':'درخواست جدید از اپلیکیشن چایسا\\n\\nنام و نام خانوادگی: ${first.text.trim()} ${last.text.trim()}\\nآیدی تلگرام: @${telegram.text.trim().replaceFirst(RegExp(r'^@'), '')}\\n\\nمتن پرسش:\\n${q.text.trim()}'}));
-   final res=await r.close();final body=jsonDecode(await res.transform(utf8.decoder).join());h.close();
-   if(res.statusCode<200||res.statusCode>=300||body['ok']!=true)throw Exception();
+   final request=await client.postUrl(Uri.parse(questionApi)).timeout(const Duration(seconds:12));
+   request.headers.contentType=ContentType.json;
+   request.headers.set(HttpHeaders.acceptHeader,'application/json');
+   request.write(jsonEncode(buildQuestionPayload(
+    firstName:first.text,
+    lastName:last.text,
+    question:q.text,
+    telegramUsername:telegram.text,
+   )));
+   final response=await request.close().timeout(const Duration(seconds:15));
+   final responseText=await response.transform(utf8.decoder).join();
+   final body=jsonDecode(responseText);
+   if(response.statusCode<200||response.statusCode>=300||body is! Map||body['ok']!=true)throw Exception();
+   if(!mounted)return;
    setState((){status='پرسشت با موفقیت ثبت شد. همکاران چایسا از طریق تلگرام پاسخ می‌دن.';q.clear();telegram.clear();});
-  }catch(_){setState(()=>status='ارسال ناموفق بود؛ اتصال اینترنت را بررسی کن و دوباره تلاش کن.');}
-  finally{if(mounted)setState(()=>busy=false);}
+  }catch(_){
+   if(mounted)setState(()=>status='ارسال ناموفق بود؛ اتصال اینترنت را بررسی کن و دوباره تلاش کن.');
+  }finally{
+   client.close(force:true);
+   if(mounted)setState(()=>busy=false);
+  }
  }
  @override Widget build(BuildContext c)=>Directionality(textDirection:TextDirection.rtl,child:Scaffold(appBar:AppBar(title:const Text('پرسش از شما، پاسخ از ما')),body:ListView(padding:const EdgeInsets.all(18),children:[
   const Text('سؤال، ابهام یا پیشنهادت رو برامون بنویس. همکاران چایسا بررسی می‌کنن و پاسخ رو در تلگرام می‌فرستن.',style:TextStyle(height:1.9)),
