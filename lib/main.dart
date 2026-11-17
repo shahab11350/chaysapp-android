@@ -340,7 +340,7 @@ class _CheckoutPageState extends State<CheckoutPage>{
    final raw=await res.transform(utf8.decoder).join().timeout(const Duration(seconds:12));
    final parsed=parseIranLocations(jsonDecode(raw));
    if(parsed.isEmpty)throw Exception('invalid location data');
-   if(mounted)setState(()=>locationMap=parsed..keys.toList()..sort());
+   if(mounted)setState(()=>locationMap=parsed);
    if(mounted)setState(()=>provinces=parsed.keys.toList()..sort());
   }catch(_){
    if(mounted)setState(()=>locationError='فهرست استان و شهر بارگذاری نشد؛ اتصال اینترنت را بررسی کنید.');
