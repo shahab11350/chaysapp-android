@@ -145,3 +145,11 @@
 2. ایجاد scaffold استاندارد Android در شاخه توسعه، پس از تعیین/تأیید package ID و بررسی مجوزهای Android؛ سپس build واقعی APK در CI.
 3. ممیزی قرارداد داده زنده محصولات، تصاویر و cache؛ بدون فرض اینکه seed برابر داده جاری Volume است.
 4. تعریف قرارداد امن و مشترک برای هویت مشتری، پرداخت و رهگیری سفارش پیش از ساخت این قابلیت‌ها.
+
+
+## 13. CI نتیجه و بازیابی ساخت Android — 2026-11-17
+- پس از اصلاح آزمون، run `44038955757` با Analyze موفق و هر ۴ تست موفق به مرحله Build رسید؛ Build به دلیل نبود فایل `android/app/build.gradle` شکست خورد. این نتیجه علت مانع ساخت را به‌صورت قطعی مشخص کرد.
+- سابقه مخزن نشان داد workflow قبلی در run موفق `43820857974` مرحله `flutter create --platforms=android --org com.chaysa --project-name chaysapp .` را اجرا می‌کرد و سپس APK آزمایشی ARM64 می‌ساخت.
+- همان مرحله ساخت scaffold موقت در CI فعلی بازیابی شد؛ Build اکنون با `--target-platform android-arm64` اجرا و artifact با نام `chaysapp-debug-apk-arm64` بارگذاری می‌شود. commit workflow: `8adb9077739136c94cb00cc3353fe96a2d55b4db`.
+- CI جدید run `44039180342` برای commit فوق در وضعیت queued بود؛ نتیجه موفقیت یا artifact هنوز تأیید نشده است.
+- scaffold Android فعلاً در runner ساخته می‌شود و در مخزن commit نشده است. بنابراین CI می‌تواند APK آزمایشی تولید کند، اما پروژه هنوز فایل‌های Android پایدار و قابل نگهداری در شاخه ندارد؛ پیش از انتشار باید scaffold در مخزن تثبیت و package ID و تنظیمات امضا بررسی شوند.
