@@ -63,7 +63,7 @@ ThemeData _buildChaysaTheme(){
 
 
 final mainShellKey=GlobalKey<_MainShellState>();
-class ChaysaApp extends StatelessWidget { const ChaysaApp({super.key}); @override Widget build(BuildContext c)=>MaterialApp(title:'چایسا',debugShowCheckedModeBanner:false,theme:_buildChaysaTheme(),builder:(context,child)=>Listener(onPointerDown:(_)=>mainShellKey.currentState?.react(),child:Column(children:[Expanded(child:child??const SizedBox.shrink()),CompactBottomBar(selected:mainShellKey.currentState?.tab??0,onSelect:(v)=>mainShellKey.currentState?.goTab(v))])),home:MainShell(key:mainShellKey)); }
+class ChaysaApp extends StatelessWidget { const ChaysaApp({super.key}); @override Widget build(BuildContext c)=>MaterialApp(title:'چایسا',debugShowCheckedModeBanner:false,theme:_buildChaysaTheme(),builder:(context,child)=>Listener(onPointerDown:(_)=>mainShellKey.currentState?.react(),child:child??const SizedBox.shrink()),home:MainShell(key:mainShellKey)); }
 class CompactBottomBar extends StatelessWidget {
  const CompactBottomBar({super.key,required this.selected,required this.onSelect});
  final int selected;
