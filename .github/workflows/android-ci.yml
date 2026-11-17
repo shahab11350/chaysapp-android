@@ -24,6 +24,8 @@ jobs:
         run: flutter --version
       - name: Generate Android platform project
         run: flutter create --platforms=android --org com.chaysa --project-name chaysapp .
+      - name: Generate CHAYSA 3D companion asset
+        run: python3 tool/generate_chaysa_companion.py
       - name: Install dependencies
         run: flutter pub get
       - name: Analyze
