@@ -1,26 +1,40 @@
 # CHAYSAPP — Android
 
-Independent Flutter Android app for the CHAYSA store.
+اپلیکیشن اندرویدی چایسا بر پایه Flutter؛ توسعه در شاخه مستقل و بدون انتشار عملیاتی.
 
-## Current stage
+## وضعیت فعلی
 
-This is the first installable app scaffold. It includes:
-- Home, categories, search, product details and more sections
-- Persian right-to-left layout
-- Bright cream, green, yellow, coral and sky palette
-- Local sample products for interface testing
-- GitHub Actions workflow that analyzes, tests and builds a debug APK
+- رابط بومی Flutter با صفحه خانه، فهرست محصولات، جست‌وجو، جزئیات محصول و بخش‌های محتوایی موجود.
+- دریافت کاتالوگ از API اصلی فروشگاه: `GET /api/products`.
+- قیمت فقط وقتی به‌عنوان قیمت جاری نمایش داده می‌شود که از API سرور دریافت و اعتبارسنجی شده باشد. قیمت‌های محلی fallback برای نمایش تجاری معتبر نیستند.
+- پرسش‌وپاسخ به API اصلی سایت `POST /api/questions` متصل است؛ پرسش در سرور ثبت می‌شود و برای گیرندگان تعیین‌شده تلگرام ارسال می‌شود.
+- CI کد را تحلیل می‌کند، تست‌های Flutter را اجرا می‌کند، ساختار Android را در runner با Flutter ایجاد می‌کند و APK آزمایشی ARM64 می‌سازد.
 
-## Important limitations of this first build
+## قابلیت‌های هنوز تکمیل‌نشده
 
-- Sample products and descriptions are placeholders, not live store inventory.
-- Product photos, official approved CHAYSA logo artwork and final brand assets are not connected yet.
-- Ordering and payment are not implemented in the app. The intended flow is to open the matching product order page on the existing store website after verified URLs are supplied.
-- FAQ, contact and invitation sections are interface placeholders pending connection to real services.
-- No customer accounts, checkout, or backend API are included yet.
+- سبد خرید و checkout بومی، پرداخت، حساب مشتری و رهگیری امن سفارش در اپ هنوز پیاده‌سازی نشده‌اند.
+- مسیر فعلی تکمیل سفارش هنوز به صفحه سایت هدایت می‌شود؛ این وضعیت موقت است و با هدف نهایی اپ مستقل فاصله دارد.
+- مشاور سلامت بومی هنوز پیاده‌سازی نشده است. API راهنمای فعلی سایت جست‌وجوی هدایت‌شده می‌سازد و پاسخ پزشکی اختصاصی تولید نمی‌کند.
+- اتصال end-to-end پرسش‌وپاسخ هنوز با ارسال کنترل‌شده و بدون پیام آزمایشی به گیرندگان واقعی تأیید نشده است.
+- ساختار Android فعلاً در CI تولید می‌شود و پوشه `android/` هنوز به‌صورت پایدار در مخزن ثبت نشده است.
 
-## Build
+## ساخت آزمایشی
 
-The GitHub Actions workflow runs on pushes to `main` and can also be started manually. It uploads a debug APK as an Actions artifact for device testing.
+Workflow مربوط به CI از دستور زیر برای ایجاد موقت پروژه Android استفاده می‌کند:
 
-The debug APK is for the first UI/device test. Before distributing updates that must install over the same app, configure a persistent signing key and keep the Android application ID and signing key unchanged.
+```bash
+flutter create --platforms=android --org com.chaysa --project-name chaysapp .
+flutter pub get
+flutter analyze --no-fatal-infos
+flutter test
+flutter build apk --debug --target-platform android-arm64
+```
+
+این ساخت debug برای آزمون فنی است و نسخه قابل انتشار محسوب نمی‌شود. پیش از انتشار یا ارائه به مشتری، باید scaffold Android در مخزن تثبیت، شناسه برنامه و مجوزها بازبینی، کلید امضای پایدار پیکربندی و آزمون روی دستگاه واقعی انجام شود.
+
+## اصول
+
+- هیچ endpoint مدیریتی یا credential در اپ مشتری قرار نگیرد.
+- قواعد قیمت، موجودی و سفارش فقط از منبع معتبر سمت سرور پیروی کنند.
+- داده پژوهشی سلامت تا تکمیل مدارک و بازبینی متخصص به مشتری نمایش داده نشود.
+- هیچ تغییر production، merge یا انتشار APK بدون مجوز صریح جداگانه انجام نشود.
