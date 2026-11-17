@@ -38,6 +38,21 @@ void main() {
     expect(find.text('ادویه'), findsOneWidget);
   });
 
+  testWidgets('home category shortcut opens the matching product filter', (tester) async {
+    await tester.pumpWidget(const ChaysaApp());
+    await tester.pump(const Duration(milliseconds: 100));
+
+    await tester.tap(find.byKey(const ValueKey('home-category-herbal')));
+    await tester.pump(const Duration(milliseconds: 1200));
+    await tester.pumpAndSettle();
+
+    expect(find.text('محصولات چایسا'), findsOneWidget);
+    final herbalChip = tester.widget<ChoiceChip>(
+      find.widgetWithText(ChoiceChip, 'دمنوش'),
+    );
+    expect(herbalChip.selected, isTrue);
+  });
+
   test('embedded catalogue contains all 47 store products', () {
     final items = fallbackCatalog();
     expect(items.length, 47);
