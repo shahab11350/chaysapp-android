@@ -40,3 +40,5 @@
 - Created `docs/INDEPENDENT_APP_PRODUCT_PLAN.md` with architecture, scope, safety gates, audit findings, phases, and acceptance criteria.
 - Initial code audit: product list currently syncs by parsing `products.html`; order flow redirects to the website; native checkout/payment not verified; Q&A uses a separate Cloudflare Worker requiring ownership/data-flow audit; native health advisor not verified.
 - No app runtime code changed, no merge, no APK release, and no production deployment.
+
+- Follow-up audit of site `server.js`: public product/order/question/guide endpoints mapped. Current health guide prepares external Google searches; it does not generate medical answers. No public customer order lookup/account endpoint was found in the inspected route list. See section 8 of the product plan.
