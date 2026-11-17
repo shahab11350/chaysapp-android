@@ -37,6 +37,22 @@ List<Product> parseStoreProducts(dynamic payload){
  }
  return result;
 }
+Map<String,List<String>> parseIranLocations(dynamic payload){
+ if(payload is! Map) return <String,List<String>>{};
+ final rawProvinces=payload['provinces'],rawCities=payload['cities'];
+ if(rawProvinces is! List||rawCities is! List) return <String,List<String>>{};
+ final result=<String,List<String>>{};
+ for(final province in rawProvinces){
+  if(province is! Map) continue;
+  final name=(province['name']??'').toString().trim();
+  final id=int.tryParse((province['id']??'').toString());
+  if(name.isEmpty||id==null) continue;
+  final names=rawCities.where((city)=>city is Map&&int.tryParse((city['province_id']??'').toString())==id)
+   .map((city)=>(city['name']??'').toString().trim()).where((city)=>city.isNotEmpty).toSet().toList()..sort();
+  result[name]=names;
+ }
+ return result;
+}
 Map<String,String> buildQuestionPayload({required String firstName,required String lastName,required String question,required String telegramUsername}) => {
  'firstName':firstName.trim(),
  'lastName':lastName.trim(),
@@ -313,6 +329,26 @@ class _CheckoutPageState extends State<CheckoutPage>{
  final formKey=GlobalKey<FormState>();
  final name=TextEditingController(),family=TextEditingController(),contact=TextEditingController(),messengerId=TextEditingController(),province=TextEditingController(),city=TextEditingController(),address=TextEditingController(),postal=TextEditingController(),notes=TextEditingController();
  String messenger='';bool accepted=false,busy=false,registered=false;String status='',invoice='';
+ Map<String,List<String>> locationMap={};List<String> provinces=[],cities=[];bool locationsLoading=true;String locationError='';
+ @override void initState(){super.initState();_loadIranLocations();}
+ Future<void> _loadIranLocations()async{
+  final client=HttpClient()..connectionTimeout=const Duration(seconds:8);
+  try{
+   final req=await client.getUrl(Uri.parse('${site}iran-locations.json')).timeout(const Duration(seconds:10));
+   final res=await req.close().timeout(const Duration(seconds:12));
+   if(res.statusCode!=200)throw Exception('location data unavailable');
+   final raw=await res.transform(utf8.decoder).join().timeout(const Duration(seconds:12));
+   final parsed=parseIranLocations(jsonDecode(raw));
+   if(parsed.isEmpty)throw Exception('invalid location data');
+   if(mounted)setState(()=>locationMap=parsed..keys.toList()..sort());
+   if(mounted)setState(()=>provinces=parsed.keys.toList()..sort());
+  }catch(_){
+   if(mounted)setState(()=>locationError='فهرست استان و شهر بارگذاری نشد؛ اتصال اینترنت را بررسی کنید.');
+  }finally{client.close(force:true);if(mounted)setState(()=>locationsLoading=false);}
+ }
+ void selectProvince(String? value){
+  setState((){province.text=value??'';city.clear();cities=value==null?[]:(locationMap[value]??[]);});
+ }
  @override void dispose(){for(final x in [name,family,contact,messengerId,province,city,address,postal,notes]){x.dispose();}super.dispose();}
  Product? productFor(String sku){for(final p in widget.products){if(p.code==sku)return p;}return null;}
  String? requiredField(String? v)=>v==null||v.trim().isEmpty?'این فیلد الزامی است.':null;
@@ -360,7 +396,25 @@ class _CheckoutPageState extends State<CheckoutPage>{
   DropdownButtonFormField<String>(initialValue:messenger.isEmpty?null:messenger,decoration:const InputDecoration(labelText:'پیام‌رسان انتخابی *'),items:const [DropdownMenuItem(value:'telegram',child:Text('تلگرام')),DropdownMenuItem(value:'rubika',child:Text('روبیکا'))],onChanged:registered?null:(v)=>setState(()=>messenger=v??''),validator:(_)=>messenger.isEmpty?'پیام‌رسان را انتخاب کنید.':null),
   const SizedBox(height:10),input(messengerId,'شناسه گفت‌وگو در پیام‌رسان *',validator:validateMessenger),
   if(messenger=='rubika')const Text('ربات چایسا را باز کنید و Start را بزنید؛ شناسه گفت‌وگو را از ربات دریافت کنید.',style:TextStyle(fontSize:12,color:muted)),
-  input(province,'استان *'),input(city,'شهر *'),input(address,'نشانی دقیق محل تحویل *',lines:3),input(postal,'کد پستی ۱۰ رقمی *',validator:validatePostal,keyboard:TextInputType.number),input(notes,'توضیحات تحویل (اگر ندارید بنویسید: ندارد) *',lines:2),
+  DropdownButtonFormField<String>(
+   key:ValueKey('province-${province.text}'),
+   initialValue:province.text.isEmpty?null:province.text,
+   decoration:InputDecoration(labelText:'استان *',helperText:locationsLoading?'در حال دریافت فهرست استان‌ها...':null),
+   items:provinces.map((p)=>DropdownMenuItem(value:p,child:Text(p))).toList(),
+   onChanged:registered||locationsLoading?null:selectProvince,
+   validator:(v)=>v==null||v.isEmpty?'استان را انتخاب کنید.':null,
+  ),
+  const SizedBox(height:10),
+  DropdownButtonFormField<String>(
+   key:ValueKey('city-${province.text}'),
+   initialValue:city.text.isEmpty?null:city.text,
+   decoration:InputDecoration(labelText:'شهر *',helperText:province.text.isEmpty?'ابتدا استان را انتخاب کنید':null),
+   items:cities.map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(),
+   onChanged:registered||province.text.isEmpty||cities.isEmpty?null:(v)=>setState(()=>city.text=v??''),
+   validator:(v)=>v==null||v.isEmpty?'شهر را انتخاب کنید.':null,
+  ),
+  if(locationError.isNotEmpty)Padding(padding:const EdgeInsets.only(top:6,bottom:10),child:Text(locationError,style:const TextStyle(color:Colors.deepOrange,fontSize:12))),
+  input(address,'نشانی دقیق محل تحویل *',lines:3),input(postal,'کد پستی ۱۰ رقمی *',validator:validatePostal,keyboard:TextInputType.number),input(notes,'توضیحات تحویل (اگر ندارید بنویسید: ندارد) *',lines:2),
   Card(color:const Color(0xFFFFFCF4),child:Padding(padding:const EdgeInsets.all(12),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
    const Text('خلاصه سفارش',style:TextStyle(fontWeight:FontWeight.bold,color:forest)),
    ...widget.cart.entries.map((e)=>Text('${productFor(e.key)?.name??e.key} × ${fa('${e.value}')}')),
