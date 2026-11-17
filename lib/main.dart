@@ -14,6 +14,7 @@ const forest=Color(0xFF173B2B), green=Color(0xFF244B37), gold=Color(0xFFB99B55),
 const site='https://chaysa.up.railway.app/';
 const orderUrl='${site}products.html#products';
 const questionApi='${site}api/questions';
+const chaysaRubikaBotUrl='https://rubika.ir/Chaysa2026bot';
 const tracks=['c5f7a061-299b-4b1d-a8f4-06743f2aa292','bd6ae157-548b-4b59-a459-7a4b30d97352','69996b36-0658-42e4-8955-d05a9247e799','54319a6b-bb2b-4d49-a1bc-6e04ef23f887'];
 ThemeData _buildChaysaTheme(){
  const radius=BorderRadius.all(Radius.circular(14));
@@ -277,6 +278,7 @@ class _MainShellState extends State<MainShell>{
  List<Product> get visible=>products.where((p)=>(category=='همه'||p.category==category)&&(query.isEmpty||p.name.contains(query)||p.code.contains(query)||p.category.contains(query))).toList();
  void push(Widget p)=>Navigator.push(context,MaterialPageRoute(builder:(_)=>p));
  void addToCart(Product p){if(!p.priceVerified){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('ابتدا فهرست و قیمت‌ها را به‌روز کنید.')));return;}setState(()=>cart[p.code]=(cart[p.code]??0)+1);react('به سبد خرید اضافه شد.');}
+ void decreaseFromCart(Product p){final current=cart[p.code]??0;if(current<=0)return;setState(()=>current==1?cart.remove(p.code):cart[p.code]=current-1);react('تعداد محصول کم شد.');}
  void openCart()=>push(CartPage(products:products,initialCart:Map<String,int>.from(cart),onCartChanged:(v)=>setState(()=>cart=Map<String,int>.from(v)),onCheckout:(v)=>push(CheckoutPage(products:products,cart:Map<String,int>.from(v),onOrderRegistered:(){if(mounted)setState(()=>cart.clear());}))));
  void goTab(int v){if(!mounted)return;setState(()=>tab=v);Navigator.of(context).popUntil((route)=>route.isFirst);}
  @override Widget build(BuildContext c)=>Directionality(textDirection:TextDirection.rtl,child:Scaffold(appBar:AppBar(title:Row(children:[Image.asset('assets/chaysa_logo.png',width:92,height:44),const SizedBox(width:6),const Text('چایسا',style:TextStyle(fontSize:15,fontWeight:FontWeight.bold))]),actions:[IconButton(tooltip:'سبد خرید',onPressed:openCart,icon:Badge(label:Text(fa('${cart.values.fold<int>(0,(a,b)=>a+b)}')),isLabelVisible:cart.isNotEmpty,child:const Icon(Icons.shopping_cart_outlined))),SizedBox(width:172,child:Padding(padding:const EdgeInsets.symmetric(vertical:7),child:TextField(textDirection:TextDirection.rtl,onChanged:(v)=>setState(()=>query=v),onSubmitted:(_)=>setState(()=>tab=1),decoration:InputDecoration(hintText:'جست‌وجو',prefixIcon:const Icon(Icons.search,size:20),contentPadding:const EdgeInsets.symmetric(vertical:0,horizontal:8),filled:true,fillColor:Colors.white,border:OutlineInputBorder(borderRadius:BorderRadius.circular(22),borderSide:BorderSide.none)))))]),body:IndexedStack(index:tab,children:[home(),productList()]),bottomNavigationBar:CompactBottomBar(selected:tab,onSelect:goTab))); 
@@ -305,6 +307,7 @@ class _MainShellState extends State<MainShell>{
   OutlinedButton.icon(onPressed:(){react('کدوم امکان رو با هم امتحان کنیم؟');setState(()=>showMore=!showMore);},icon:Icon(showMore?Icons.expand_less:Icons.expand_more),label:const Text('امکانات بیشتر')),
   AnimatedCrossFade(duration:const Duration(milliseconds:220),crossFadeState:showMore?CrossFadeState.showFirst:CrossFadeState.showSecond,firstChild:Column(children:[
    _more(Icons.card_giftcard,'دعوت دوستان',()=>push(const InvitePage())),
+   _more(Icons.health_and_safety_outlined,'مشاور سلامت چایسا',()=>push(const HealthAdvisorPage())),
    _more(Icons.menu_book_outlined,'راهنمای خرید و خدمات',()=>push(const BuyingServicesGuidePage())),
    _more(Icons.question_answer,'پرسش و پاسخ',()=>push(const QuestionPage())),
    _more(Icons.storefront,'درباره ما',()=>push(const AboutPage())),
@@ -328,8 +331,8 @@ class _MainShellState extends State<MainShell>{
  ));
  Widget _calendarFace()=>Container(width:116,height:116,decoration:BoxDecoration(shape:BoxShape.circle,color:forest,border:Border.all(color:gold,width:2),boxShadow:[BoxShadow(color:forest.withOpacity(.12),blurRadius:8)]),child:Column(mainAxisAlignment:MainAxisAlignment.center,children:[const Text('تقویم',style:TextStyle(color:Color(0xFFF0D58C),fontSize:11)),Text(jalaliDate(now),style:const TextStyle(color:Colors.white,fontWeight:FontWeight.bold,fontSize:13)),const SizedBox(height:3),Text(fa('${now.year}/${now.month.toString().padLeft(2,'0')}/${now.day.toString().padLeft(2,'0')}'),style:const TextStyle(color:Colors.white70,fontSize:10))]));
  Widget _analogClock()=>SizedBox(width:116,height:116,child:CustomPaint(painter:ClockFacePainter(now)));
- Widget _more(IconData i,String t,VoidCallback f)=>Card(color:Colors.white,child:ListTile(leading:Icon(i,color:gold),title:Text(t),trailing:const Icon(Icons.chevron_left),onTap:(){final line=t=='دعوت دوستان'?'دوستات رو هم به چایسا دعوت می‌کنی؟':t=='پرسش و پاسخ'?'سؤالی داری؟ من گوش می‌دم!':t=='ویدئوهای آموزشی'?'بیا با هم بیشتر یاد بگیریم!':t=='موسیقی چایسا'?'یه موسیقی دل‌نشین گوش کنیم؟':'بیا بیشتر با چایسا آشنا شو!';react(line);f();}));
- Widget card(Product p)=>Padding(padding:const EdgeInsets.only(bottom:8),child:Card(color:Colors.white,elevation:0,child:ListTile(onTap:(){react('دوست داری دربارهٔ ${p.name} بیشتر بدونی؟');push(ProductPage(p,onAdd:()=>addToCart(p)));},leading:CircleAvatar(backgroundColor:const Color(0xFFE5EADC),child:Text(p.category=='چای'?'🍵':p.category=='دمنوش'?'🌿':'🫙')),title:Text(p.name,style:const TextStyle(fontWeight:FontWeight.bold)),subtitle:Text('شناسه کالا: ${p.code}',style:const TextStyle(fontSize:11)),trailing:Text(p.priceVerified?p.priceText:'قیمت به‌روز نیست',style:const TextStyle(color:forest,fontWeight:FontWeight.bold)))));
+ Widget _more(IconData i,String t,VoidCallback f)=>Card(color:Colors.white,child:ListTile(leading:Icon(i,color:gold),title:Text(t),trailing:const Icon(Icons.chevron_left),onTap:(){final line=t=='مشاور سلامت چایسا'?'مشاور سلامت چایسا در حال تکمیله.':t=='دعوت دوستان'?'دوستات رو هم به چایسا دعوت می‌کنی؟':t=='پرسش و پاسخ'?'سؤالی داری؟ من گوش می‌دم!':t=='ویدئوهای آموزشی'?'بیا با هم بیشتر یاد بگیریم!':t=='موسیقی چایسا'?'یه موسیقی دل‌نشین گوش کنیم؟':'بیا بیشتر با چایسا آشنا شو!';react(line);f();}));
+ Widget card(Product p)=>Padding(padding:const EdgeInsets.only(bottom:8),child:ProductCatalogueCard(product:p,quantity:cart[p.code]??0,onIncrement:()=>addToCart(p),onDecrement:(cart[p.code]??0)>0?()=>decreaseFromCart(p):null));
  Widget filters()=>SingleChildScrollView(scrollDirection:Axis.horizontal,child:Row(children:['همه','چای','دمنوش','ادویه'].map((v)=>Padding(padding:const EdgeInsets.only(left:6),child:ChoiceChip(label:Text(v),selected:category==v,onSelected:(_)=>setState(()=>category=v)))).toList()));
  Widget productList()=>Column(children:[Padding(padding:const EdgeInsets.all(15),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[const Text('محصولات چایسا',style:TextStyle(fontSize:22,fontWeight:FontWeight.bold,color:forest)),const Text('فروشگاهی برای طعم‌های تازه'),const SizedBox(height:10),filters(),Text('${fa('${visible.length}')} محصول · ${synced?'قیمت و فهرست همگام با فروشگاه':'قیمت و موجودی تأیید نشده'}',style:const TextStyle(fontSize:11,color:muted))])),Expanded(child:ListView(padding:const EdgeInsets.symmetric(horizontal:15),children:visible.map(card).toList()))]);
  Widget searchPage()=>Column(children:[Padding(padding:const EdgeInsets.all(15),child:Column(children:[const Text('جست‌وجو در چایسا',style:TextStyle(fontSize:22,color:forest,fontWeight:FontWeight.bold)),TextField(onChanged:(v)=>setState(()=>query=v),decoration:const InputDecoration(prefixIcon:Icon(Icons.search),hintText:'نام محصول یا شناسه کالا')),const SizedBox(height:8),filters()])),Expanded(child:ListView(padding:const EdgeInsets.symmetric(horizontal:15),children:visible.isEmpty?[const Text('نتیجه‌ای پیدا نشد.')]:visible.map(card).toList()))]);
@@ -363,13 +366,23 @@ class ChaysaMascotPainter extends CustomPainter{
   canvas.drawOval(Rect.fromLTWH(w*.18,h*.28,w*.52,h*.075),tea);
   final eye=Paint()..color=forest;
   final eyeY=h*(surprised ? .49 : .52);
-  for(final x in [w*.32,w*.55]){canvas.drawCircle(Offset(x,eyeY),w*(surprised ? .036 : .027),eye);if(surprised)canvas.drawCircle(Offset(x-w*.009,eyeY-w*.012),w*.012,Paint()..color=Colors.white);}
+  for(final x in [w*.32,w*.55]){
+   canvas.drawCircle(Offset(x,eyeY),w*(surprised ? .036 : .029),eye);
+   canvas.drawCircle(Offset(x-w*.009,eyeY-w*.012),w*.012,Paint()..color=Colors.white);
+  }
+  final cheek=Paint()..color=const Color(0xFFE9A7A0).withOpacity(.38);
+  canvas.drawCircle(Offset(w*.245,h*.615),w*.035,cheek);
+  canvas.drawCircle(Offset(w*.625,h*.615),w*.035,cheek);
   final brow=Paint()..color=forest..strokeWidth=2.2..strokeCap=StrokeCap.round;
-  canvas.drawLine(Offset(w*.27,eyeY-h*.075),Offset(w*.37,eyeY-h*.09),brow);
-  canvas.drawLine(Offset(w*.50,eyeY-h*.09),Offset(w*.60,eyeY-h*.075),brow);
-  final mouth=Paint()..color=const Color(0xFF8B4A36)..style=PaintingStyle.stroke..strokeWidth=2.5..strokeCap=StrokeCap.round;
-  if(surprised){canvas.drawOval(Rect.fromCenter(center:Offset(w*.44,h*.66),width:w*.075,height:h*.10),Paint()..color=const Color(0xFF8B4A36));}
-  else{canvas.drawArc(Rect.fromCenter(center:Offset(w*.44,h*.61),width:w*.18,height:h*.12),.15,math.pi-.3,false,mouth);}
+  canvas.drawLine(Offset(w*.27,eyeY-h*.075),Offset(w*.37,eyeY-h*.045),brow);
+  canvas.drawLine(Offset(w*.50,eyeY-h*.045),Offset(w*.60,eyeY-h*.075),brow);
+  final mouth=Paint()..color=const Color(0xFF8B4A36)..style=PaintingStyle.stroke..strokeWidth=2.8..strokeCap=StrokeCap.round;
+  if(surprised){
+   canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(w*.385,h*.625,w*.12,h*.095),Radius.circular(w*.045)),Paint()..color=const Color(0xFF8B4A36));
+  }else{
+   final smile=Path()..moveTo(w*.35,h*.61)..quadraticBezierTo(w*.445,h*.70,w*.54,h*.61);
+   canvas.drawPath(smile,mouth);
+  }
   final steam=Paint()..color=gold.withOpacity(.75)..style=PaintingStyle.stroke..strokeWidth=2..strokeCap=StrokeCap.round;
   for(int i=0;i<2;i++){final path=Path()..moveTo(w*(.36+i*.16),h*.22)..cubicTo(w*(.29+i*.16),h*.15,w*(.44+i*.16),h*.11,w*(.37+i*.16),h*.045);canvas.drawPath(path,steam);}
   final saucer=Paint()..color=const Color(0xFFB99B55).withOpacity(.8);
@@ -393,6 +406,40 @@ class ClockFacePainter extends CustomPainter{
  }
  @override bool shouldRepaint(covariant ClockFacePainter old)=>old.time!=time;
 }
+class ProductCatalogueCard extends StatelessWidget{
+ const ProductCatalogueCard({super.key,required this.product,required this.quantity,required this.onIncrement,required this.onDecrement});
+ final Product product;
+ final int quantity;
+ final VoidCallback onIncrement;
+ final VoidCallback? onDecrement;
+ @override Widget build(BuildContext context)=>Card(
+  color:Colors.white,elevation:0,
+  child:Padding(
+   padding:const EdgeInsets.symmetric(horizontal:4,vertical:7),
+   child:Row(children:[
+    IconButton(
+     key:ValueKey('product-add-${product.code}'),
+     tooltip:'افزایش تعداد ${product.name}',
+     onPressed:onIncrement,
+     icon:const Icon(Icons.add_circle_outline,color:forest),
+    ),
+    Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.center,children:[
+     Text(product.name,textAlign:TextAlign.center,style:const TextStyle(fontWeight:FontWeight.bold,color:forest)),
+     Text('شناسه کالا: ${product.code}',style:const TextStyle(fontSize:11,color:muted)),
+     Text(product.priceVerified?product.priceText:'قیمت به‌روز نیست',style:const TextStyle(fontSize:12,color:forest,fontWeight:FontWeight.w600)),
+     if(quantity>0)Text('تعداد در سبد: ${fa('$quantity')}',style:const TextStyle(fontSize:11,color:green,fontWeight:FontWeight.bold)),
+    ])),
+    IconButton(
+     key:ValueKey('product-remove-${product.code}'),
+     tooltip:'کاهش تعداد ${product.name}',
+     onPressed:onDecrement,
+     icon:const Icon(Icons.remove_circle_outline,color:forest),
+    ),
+   ]),
+  ),
+ );
+}
+
 class ProductPage extends StatelessWidget{
  const ProductPage(this.p,{super.key,this.onAdd});final Product p;final VoidCallback? onAdd;
  @override Widget build(BuildContext c)=>Directionality(textDirection:TextDirection.rtl,child:Scaffold(appBar:AppBar(title:const Text('جزئیات محصول')),body:ListView(padding:const EdgeInsets.all(20),children:[
@@ -448,6 +495,26 @@ Map<String,dynamic> buildOrderPayload({required Map<String,String> customer,requ
  'termsAccepted':true,
  'termsAcceptedAt':termsAcceptedAt,
 };
+class CheckoutActionBar extends StatelessWidget{
+ const CheckoutActionBar({super.key,required this.busy,required this.registered,required this.onSubmit});
+ final bool busy,registered;
+ final VoidCallback onSubmit;
+ @override Widget build(BuildContext context)=>SafeArea(
+  top:false,
+  child:Padding(
+   padding:const EdgeInsets.fromLTRB(18,8,18,10),
+   child:SizedBox(
+    width:double.infinity,
+    child:FilledButton(
+     key:const ValueKey('checkout-submit-button'),
+     onPressed:busy||registered?null:onSubmit,
+     child:Text(busy?'در حال ثبت...':registered?'سفارش ثبت شد':'تأیید و ارسال سفارش'),
+    ),
+   ),
+  ),
+ );
+}
+
 String normalizeOrderDigits(String value){
  const faDigits='۰۱۲۳۴۵۶۷۸۹',arDigits='٠١٢٣٤٥٦٧٨٩';
  final out=StringBuffer();
@@ -524,42 +591,88 @@ class _CheckoutPageState extends State<CheckoutPage>{
    if(mounted)setState((){busy=false;status='نتیجه ثبت سفارش قطعی نیست: ${e.toString().replaceFirst('Exception: ','')} اگر پاسخ سرور قطع شده باشد، ممکن است سفارش ثبت شده باشد؛ پیش از ارسال دوباره با پشتیبانی چایسا هماهنگ کنید.';});
   }finally{client.close(force:true);if(mounted&&busy)setState(()=>busy=false);}
  }
- @override Widget build(BuildContext context)=>Directionality(textDirection:TextDirection.rtl,child:Scaffold(appBar:AppBar(title:const Text('اطلاعات و ثبت سفارش')),body:Form(key:formKey,child:ListView(padding:const EdgeInsets.all(18),children:[
-  const Text('اطلاعات زیر برای ثبت سفارش و هماهنگی تحویل لازم است. قیمت نهایی و مبلغ قابل پرداخت در سرور چایسا محاسبه می‌شود.',style:TextStyle(height:1.9)),
-  const SizedBox(height:12),input(name,'نام *'),input(family,'نام خانوادگی *'),input(contact,'شماره تماس *',keyboard:TextInputType.phone),
-  DropdownButtonFormField<String>(initialValue:messenger.isEmpty?null:messenger,decoration:const InputDecoration(labelText:'پیام‌رسان انتخابی *'),items:const [DropdownMenuItem(value:'telegram',child:Text('تلگرام')),DropdownMenuItem(value:'rubika',child:Text('روبیکا'))],onChanged:registered?null:(v)=>setState(()=>messenger=v??''),validator:(_)=>messenger.isEmpty?'پیام‌رسان را انتخاب کنید.':null),
-  const SizedBox(height:10),input(messengerId,'شناسه گفت‌وگو در پیام‌رسان *',validator:validateMessenger),
-  if(messenger=='rubika')const Text('ربات چایسا را باز کنید و Start را بزنید؛ شناسه گفت‌وگو را از ربات دریافت کنید.',style:TextStyle(fontSize:12,color:muted)),
-  DropdownButtonFormField<String>(
-   key:ValueKey('province-${province.text}'),
-   initialValue:province.text.isEmpty?null:province.text,
-   decoration:InputDecoration(labelText:'استان *',helperText:locationsLoading?'در حال دریافت فهرست استان‌ها...':null),
-   items:provinces.map((p)=>DropdownMenuItem(value:p,child:Text(p))).toList(),
-   onChanged:registered||locationsLoading?null:selectProvince,
-   validator:(v)=>v==null||v.isEmpty?'استان را انتخاب کنید.':null,
+ @override Widget build(BuildContext context)=>Directionality(
+  textDirection:TextDirection.rtl,
+  child:Scaffold(
+   appBar:AppBar(title:const Text('اطلاعات و ثبت سفارش')),
+   body:Form(
+    key:formKey,
+    child:ListView(
+     padding:const EdgeInsets.fromLTRB(18,18,18,24),
+     children:[
+      const Text('اطلاعات زیر برای ثبت سفارش و هماهنگی تحویل لازم است. قیمت نهایی و مبلغ قابل پرداخت در سرور چایسا محاسبه می‌شود.',style:TextStyle(height:1.9)),
+      const SizedBox(height:12),
+      input(name,'نام *'),
+      input(family,'نام خانوادگی *'),
+      input(contact,'شماره تماس *',keyboard:TextInputType.phone),
+      DropdownButtonFormField<String>(
+       initialValue:messenger.isEmpty?null:messenger,
+       decoration:const InputDecoration(labelText:'پیام‌رسان انتخابی *'),
+       items:const [
+        DropdownMenuItem(value:'telegram',child:Text('تلگرام')),
+        DropdownMenuItem(value:'rubika',child:Text('روبیکا')),
+       ],
+       onChanged:registered?null:(v)=>setState(()=>messenger=v??''),
+       validator:(_)=>messenger.isEmpty?'پیام‌رسان را انتخاب کنید.':null,
+      ),
+      const SizedBox(height:10),
+      input(messengerId,'شناسه گفت‌وگو در پیام‌رسان *',validator:validateMessenger),
+      if(messenger=='rubika')const Text('ربات رسمی چایسا را باز کنید و Start را بزنید؛ شناسه گفت‌وگو را از پیام ربات دریافت و در کادر بالا وارد کنید.',style:TextStyle(fontSize:12,color:muted)),
+      if(messenger=='rubika')Padding(
+       padding:const EdgeInsets.only(bottom:10),
+       child:OutlinedButton.icon(
+        key:const ValueKey('rubika-connect-button'),
+        onPressed:registered?null:()=>openUrl(chaysaRubikaBotUrl),
+        icon:const Icon(Icons.open_in_new),
+        label:const Text('بازکردن ربات چایسا در روبیکا'),
+       ),
+      ),
+      DropdownButtonFormField<String>(
+       key:ValueKey('province-${province.text}'),
+       initialValue:province.text.isEmpty?null:province.text,
+       decoration:InputDecoration(labelText:'استان *',helperText:locationsLoading?'در حال دریافت فهرست استان‌ها...':null),
+       items:provinces.map((p)=>DropdownMenuItem(value:p,child:Text(p))).toList(),
+       onChanged:registered||locationsLoading?null:selectProvince,
+       validator:(v)=>v==null||v.isEmpty?'استان را انتخاب کنید.':null,
+      ),
+      const SizedBox(height:10),
+      DropdownButtonFormField<String>(
+       key:ValueKey('city-${province.text}'),
+       initialValue:city.text.isEmpty?null:city.text,
+       decoration:InputDecoration(labelText:'شهر *',helperText:province.text.isEmpty?'ابتدا استان را انتخاب کنید':null),
+       items:cities.map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(),
+       onChanged:registered||province.text.isEmpty||cities.isEmpty?null:(v)=>setState(()=>city.text=v??''),
+       validator:(v)=>v==null||v.isEmpty?'شهر را انتخاب کنید.':null,
+      ),
+      if(locationError.isNotEmpty)Padding(padding:const EdgeInsets.only(top:6,bottom:10),child:Text(locationError,style:const TextStyle(color:Colors.deepOrange,fontSize:12))),
+      input(address,'نشانی دقیق محل تحویل *',lines:3),
+      input(postal,'کد پستی ۱۰ رقمی *',validator:validatePostal,keyboard:TextInputType.number),
+      input(notes,'توضیحات تحویل (اگر ندارید بنویسید: ندارد) *',lines:2),
+      Card(color:const Color(0xFFFFFCF4),child:Padding(padding:const EdgeInsets.all(12),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+       const Text('خلاصه سفارش',style:TextStyle(fontWeight:FontWeight.bold,color:forest)),
+       ...widget.cart.entries.map((e)=>Text('${productFor(e.key)?.name??e.key} × ${fa('${e.value}')}')),
+       const Text('قیمت نهایی در سرور محاسبه می‌شود.',style:TextStyle(fontSize:11,color:muted)),
+      ]))),
+      CheckboxListTile(
+       value:accepted,
+       onChanged:registered?null:(v)=>setState(()=>accepted=v??false),
+       controlAffinity:ListTileControlAffinity.leading,
+       contentPadding:EdgeInsets.zero,
+       title:const Text('تمام اطلاعات واردشده، از جمله نام، شماره تماس، شناسه پیام‌رسان، استان، شهر، نشانی و کد پستی را بررسی و تأیید می‌کنم. مسئولیت صحت اطلاعات و پیامدهای ناشی از اشتباه بر عهده من است.',style:TextStyle(fontSize:12,height:1.7)),
+      ),
+      const Text('اطلاعات برای ثبت سفارش، هماهنگی تحویل و ارسال فاکتور به پیام‌رسان انتخابی به سامانه چایسا منتقل می‌شود.',style:TextStyle(fontSize:11,color:muted,height:1.7)),
+      if(status.isNotEmpty)Padding(padding:const EdgeInsets.only(top:12),child:Text(status,style:TextStyle(color:registered?forest:Colors.deepOrange,height:1.8))),
+      if(invoice.isNotEmpty)...[
+       const Text('فاکتور ثبت‌شده',style:TextStyle(fontWeight:FontWeight.bold,color:forest)),
+       SelectableText(invoice),
+       OutlinedButton.icon(onPressed:()=>Clipboard.setData(ClipboardData(text:invoice)),icon:const Icon(Icons.copy),label:const Text('کپی فاکتور')),
+      ],
+     ],
+    ),
+   ),
+   bottomNavigationBar:CheckoutActionBar(busy:busy,registered:registered,onSubmit:submit),
   ),
-  const SizedBox(height:10),
-  DropdownButtonFormField<String>(
-   key:ValueKey('city-${province.text}'),
-   initialValue:city.text.isEmpty?null:city.text,
-   decoration:InputDecoration(labelText:'شهر *',helperText:province.text.isEmpty?'ابتدا استان را انتخاب کنید':null),
-   items:cities.map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(),
-   onChanged:registered||province.text.isEmpty||cities.isEmpty?null:(v)=>setState(()=>city.text=v??''),
-   validator:(v)=>v==null||v.isEmpty?'شهر را انتخاب کنید.':null,
-  ),
-  if(locationError.isNotEmpty)Padding(padding:const EdgeInsets.only(top:6,bottom:10),child:Text(locationError,style:const TextStyle(color:Colors.deepOrange,fontSize:12))),
-  input(address,'نشانی دقیق محل تحویل *',lines:3),input(postal,'کد پستی ۱۰ رقمی *',validator:validatePostal,keyboard:TextInputType.number),input(notes,'توضیحات تحویل (اگر ندارید بنویسید: ندارد) *',lines:2),
-  Card(color:const Color(0xFFFFFCF4),child:Padding(padding:const EdgeInsets.all(12),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-   const Text('خلاصه سفارش',style:TextStyle(fontWeight:FontWeight.bold,color:forest)),
-   ...widget.cart.entries.map((e)=>Text('${productFor(e.key)?.name??e.key} × ${fa('${e.value}')}')),
-   const Text('قیمت نهایی در سرور محاسبه می‌شود.',style:TextStyle(fontSize:11,color:muted)),
-  ]))),
-  CheckboxListTile(value:accepted,onChanged:registered?null:(v)=>setState(()=>accepted=v??false),controlAffinity:ListTileControlAffinity.leading,contentPadding:EdgeInsets.zero,title:const Text('تمام اطلاعات واردشده، از جمله نام، شماره تماس، شناسه پیام‌رسان، استان، شهر، نشانی و کد پستی را بررسی و تأیید می‌کنم. مسئولیت صحت اطلاعات و پیامدهای ناشی از اشتباه بر عهده من است.',style:TextStyle(fontSize:12,height:1.7))),
-  const Text('اطلاعات برای ثبت سفارش، هماهنگی تحویل و ارسال فاکتور به پیام‌رسان انتخابی به سامانه چایسا منتقل می‌شود.',style:TextStyle(fontSize:11,color:muted,height:1.7)),
-  const SizedBox(height:12),SizedBox(width:double.infinity,child:FilledButton(onPressed:busy||registered?null:submit,child:Text(busy?'در حال ثبت...':registered?'سفارش ثبت شد':'تأیید و ارسال سفارش'))),
-  if(status.isNotEmpty)Padding(padding:const EdgeInsets.only(top:12),child:Text(status,style:TextStyle(color:registered?forest:Colors.deepOrange,height:1.8))),
-  if(invoice.isNotEmpty)...[const Text('فاکتور ثبت‌شده',style:TextStyle(fontWeight:FontWeight.bold,color:forest)),SelectableText(invoice),OutlinedButton.icon(onPressed:()=>Clipboard.setData(ClipboardData(text:invoice)),icon:const Icon(Icons.copy),label:const Text('کپی فاکتور'))],
- ]))));
+ );
 }
 
 class BuyingServicesGuidePage extends StatefulWidget{
