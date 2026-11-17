@@ -180,4 +180,16 @@ test('store API parser accepts active products and rejects invalid or inactive r
     expect(isAllowedGuideSearchUrl('https://www.google.com/url?q=https://evil.example'), isFalse);
     expect(isAllowedGuideSearchUrl('javascript:alert(1)'), isFalse);
   });
+
+  test('Q&A validation rejects missing identity, invalid Telegram ID and links', () {
+    expect(validateQuestionInput(firstName: '', lastName: 'رضایی', telegramUsername: 'sara_123', question: 'پرسش'), isNotNull);
+    expect(validateQuestionInput(firstName: 'سارا', lastName: 'رضایی', telegramUsername: 'bad id', question: 'پرسش'), isNotNull);
+    expect(validateQuestionInput(firstName: 'سارا', lastName: 'رضایی', telegramUsername: 'sara_123', question: 'لینک https://example.com'), contains('لینک'));
+    expect(validateQuestionInput(firstName: 'سارا', lastName: 'رضایی', telegramUsername: 'sara_123', question: '  '), contains('خالی'));
+  });
+
+  test('Q&A validation accepts a normal question and enforces the server length limit', () {
+    expect(validateQuestionInput(firstName: 'سارا', lastName: 'رضایی', telegramUsername: '@sara_123', question: 'زمان ارسال سفارش چقدر است؟'), isNull);
+    expect(validateQuestionInput(firstName: 'سارا', lastName: 'رضایی', telegramUsername: 'sara_123', question: 'ا' * 2001), contains('۲۰۰۰'));
+  });
 }
