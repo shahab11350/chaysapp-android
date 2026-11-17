@@ -6,7 +6,7 @@ Flutter Android companion app for the CHAYSA store.
 
 - The app opens on its own CHAYSA home screen; it does not immediately open the website.
 - Retains the compact top bar and search field, Jalali/Gregorian calendar, analog clock, introduction, primary Products action, expandable “امکانات بیشتر”, one home-screen music shortcut, and fixed Home / Products bottom bar. An exit icon in each app page's app bar opens the native farewell screen; the app closes only after “خدا به همراهت”.
-- Shows a lightweight cup companion in a consistent corner overlay across app routes. It reacts to touch with short, contextual Persian text bubbles and movement.
+- Shows a compact animated 3D cup companion in a consistent corner overlay across app routes. Its bundled GLB model has named idle, greeting, pointing, walking, happy, dance and talk clips, selected by app interactions; a painter fallback remains available if 3D rendering fails.
 - On first launch, the customer may enter a name or skip with ×. A supplied name is stored locally on that device and reused on later visits.
 - Keeps the approved app palette: burgundy, coral, blush pink, lavender and warm ivory.
 - The tutorials screen presents the health and sensitivity warning before opening the existing website tutorials.
@@ -31,9 +31,13 @@ These paths and anchors were checked against the website repository. This does n
 
 The app-to-site cart handoff uses the existing product and invoice controls inside the website WebView. The website repository and its Telegram order endpoint are not modified by this Android change.
 
+## Build prerequisites
+
+Before running `flutter pub get` locally, run `python3 tool/generate_chaysa_companion.py`; this creates the compact `assets/chaysa_companion.glb` model. CI performs this step automatically. Android cleartext access for the 3D viewer is restricted to its local `localhost` and `127.0.0.1` asset server.
+
 ## Work still pending
 
-- The cup companion is a lightweight painter-based 2.5D illustration, not a full 3D model. Natural voice, lip-sync and physical-device motion checks remain pending.
+- The app now wires the generated 3D GLB model and seven named animation clips to a 3D viewer. Natural voice, lip-sync and physical-device checks of rendering, transparency, touch handling and motion quality remain pending.
 - Cross-page music playback, a global stop control and persistence of the customer's music choice are not implemented. The current embedded player is opt-in only.
 - Invitations support up to 20 manually entered recipients, with a separate URL per person using the existing website invitation template. Sharing targets depend on the apps installed on the Android device; real-device verification remains pending.
 - Q&A now uses the app form and the existing Worker endpoint. The app performs local field, username, common-link and profanity checks; robust server-side filtering and endpoint behavior have not been independently verified or changed.

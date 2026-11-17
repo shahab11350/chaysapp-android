@@ -26,6 +26,50 @@ jobs:
         run: flutter create --platforms=android --org com.chaysa --project-name chaysapp .
       - name: Generate CHAYSA 3D companion asset
         run: python3 tool/generate_chaysa_companion.py
+      - name: Configure scoped local 3D viewer traffic
+        run: |
+          test -s assets/chaysa_companion.glb
+          mkdir -p android/app/src/main/res/xml
+          cat > android/app/src/main/res/xml/network_security_config.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <network-security-config>
+              <base-config cleartextTrafficPermitted="false" />
+              <domain-config cleartextTrafficPermitted="true">
+                  <domain includeSubdomains="false">localhost</domain>
+                  <domain includeSubdomains="false">127.0.0.1</domain>
+              </domain-config>
+          </network-security-config>
+          EOF
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          manifest_path = Path("android/app/src/main/AndroidManifest.xml")
+          manifest = manifest_path.read_text(encoding="utf-8")
+          if "android.permission.INTERNET" not in manifest:
+              manifest = re.sub(
+                  r"(<manifest\\b[^>]*>)",
+                  r"\\1\\n    <uses-permission android:name=\"android.permission.INTERNET\" />",
+                  manifest,
+                  count=1,
+              )
+          if "android:networkSecurityConfig=" not in manifest:
+              manifest = manifest.replace(
+                  "<application",
+                  '<application android:networkSecurityConfig="@xml/network_security_config" '
+                  'android:usesCleartextTraffic="false"',
+                  1,
+              )
+          manifest_path.write_text(manifest, encoding="utf-8")
+
+          gradle_path = Path("android/app/build.gradle.kts")
+          gradle = gradle_path.read_text(encoding="utf-8")
+          if "minSdk = flutter.minSdkVersion" in gradle:
+              gradle = gradle.replace("minSdk = flutter.minSdkVersion", "minSdk = 21", 1)
+          elif not re.search(r"minSdk\\s*=\\s*21", gradle):
+              raise SystemExit("The generated Android project must use minSdk 21 or higher.")
+          gradle_path.write_text(gradle, encoding="utf-8")
+          PY
       - name: Install dependencies
         run: flutter pub get
       - name: Analyze

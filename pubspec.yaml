@@ -4,7 +4,7 @@ publish_to: "none"
 version: 1.2.1+5
 
 environment:
-  sdk: ">=3.4.0 <4.0.0"
+  sdk: ">=3.6.0 <4.0.0"
 
 dependencies:
   flutter:
@@ -13,6 +13,7 @@ dependencies:
   webview_flutter: ^4.10.0
   shared_preferences: ^2.3.2
   share_plus: ^12.0.1
+  flutter_3d_controller: ^2.3.0
 
 dev_dependencies:
   flutter_test:
@@ -23,3 +24,4 @@ flutter:
   uses-material-design: true
   assets:
     - assets/chaysa_logo.png
+    - assets/chaysa_companion.glb

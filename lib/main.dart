@@ -8,6 +8,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:flutter_3d_controller/flutter_3d_controller.dart';
 
 class ChaysaLogo extends StatelessWidget {
  const ChaysaLogo({super.key, required this.height, this.light=false});
@@ -46,9 +47,11 @@ const Map<String, String> chaysaRoutes = {
 };
 const questionApi='https://black-mud-3a10.faryadereza.workers.dev/';
 const tracks=['c5f7a061-299b-4b1d-a8f4-06743f2aa292','bd6ae157-548b-4b59-a459-7a4b30d97352','69996b36-0658-42e4-8955-d05a9247e799','54319a6b-bb2b-4d49-a1bc-6e04ef23f887'];
+const chaysaCompanionAsset='assets/chaysa_companion.glb';
+const chaysaCompanionAnimationNames=<String>['Idle','Greeting','Point','Walk','Happy','Dance','Talk'];
 
 final mainShellKey=GlobalKey<_MainShellState>();
-class ChaysaApp extends StatelessWidget { const ChaysaApp({super.key,this.enableFirstLaunchPrompt=true}); final bool enableFirstLaunchPrompt; @override Widget build(BuildContext c)=>MaterialApp(title:'چایسا',debugShowCheckedModeBanner:false,theme:ThemeData(useMaterial3:true,scaffoldBackgroundColor:ivory,colorScheme:ColorScheme.fromSeed(seedColor:burgundy,primary:burgundy,secondary:coral,tertiary:lavender,surface:ivory),appBarTheme:const AppBarTheme(backgroundColor:burgundy,foregroundColor:Colors.white),filledButtonTheme:FilledButtonThemeData(style:FilledButton.styleFrom(backgroundColor:coral,foregroundColor:Colors.white)),inputDecorationTheme:InputDecorationTheme(filled:true,fillColor:Colors.white,border:OutlineInputBorder(borderRadius:BorderRadius.all(Radius.circular(13))))),builder:(context,child)=>Column(children:[Expanded(child:child??const SizedBox.shrink()),CompactBottomBar(selected:mainShellKey.currentState?.tab??0,onSelect:(v)=>mainShellKey.currentState?.goTab(v))]),home:MainShell(key:mainShellKey,enableFirstLaunchPrompt:enableFirstLaunchPrompt)); }
+class ChaysaApp extends StatelessWidget { const ChaysaApp({super.key,this.enableFirstLaunchPrompt=true,this.enable3DCompanion=true}); final bool enableFirstLaunchPrompt,enable3DCompanion; @override Widget build(BuildContext c)=>MaterialApp(title:'چایسا',debugShowCheckedModeBanner:false,theme:ThemeData(useMaterial3:true,scaffoldBackgroundColor:ivory,colorScheme:ColorScheme.fromSeed(seedColor:burgundy,primary:burgundy,secondary:coral,tertiary:lavender,surface:ivory),appBarTheme:const AppBarTheme(backgroundColor:burgundy,foregroundColor:Colors.white),filledButtonTheme:FilledButtonThemeData(style:FilledButton.styleFrom(backgroundColor:coral,foregroundColor:Colors.white)),inputDecorationTheme:InputDecorationTheme(filled:true,fillColor:Colors.white,border:OutlineInputBorder(borderRadius:BorderRadius.all(Radius.circular(13))))),builder:(context,child)=>Column(children:[Expanded(child:child??const SizedBox.shrink()),CompactBottomBar(selected:mainShellKey.currentState?.tab??0,onSelect:(v)=>mainShellKey.currentState?.goTab(v))]),home:MainShell(key:mainShellKey,enableFirstLaunchPrompt:enableFirstLaunchPrompt,enable3DCompanion:enable3DCompanion)); }
 class CompactBottomBar extends StatelessWidget { const CompactBottomBar({super.key,required this.selected,required this.onSelect}); final int selected; final ValueChanged<int> onSelect; @override Widget build(BuildContext c)=>Material(color:Colors.white,elevation:8,child:SafeArea(top:false,child:Container(height:48,decoration:const BoxDecoration(border:Border(top:BorderSide(color:Color(0xFFE8E3D8)))),child:Row(children:[_item(0,Icons.home_outlined,'خانه'),_item(1,Icons.shopping_bag_outlined,'محصولات')])))); Widget _item(int i,IconData icon,String label)=>Expanded(child:InkWell(onTap:()=>onSelect(i),child:Column(mainAxisAlignment:MainAxisAlignment.center,children:[Icon(icon,size:19,color:selected==i?forest:muted),Text(label,style:TextStyle(fontSize:10,color:selected==i?forest:muted,fontWeight:selected==i?FontWeight.bold:FontWeight.normal))]))); }
 
 class Product { const Product(this.category,this.name,this.code,this.price); final String category,name,code; final int price; String get priceText=>'${price.toString().replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'),(_)=>',')} تومان'; }
@@ -316,9 +319,9 @@ const String cartImportScript = r'''
 String jalaliDate(DateTime d){final md=[0,31,59,90,120,151,181,212,243,273,304,334];var gy=d.year;var jy=0;if(gy>1600){jy=979;gy-=1600;}else{jy=0;gy-=621;}final gy2=d.month>2?gy+1:gy;var days=365*gy+(gy2+3)~/4-(gy2+99)~/100+(gy2+399)~/400-80+d.day+md[d.month-1];jy+=33*(days~/12053);days%=12053;jy+=4*(days~/1461);days%=1461;if(days>365){jy+=(days-1)~/365;days=(days-1)%365;}final jm=days<186?1+days~/31:7+(days-186)~/30;final jd=days<186?1+days%31:1+(days-186)%30;return fa('$jy/${jm.toString().padLeft(2,'0')}/${jd.toString().padLeft(2,'0')}');}
 Future<void> openUrl(String s) async { await launchUrl(Uri.parse(s),mode:LaunchMode.externalApplication); }
 
-class MainShell extends StatefulWidget { const MainShell({super.key,this.enableFirstLaunchPrompt=true}); final bool enableFirstLaunchPrompt; @override State<MainShell> createState()=>_MainShellState(); }
+class MainShell extends StatefulWidget { const MainShell({super.key,this.enableFirstLaunchPrompt=true,this.enable3DCompanion=true}); final bool enableFirstLaunchPrompt,enable3DCompanion; @override State<MainShell> createState()=>_MainShellState(); }
 class _MainShellState extends State<MainShell>{
- int tab=0,track=0; String category='همه',query=''; List<Product> products=fallbackCatalog(); bool synced=false,showMore=false,showCart=false; final Map<String,int> cart={}; DateTime now=DateTime.now(); late Timer timer; Timer? _mascotResetTimer; String customerName='',mascotLine=''; bool mascotForward=false; OverlayEntry? _mascotOverlay; bool _namePromptStarted=false;
+ int tab=0,track=0; String category='همه',query=''; List<Product> products=fallbackCatalog(); bool synced=false,showMore=false,showCart=false; final Map<String,int> cart={}; DateTime now=DateTime.now(); late Timer timer; Timer? _mascotResetTimer; String customerName='',mascotLine='',mascotAnimation='Idle'; bool mascotForward=false; OverlayEntry? _mascotOverlay; bool _namePromptStarted=false;
  @override void initState(){super.initState();timer=Timer.periodic(const Duration(seconds:1),(_){if(mounted)setState(()=>now=DateTime.now());});WidgetsBinding.instance.addPostFrameCallback((_){if(!mounted)return;_ensureMascotOverlay();if(widget.enableFirstLaunchPrompt)_loadCustomerIdentity();});}
  @override void dispose(){timer.cancel();_mascotResetTimer?.cancel();_mascotOverlay?.remove();_mascotOverlay=null;super.dispose();}
  void _ensureMascotOverlay(){
@@ -339,7 +342,7 @@ class _MainShellState extends State<MainShell>{
         scale:mascotForward?1.10:1,
         duration:const Duration(milliseconds:240),
         curve:Curves.easeOutBack,
-        child:ChaysaMascot(size:66,surprised:mascotForward),
+        child:ChaysaMascot(size:66,animationName:mascotAnimation,use3D:widget.enable3DCompanion),
        ),
       ),
      ),
@@ -359,16 +362,28 @@ class _MainShellState extends State<MainShell>{
   ));
   Overlay.of(context,rootOverlay:true).insert(_mascotOverlay!);
  }
- void react([String? line]){
+ Duration _mascotActionDuration(String animation){
+  const durations=<String,Duration>{
+   'Greeting':Duration(milliseconds:2050),
+   'Point':Duration(milliseconds:1550),
+   'Walk':Duration(milliseconds:1100),
+   'Happy':Duration(milliseconds:1450),
+   'Dance':Duration(milliseconds:2500),
+   'Talk':Duration(milliseconds:1100),
+  };
+  return durations[animation]??const Duration(milliseconds:1700);
+ }
+ void react([String? line],{String animation='Greeting'}){
   if(!mounted)return;
   mascotForward=true;
+  mascotAnimation=chaysaCompanionAnimationNames.contains(animation)?animation:'Greeting';
   if(line!=null&&line.trim().isNotEmpty)mascotLine=line.trim();
   _mascotResetTimer?.cancel();
   _ensureMascotOverlay();
   _mascotOverlay?.markNeedsBuild();
-  _mascotResetTimer=Timer(const Duration(milliseconds:1500),(){
+  _mascotResetTimer=Timer(_mascotActionDuration(mascotAnimation),(){
    if(!mounted)return;
-   mascotForward=false;mascotLine='';
+   mascotForward=false;mascotLine='';mascotAnimation='Idle';
    _mascotOverlay?.markNeedsBuild();
   });
  }
@@ -387,7 +402,7 @@ class _MainShellState extends State<MainShell>{
   await Future.delayed(const Duration(milliseconds:350));
   if(!mounted)return;
   final controller=TextEditingController();
-  final value=await showDialog<String>(context:context,barrierDismissible:false,builder:(dialogContext)=>Directionality(textDirection:TextDirection.rtl,child:AlertDialog(shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(22)),content:Column(mainAxisSize:MainAxisSize.min,children:[const ChaysaMascot(size:88),const SizedBox(height:8),const Text('سلام! به چایسا خوش اومدی ☕',textAlign:TextAlign.center,style:TextStyle(color:burgundy,fontSize:17,fontWeight:FontWeight.bold)),const SizedBox(height:8),const Text('اگه دوست داری اسمت رو بنویس تا از این به بعد با همون صدات کنیم. اجباری نیست.',textAlign:TextAlign.center,style:TextStyle(height:1.8)),const SizedBox(height:12),TextField(controller:controller,autofocus:true,textCapitalization:TextCapitalization.words,decoration:const InputDecoration(hintText:'اسم شما',prefixIcon:Icon(Icons.person_outline)))]),actionsAlignment:MainAxisAlignment.spaceBetween,actions:[TextButton(onPressed:()=>Navigator.pop(dialogContext,''),child:const Text('× رد کردن')),FilledButton(onPressed:()=>Navigator.pop(dialogContext,controller.text.trim()),child:const Text('ثبت اسم'))])));
+  final value=await showDialog<String>(context:context,barrierDismissible:false,builder:(dialogContext)=>Directionality(textDirection:TextDirection.rtl,child:AlertDialog(shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(22)),content:Column(mainAxisSize:MainAxisSize.min,children:[ChaysaMascot(size:88,animationName:'Greeting',use3D:widget.enable3DCompanion),const SizedBox(height:8),const Text('سلام! به چایسا خوش اومدی ☕',textAlign:TextAlign.center,style:TextStyle(color:burgundy,fontSize:17,fontWeight:FontWeight.bold)),const SizedBox(height:8),const Text('اگه دوست داری اسمت رو بنویس تا از این به بعد با همون صدات کنیم. اجباری نیست.',textAlign:TextAlign.center,style:TextStyle(height:1.8)),const SizedBox(height:12),TextField(controller:controller,autofocus:true,textCapitalization:TextCapitalization.words,decoration:const InputDecoration(hintText:'اسم شما',prefixIcon:Icon(Icons.person_outline)))]),actionsAlignment:MainAxisAlignment.spaceBetween,actions:[TextButton(onPressed:()=>Navigator.pop(dialogContext,''),child:const Text('× رد کردن')),FilledButton(onPressed:()=>Navigator.pop(dialogContext,controller.text.trim()),child:const Text('ثبت اسم'))])));
   controller.dispose();
   if(!mounted)return;
   if(value!=null&&value.trim().isNotEmpty){
@@ -406,14 +421,14 @@ class _MainShellState extends State<MainShell>{
  int get cartTotal=>products.fold(0,(sum,p)=>sum+(cart[p.code]??0)*p.price);
  void openProducts([String? initialQuery]){
   if(!mounted)return;
-  react(initialQuery==null?'بریم سراغ طعم‌های تازه؟':'دارم نتیجه‌های جست‌وجوت رو پیدا می‌کنم.');
+  react(initialQuery==null?'بریم سراغ طعم‌های تازه؟':'دارم نتیجه‌های جست‌وجوت رو پیدا می‌کنم.',animation:'Walk');
   setState((){tab=1;showCart=false;if(initialQuery!=null)query=initialQuery;});
   if(!synced)sync();
  }
  void addToCart(Product p){
   if((cart[p.code]??0)>=999){react('تعداد این محصول به سقف مجاز رسیده.');return;}
   setState(()=>cart[p.code]=(cart[p.code]??0)+1);
-  react('${p.name} به سبدت اضافه شد.');
+  react('${p.name} به سبدت اضافه شد.',animation:'Happy');
  }
  void changeCartQuantity(Product p,int delta){
   setState((){
@@ -421,12 +436,12 @@ class _MainShellState extends State<MainShell>{
    if(next<=0)cart.remove(p.code);
    else if(next<=999)cart[p.code]=next;
   });
-  react(delta>0?'تعداد ${p.name} بیشتر شد.':'تعداد ${p.name} کمتر شد.');
+  react(delta>0?'تعداد ${p.name} بیشتر شد.':'تعداد ${p.name} کمتر شد.',animation:'Point');
  }
- void clearCart(){setState(cart.clear);react('سبد خریدت خالی شد.');}
+ void clearCart(){setState(cart.clear);react('سبد خریدت خالی شد.',animation:'Happy');}
  void openOrderCheckout(){
   if(cart.isEmpty)return;
-  react('سبدت رو برای ثبت سفارش آماده کردم.');
+  react('سبدت رو برای ثبت سفارش آماده کردم.',animation:'Point');
   final items=<Map<String,Object>>[];
   for(final entry in cart.entries){
    final matches=products.where((p)=>p.code==entry.key);
@@ -490,7 +505,7 @@ void openSitePage(String title,String url){
      if(tab==1&&!showCart)
       IconButton(
        tooltip:'سبد خرید',
-       onPressed:(){react('بیا سبد خریدت رو با هم ببینیم.');setState(()=>showCart=true);},
+       onPressed:(){react('بیا سبد خریدت رو با هم ببینیم.',animation:'Point');setState(()=>showCart=true);},
        icon:Stack(clipBehavior:Clip.none,children:[
         const Icon(Icons.shopping_cart_outlined),
         if(cartCount>0)Positioned(right:-7,top:-7,child:Container(
@@ -522,7 +537,7 @@ void openSitePage(String title,String url){
    _more(Icons.ondemand_video,'ویدئوهای آموزشی',()=>push(const TutorialsPage())),
   ]),secondChild:const SizedBox.shrink()),
   const SizedBox(height:12),
-  Align(alignment:Alignment.center,child:IconButton(tooltip:'موسیقی چایسا',onPressed:(){react('یه موسیقی دل‌نشین مهمونت کنم؟');push(const MusicPage());},icon:const Icon(Icons.music_note,color:gold,size:22))),
+  Align(alignment:Alignment.center,child:IconButton(tooltip:'موسیقی چایسا',onPressed:(){react('یه موسیقی دل‌نشین مهمونت کنم؟',animation:'Dance');push(const MusicPage());},icon:const Icon(Icons.music_note,color:gold,size:22))),
   const SizedBox(height:8),
   const SizedBox(height:18),
   const Center(child:Text('CHAYSA | چایسا',style:TextStyle(color:forest,fontWeight:FontWeight.bold)))
@@ -630,11 +645,71 @@ void openSitePage(String title,String url){
 class ChaysaCompanionCard extends StatelessWidget{
  const ChaysaCompanionCard({super.key,required this.name,required this.message,required this.forward});
  final String name,message; final bool forward;
- @override Widget build(BuildContext context)=>Container(padding:const EdgeInsets.symmetric(horizontal:14,vertical:10),decoration:BoxDecoration(color:const Color(0xFFFFFCF4),borderRadius:BorderRadius.circular(22),border:Border.all(color:gold.withOpacity(.55)),boxShadow:[BoxShadow(color:forest.withOpacity(.06),blurRadius:12,offset:const Offset(0,4))]),child:Row(children:[Expanded(child:AnimatedSwitcher(duration:const Duration(milliseconds:180),child:Text(message,key:ValueKey(message),textAlign:TextAlign.center,style:const TextStyle(color:forest,fontSize:13,height:1.9,fontWeight:FontWeight.w600)))),const SizedBox(width:8),AnimatedSlide(offset:forward?const Offset(-.16,-.04):Offset.zero,duration:const Duration(milliseconds:220),curve:Curves.easeOutBack,child:AnimatedScale(scale:forward?1.12:1,duration:const Duration(milliseconds:220),curve:Curves.easeOutBack,child:ChaysaMascot(size:92,surprised:forward)))]));
+ @override Widget build(BuildContext context)=>Container(padding:const EdgeInsets.symmetric(horizontal:14,vertical:10),decoration:BoxDecoration(color:const Color(0xFFFFFCF4),borderRadius:BorderRadius.circular(22),border:Border.all(color:gold.withOpacity(.55)),boxShadow:[BoxShadow(color:forest.withOpacity(.06),blurRadius:12,offset:const Offset(0,4))]),child:Row(children:[Expanded(child:AnimatedSwitcher(duration:const Duration(milliseconds:180),child:Text(message,key:ValueKey(message),textAlign:TextAlign.center,style:const TextStyle(color:forest,fontSize:13,height:1.9,fontWeight:FontWeight.w600)))),const SizedBox(width:8),AnimatedSlide(offset:forward?const Offset(-.16,-.04):Offset.zero,duration:const Duration(milliseconds:220),curve:Curves.easeOutBack,child:AnimatedScale(scale:forward?1.12:1,duration:const Duration(milliseconds:220),curve:Curves.easeOutBack,child:ChaysaMascot(size:92,animationName:forward?'Happy':'Idle')))]));
 }
-class ChaysaMascot extends StatelessWidget{
- const ChaysaMascot({super.key,this.size=100,this.surprised=false}); final double size; final bool surprised;
- @override Widget build(BuildContext context)=>SizedBox(width:size,height:size,child:CustomPaint(painter:ChaysaMascotPainter(surprised)));
+class ChaysaMascot extends StatefulWidget{
+ const ChaysaMascot({super.key,this.size=100,this.animationName='Idle',this.use3D=true});
+ final double size;
+ final String animationName;
+ final bool use3D;
+ @override State<ChaysaMascot> createState()=>_ChaysaMascotState();
+}
+class _ChaysaMascotState extends State<ChaysaMascot>{
+ late final Flutter3DController _controller;
+ Set<String> _availableAnimations=<String>{};
+ bool _modelLoaded=false,_modelFailed=false;
+ @override void initState(){super.initState();_controller=Flutter3DController();}
+ @override void didUpdateWidget(covariant ChaysaMascot oldWidget){
+  super.didUpdateWidget(oldWidget);
+  if(_modelLoaded&&oldWidget.animationName!=widget.animationName)_playAnimation(widget.animationName);
+ }
+ Future<void> _handleModelLoaded(String _)async{
+  try{
+   final animations=await _controller.getAvailableAnimations();
+   if(!mounted)return;
+   _availableAnimations=animations.toSet();
+   final missing=chaysaCompanionAnimationNames.where((name)=>!_availableAnimations.contains(name)).toList();
+   if(missing.isNotEmpty)throw StateError('Missing 3D animation clips: ${missing.join(', ')}');
+   setState(()=>_modelLoaded=true);
+   _playAnimation(widget.animationName);
+  }catch(error){_handleModelError(error.toString());}
+ }
+ void _playAnimation(String name){
+  final selected=_availableAnimations.contains(name)?name:'Idle';
+  _controller.playAnimation(animationName:selected,loopCount:selected=='Idle'?0:1);
+ }
+ void _handleModelError(String error){
+  if(!mounted)return;
+  debugPrint('CHAYSA_3D_COMPANION_ERROR:$error');
+  setState(()=>_modelFailed=true);
+ }
+ Widget _painterFallback()=>SizedBox.square(
+  dimension:widget.size,
+  child:CustomPaint(painter:ChaysaMascotPainter(widget.animationName!='Idle')),
+ );
+ @override Widget build(BuildContext context){
+  if(!widget.use3D||_modelFailed)return _painterFallback();
+  return SizedBox.square(
+   dimension:widget.size,
+   child:Stack(
+    fit:StackFit.expand,
+    children:[
+     if(!_modelLoaded)_painterFallback(),
+     IgnorePointer(
+      child:Flutter3DViewer(
+       activeGestureInterceptor:false,
+       enableTouch:false,
+       progressBarColor:Colors.transparent,
+       controller:_controller,
+       src:chaysaCompanionAsset,
+       onLoad:_handleModelLoaded,
+       onError:_handleModelError,
+      ),
+     ),
+    ],
+   ),
+  );
+ }
 }
 class ChaysaMascotPainter extends CustomPainter{
  ChaysaMascotPainter(this.surprised); final bool surprised;
@@ -784,7 +859,7 @@ class InfoPage extends StatelessWidget{const InfoPage(this.title,this.lines,{sup
 
 String musicEmbedUrl(String trackId)=>'https://suno.com/embed/$trackId';
 class MusicPage extends StatefulWidget{const MusicPage({super.key,this.initial=0});final int initial;@override State<MusicPage> createState()=>_MusicPageState();}
-class _MusicPageState extends State<MusicPage>{late int n;late WebViewController web;@override void initState(){super.initState();n=widget.initial;load();}void load(){web=WebViewController()..setJavaScriptMode(JavaScriptMode.unrestricted)..loadRequest(Uri.parse(musicEmbedUrl(tracks[n])));}void select(int v)=>setState((){n=(v+4)%4;load();mainShellKey.currentState?.react('آهنگ دیگه‌ای رو انتخاب کردم.');});@override Widget build(BuildContext c)=>Directionality(textDirection:TextDirection.rtl,child:Scaffold(appBar:AppBar(title:const Text('موسیقی چایسا'),actions:[chaysaExitButton(c)]),body:ListView(padding:const EdgeInsets.all(15),children:[const Text('چهار قطعهٔ موسیقی چایسا',style:TextStyle(fontSize:18,color:forest,fontWeight:FontWeight.bold)),const Text('پخش موسیقی فقط با انتخاب خودت آغاز می‌شود؛ دکمهٔ پخش را داخل پخش‌کننده لمس کن.',style:TextStyle(height:1.8,color:muted)),Container(height:180,margin:const EdgeInsets.symmetric(vertical:14),clipBehavior:Clip.antiAlias,decoration:BoxDecoration(borderRadius:BorderRadius.circular(12)),child:WebViewWidget(controller:web)),Row(mainAxisAlignment:MainAxisAlignment.spaceBetween,children:[IconButton(onPressed:()=>select(n-1),icon:const Icon(Icons.skip_previous)),Text('آهنگ ${fa('${n+1}')} از ۴'),IconButton(onPressed:()=>select(n+1),icon:const Icon(Icons.skip_next))]),...List.generate(4,(i)=>ListTile(title:Text('آهنگ ${fa('${i+1}')}'),leading:const Icon(Icons.music_note,color:gold),selected:i==n,onTap:()=>select(i)))])));}
+class _MusicPageState extends State<MusicPage>{late int n;late WebViewController web;@override void initState(){super.initState();n=widget.initial;load();}void load(){web=WebViewController()..setJavaScriptMode(JavaScriptMode.unrestricted)..loadRequest(Uri.parse(musicEmbedUrl(tracks[n])));}void select(int v)=>setState((){n=(v+4)%4;load();mainShellKey.currentState?.react('آهنگ دیگه‌ای رو انتخاب کردم.',animation:'Dance');});@override Widget build(BuildContext c)=>Directionality(textDirection:TextDirection.rtl,child:Scaffold(appBar:AppBar(title:const Text('موسیقی چایسا'),actions:[chaysaExitButton(c)]),body:ListView(padding:const EdgeInsets.all(15),children:[const Text('چهار قطعهٔ موسیقی چایسا',style:TextStyle(fontSize:18,color:forest,fontWeight:FontWeight.bold)),const Text('پخش موسیقی فقط با انتخاب خودت آغاز می‌شود؛ دکمهٔ پخش را داخل پخش‌کننده لمس کن.',style:TextStyle(height:1.8,color:muted)),Container(height:180,margin:const EdgeInsets.symmetric(vertical:14),clipBehavior:Clip.antiAlias,decoration:BoxDecoration(borderRadius:BorderRadius.circular(12)),child:WebViewWidget(controller:web)),Row(mainAxisAlignment:MainAxisAlignment.spaceBetween,children:[IconButton(onPressed:()=>select(n-1),icon:const Icon(Icons.skip_previous)),Text('آهنگ ${fa('${n+1}')} از ۴'),IconButton(onPressed:()=>select(n+1),icon:const Icon(Icons.skip_next))]),...List.generate(4,(i)=>ListTile(title:Text('آهنگ ${fa('${i+1}')}'),leading:const Icon(Icons.music_note,color:gold),selected:i==n,onTap:()=>select(i)))])));}
 
 class QuestionPage extends StatefulWidget {
   const QuestionPage({super.key});
@@ -821,7 +896,7 @@ class _QuestionState extends State<QuestionPage> {
       return;
     }
 
-    mainShellKey.currentState?.react('دارم پرسشت رو می‌فرستم.');
+    mainShellKey.currentState?.react('دارم پرسشت رو می‌فرستم.',animation:'Talk');
     setState(() {
       busy = true;
       status = 'در حال ارسال...';
@@ -1032,7 +1107,7 @@ class _InviteState extends State<InvitePage> {
       recipients.add(_InviteRecipient());
       status = '';
     });
-    mainShellKey.currentState?.react('یک دوست دیگه هم به دعوت‌نامه اضافه شد.');
+    mainShellKey.currentState?.react('یک دوست دیگه هم به دعوت‌نامه اضافه شد.',animation:'Happy');
   }
 
   void _removeRecipient(int index) {
@@ -1040,7 +1115,7 @@ class _InviteState extends State<InvitePage> {
     final removed = recipients.removeAt(index);
     removed.dispose();
     setState(() => status = '');
-    mainShellKey.currentState?.react('این مخاطب از فهرست دعوت حذف شد.');
+    mainShellKey.currentState?.react('این مخاطب از فهرست دعوت حذف شد.',animation:'Point');
   }
 
   Future<void> _shareRecipient(int index) async {
@@ -1100,7 +1175,7 @@ class _InviteState extends State<InvitePage> {
       return 'برای ${fullName}:\n${_linkFor(recipient)}';
     }).join('\n\n');
     await Clipboard.setData(ClipboardData(text: text));
-    mainShellKey.currentState?.react('لینک‌های دعوت کپی شدن.');
+    mainShellKey.currentState?.react('لینک‌های دعوت کپی شدن.',animation:'Happy');
     if (mounted) {
       setState(() => status = 'لینک دعوت‌نامه‌های ${valid.length} مخاطب کپی شد.');
     }

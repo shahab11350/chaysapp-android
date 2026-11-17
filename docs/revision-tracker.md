@@ -23,7 +23,7 @@
 - [ ] Verify the app-to-site cart import and checkout handoff on a real Android device; the app-side cart and URL payload tests are implemented, but live WebView behavior is still pending device verification.
 - [ ] Verify the tutorials link and actual page on the live production domain.
 - [ ] Compare the circular clock/calendar rendering against the website on a real Android device.
-- [ ] Complete the Chaysa cup mascot as a true lightweight 3D asset/animation only after selecting an optimized format; avoid adding a heavy 3D engine or large bundled media without measuring APK size. The current feature branch has a painter-based 2.5D cup, shaded arms/hands, legs/shoes, a persistent all-route overlay and short tap reactions; it is not a full 3D model and still needs device verification, voice and lip-sync.
+- [ ] Verify the generated 140.9 KB GLB model and seven animation clips on a physical Android device, including transparency, loading, touch capture, performance and natural movement. Voice and lip-sync remain open.
 - [ ] Perform full customer-facing website feature audit and close any remaining app parity gaps.
 - [ ] Test app exit behavior on Android devices.
 - [ ] Measure final APK size and verify installation/update signing strategy before release.
@@ -60,7 +60,7 @@ This section supersedes any older checklist wording above when there is a confli
 - Lightweight, expressive cup mascot with visibly dimensional hands, palms, legs, and shoes; cheerful, lively, kind expression (never sad).
 - Present in a consistent corner position across pages. React naturally to customer actions, move toward the relevant area when appropriate, then return.
 - Persian Iranian speech must be clear and natural, with coordinated lip movement and body/face expression. Keep dialogue short, interruptible, and context-aware; do not add redundant speech bubbles when voice is clear.
-- The feature branch now includes a persistent corner overlay, painter-based 2.5D cup with shaded arms/hands and legs/shoes, animated movement on app touch, short contextual Persian speech bubbles, and a first-visit optional name prompt stored locally. This is a partial implementation, not a full 3D model. Voice, lip-sync, refined context-specific gestures and real-device verification remain open. A passing APK build does not close this requirement.
+- The feature branch includes a generated GLB cup model with 32 nodes and seven named clips (Idle, Greeting, Point, Walk, Happy, Dance, Talk), rendered through a Flutter 3D viewer. The app selects action clips from customer interactions and returns to Idle; a 2.5D painter fallback remains for viewer failure. This code integration is not proof of real-device rendering or natural motion. Voice and lip-sync remain open. A passing APK build does not close this requirement.
 
 ### Music
 - Never autoplay. The current embedded player URL no longer requests autoplay; the customer must press Play.
@@ -106,8 +106,16 @@ This section supersedes any older checklist wording above when there is a confli
 - [ ] Verify Q&A delivery against the existing Worker endpoint and confirm server-side filtering/rate limiting. No Worker or website code was changed; client-side checks can be bypassed by a modified client.
 - [ ] Verify the native share sheet, invitation preview, global exit placement and final exit behavior on physical Android devices.
 - [ ] Cross-page music playback, a persistent global stop control and stored playback choice remain open; the current hosted embed does not expose a verified app-level playback controller.
-- [ ] Full 3D mascot, natural Persian voice/lip-sync and detailed action-specific gestures remain open. The current companion is a lightweight painter-based 2.5D implementation.
+- [ ] Verify the GLB viewer, action-specific clips and natural movement on a physical Android device. Voice and lip-sync remain open.
 - [ ] Re-run CI after this pass and verify the new debug APK artifact before considering this branch build current.
+
+## 3D companion integration pass — 2026-11-17
+
+- Added the MIT-licensed `flutter_3d_controller` viewer and connected the generated `assets/chaysa_companion.glb` asset to the persistent companion widget.
+- The standard-library generator produces a 140,896-byte GLB with 32 nodes and seven named clips: Idle, Greeting, Point, Walk, Happy, Dance and Talk. The generator validates the GLB header and animation targets.
+- Contextual app events select an action clip; the controller returns to the looping Idle clip after the action duration.
+- CI generates the model before dependency resolution and bundles it into the APK. Android cleartext access is limited by Network Security Configuration to localhost and 127.0.0.1.
+- CI verification and physical-device rendering/motion verification are pending for this integration commit. A painter fallback remains for viewer failure.
 
 ### Reference-document availability
 

@@ -1,12 +1,13 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:chaysapp/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 Future<void> pumpChaysaAppWithoutNamePrompt(WidgetTester tester) async {
-  await tester.pumpWidget(const ChaysaApp(enableFirstLaunchPrompt: false));
+  await tester.pumpWidget(const ChaysaApp(enableFirstLaunchPrompt: false, enable3DCompanion: false));
   await tester.pump(const Duration(milliseconds: 400));
   expect(find.byType(AlertDialog), findsNothing);
 }
@@ -18,7 +19,7 @@ void main() {
 
   testWidgets('first visit can save an optional customer name locally', (tester) async {
     SharedPreferences.setMockInitialValues({});
-    await tester.pumpWidget(const ChaysaApp());
+    await tester.pumpWidget(const ChaysaApp(enable3DCompanion: false));
     await tester.pump(const Duration(milliseconds: 500));
 
     expect(find.text('سلام! به چایسا خوش اومدی ☕'), findsOneWidget);
@@ -28,6 +29,20 @@ void main() {
 
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getString('chaysa_customer_name'), 'شهاب');
+  });
+
+  test('the bundled 3D companion GLB contains all named animation clips', () async {
+    final data = await rootBundle.load(chaysaCompanionAsset);
+    final bytes = data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
+    expect(String.fromCharCodes(bytes.sublist(0, 4)), 'glTF');
+    final jsonLength = ByteData.sublistView(bytes).getUint32(12, Endian.little);
+    final jsonChunk = utf8.decode(bytes.sublist(20, 20 + jsonLength)).trim();
+    final document = jsonDecode(jsonChunk) as Map<String, dynamic>;
+    final animations = (document['animations'] as List<dynamic>)
+        .map((clip) => (clip as Map<String, dynamic>)['name'] as String)
+        .toList();
+    expect(animations, chaysaCompanionAnimationNames);
+    expect(data.lengthInBytes, lessThan(250 * 1024));
   });
 
   test('music embeds do not request autoplay', () {
