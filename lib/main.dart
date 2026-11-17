@@ -266,7 +266,7 @@ class CartPage extends StatefulWidget{
 class _CartPageState extends State<CartPage>{
  late Map<String,int> quantities;
  @override void initState(){super.initState();quantities=Map<String,int>.from(widget.initialCart);}
- Product? productFor(String sku)=>widget.products.where((p)=>p.code==sku).firstOrNull;
+ Product? productFor(String sku){for(final p in widget.products){if(p.code==sku)return p;}return null;}
  void changeQty(String sku,int qty){setState((){if(qty<1){quantities.remove(sku);}else{quantities[sku]=qty;}});widget.onCartChanged(Map<String,int>.from(quantities));}
  int get total=>quantities.entries.fold(0,(sum,e)=>sum+(productFor(e.key)?.price??0)*e.value);
  @override Widget build(BuildContext context)=>Directionality(textDirection:TextDirection.rtl,child:Scaffold(appBar:AppBar(title:const Text('سبد خرید')),body:quantities.isEmpty?const Center(child:Text('سبد خرید شما خالی است.')):Column(children:[
