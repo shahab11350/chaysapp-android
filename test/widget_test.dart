@@ -105,4 +105,23 @@ test('store API parser accepts active products and rejects invalid or inactive r
     expect(normalizeOrderDigits('١٢٣٤٥٦٧٨٩٠'), '1234567890');
   });
 
+
+  testWidgets('native cart updates quantity and recalculates its estimate', (tester) async {
+    Map<String, int> latest = {'SKU-1': 1};
+    await tester.pumpWidget(MaterialApp(
+      home: CartPage(
+        products: [Product('چای', 'چای نمونه', 'SKU-1', 120000, priceVerified: true)],
+        initialCart: latest,
+        onCartChanged: (value) => latest = value,
+        onCheckout: (_) {},
+      ),
+    ));
+    expect(find.text('چای نمونه'), findsOneWidget);
+    await tester.tap(find.byTooltip('افزایش تعداد'));
+    await tester.pump();
+    expect(latest['SKU-1'], 2);
+    expect(find.text(fa('2')), findsOneWidget);
+    expect(find.textContaining('240,000 تومان'), findsOneWidget);
+  });
+
 }
