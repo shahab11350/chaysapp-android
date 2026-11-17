@@ -45,3 +45,16 @@ void main() {
     expect(items.where((p) => p.category == 'ادویه').length, 9);
   });
 }
+
+
+test('store API parser accepts active products and rejects invalid or inactive rows', () {
+  final products = parseStoreProducts([
+    {'name': 'چای نمونه', 'sku': '1001', 'price': 125000, 'category': 'چای', 'active': true},
+    {'name': 'محصول غیرفعال', 'sku': '1002', 'price': 90000, 'category': 'چای', 'active': false},
+    {'name': 'محصول بدون قیمت', 'sku': '1003', 'price': 0, 'category': 'چای', 'active': true},
+    {'name': '', 'sku': '1004', 'price': 90000, 'category': 'چای', 'active': true},
+  ]);
+  expect(products, hasLength(1));
+  expect(products.single.name, 'چای نمونه');
+  expect(products.single.price, 125000);
+});
