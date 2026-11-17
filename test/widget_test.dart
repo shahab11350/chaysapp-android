@@ -74,4 +74,35 @@ test('store API parser accepts active products and rejects invalid or inactive r
     });
   });
 
+
+  test('native checkout payload preserves the existing store API contract', () {
+    final payload = buildOrderPayload(
+      customer: {
+        'name': 'سارا',
+        'family': 'رضایی',
+        'contact': '09120000000',
+        'messengerPlatform': 'telegram',
+        'messengerId': '123456789',
+        'province': 'تهران',
+        'city': 'تهران',
+        'address': 'نشانی نمونه',
+        'postal': '1234567890',
+        'notes': 'ندارد',
+      },
+      cart: {'1401008': 2, '1401029': 1},
+      termsAcceptedAt: '2026-11-17T00:00:00.000Z',
+    );
+    expect(payload['termsAccepted'], isTrue);
+    expect(payload['items'], [
+      {'sku': '1401008', 'qty': 2},
+      {'sku': '1401029', 'qty': 1},
+    ]);
+    expect((payload['customer'] as Map)['messengerPlatform'], 'telegram');
+  });
+
+  test('checkout normalizes Persian and Arabic postal digits', () {
+    expect(normalizeOrderDigits('۱۲۳۴۵۶۷۸۹۰'), '1234567890');
+    expect(normalizeOrderDigits('١٢٣٤٥٦٧٨٩٠'), '1234567890');
+  });
+
 }
