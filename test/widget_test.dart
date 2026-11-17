@@ -57,4 +57,19 @@ test('store API parser accepts active products and rejects invalid or inactive r
   expect(products.single.price, 125000);
 });
 
+  test('Q&A payload matches the website API contract', () {
+    final payload = buildQuestionPayload(
+      firstName: '  سارا ',
+      lastName: ' رضایی  ',
+      question: '  پرسش نمونه  ',
+      telegramUsername: ' @sara_test ',
+    );
+    expect(payload, {
+      'firstName': 'سارا',
+      'lastName': 'رضایی',
+      'question': 'پرسش نمونه',
+      'telegramUsername': 'sara_test',
+    });
+  });
+
 }
