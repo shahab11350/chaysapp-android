@@ -115,7 +115,7 @@ This section supersedes any older checklist wording above when there is a confli
 - The standard-library generator produces a 140,896-byte GLB with 32 nodes and seven named clips: Idle, Greeting, Point, Walk, Happy, Dance and Talk. The generator validates the GLB header and animation targets.
 - Contextual app events select an action clip; the controller returns to the looping Idle clip after the action duration.
 - CI generates the model before dependency resolution and bundles it into the APK. Android cleartext access is limited by Network Security Configuration to localhost and 127.0.0.1.
-- CI verification and physical-device rendering/motion verification are pending for this integration commit. A painter fallback remains for viewer failure.
+- CI run #180 reached Flutter analysis but failed on the Dart `react` parameter declaration and a missing `dart:typed_data` import in the GLB test. The analyzer errors are corrected in the next commit; test and APK build steps were skipped. Physical-device rendering/motion verification remains pending. A painter fallback remains for viewer failure.
 
 ### Reference-document availability
 

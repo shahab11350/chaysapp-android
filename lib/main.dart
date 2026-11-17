@@ -373,7 +373,7 @@ class _MainShellState extends State<MainShell>{
   };
   return durations[animation]??const Duration(milliseconds:1700);
  }
- void react([String? line],{String animation='Greeting'}){
+ void react(String? line,{String animation='Greeting'}){
   if(!mounted)return;
   mascotForward=true;
   mascotAnimation=chaysaCompanionAnimationNames.contains(animation)?animation:'Greeting';
