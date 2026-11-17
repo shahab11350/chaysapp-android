@@ -55,3 +55,11 @@
 - [ ] دریافت نتیجه نهایی CI run `44038955757`؛ نتیجه هنوز در حال اجراست.
 - [ ] ساخت و آزمون scaffold Android و تولید APK آزمایشی در CI.
 - [ ] طراحی API امن حساب مشتری، پرداخت و رهگیری سفارش؛ در حال حاضر routeهای لازم در سرور بررسی‌شده موجود نیستند.
+
+
+## 2026-11-17 — بازیابی ساخت Android در CI
+- [x] علت شکست Build در run `44038955757`: نبود `android/app/build.gradle`؛ Analyze و هر ۴ تست موفق بودند.
+- [x] بازیابی مرحله ساخت scaffold از سابقه workflow موفق: `flutter create --platforms=android --org com.chaysa --project-name chaysapp .`.
+- [x] تغییر Build به ARM64 و نام‌گذاری artifact `chaysapp-debug-apk-arm64`.
+- [ ] نتیجه CI run `44039180342` و وجود artifact را تأیید کن.
+- [ ] scaffold Android را به‌صورت پایدار و بازبینی‌شده در مخزن ثبت کن؛ CI فعلی آن را فقط در runner می‌سازد.
