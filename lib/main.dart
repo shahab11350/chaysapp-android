@@ -292,6 +292,101 @@ class _CartPageState extends State<CartPage>{
  ])));
 }
 
+
+Map<String,dynamic> buildOrderPayload({required Map<String,String> customer,required Map<String,int> cart,required String termsAcceptedAt})=>{
+ 'customer':customer,
+ 'items':cart.entries.map((e)=>{'sku':e.key,'qty':e.value}).toList(),
+ 'termsAccepted':true,
+ 'termsAcceptedAt':termsAcceptedAt,
+};
+
+String normalizeOrderDigits(String value)=>value.replaceAllMapped(RegExp(r'[۰-۹٠-٩]'),(m){
+ final ch=m.group(0)!;final faDigits='۰۱۲۳۴۵۶۷۸۹'.indexOf(ch);if(faDigits>=0)return '$faDigits';
+ final arDigits='٠١٢٣٤٥٦٧٨٩'.indexOf(ch);return arDigits>=0?'$arDigits':ch;
+});
+
+class CheckoutPage extends StatefulWidget{
+ const CheckoutPage({super.key,required this.products,required this.cart,required this.onOrderRegistered});
+ final List<Product> products;final Map<String,int> cart;final VoidCallback onOrderRegistered;
+ @override State<CheckoutPage> createState()=>_CheckoutPageState();
+}
+class _CheckoutPageState extends State<CheckoutPage>{
+ final formKey=GlobalKey<FormState>();
+ final name=TextEditingController(),family=TextEditingController(),contact=TextEditingController(),messengerId=TextEditingController(),province=TextEditingController(),city=TextEditingController(),address=TextEditingController(),postal=TextEditingController(),notes=TextEditingController();
+ String messenger='';bool accepted=false,busy=false,registered=false;String status='',invoice='';
+ @override void dispose(){for(final c in [name,family,contact,messengerId,province,city,address,postal,notes]){c.dispose();}super.dispose();}
+ Product? _product(String sku){for(final p in widget.products){if(p.code==sku)return p;}return null;}
+ int get estimatedTotal=>widget.cart.entries.fold(0,(sum,e){final p=_product(e.key);return sum+(p==null?0:p.price*e.value);});
+ String? _required(String? value)=>value==null||value.trim().isEmpty?'این فیلد الزامی است.':null;
+ String? _validatePostal(String? value){final digits=normalizeOrderDigits(value??'').replaceAll(RegExp(r'[^0-9]'),'');return RegExp(r'^\\d{10}$').hasMatch(digits)?null:'کد پستی باید دقیقاً ۱۰ رقم باشد.';}
+ String? _validateMessenger(String? value){
+  final id=(value??'').trim();
+  if(messenger=='telegram'&&!RegExp(r'^-?\\d{5,20}$').hasMatch(id))return 'شناسه عددی گفت‌وگوی تلگرام را وارد کنید.';
+  if(messenger=='rubika'&&!RegExp(r'^[A-Za-z0-9_-]{12,80}$').hasMatch(id))return 'شناسه دریافتی از ربات روبیکا را وارد کنید.';
+  return messenger.isEmpty?'پیام‌رسان را انتخاب کنید.':null;
+ }
+ Future<void> submit()async{
+  if(busy||registered)return;
+  if(!formKey.currentState!.validate())return;
+  if(!accepted){setState(()=>status='برای ثبت سفارش، تأیید صحت اطلاعات الزامی است.');return;}
+  setState((){busy=true;status='در حال ثبت سفارش...';});
+  final customer=<String,String>{
+   'name':name.text.trim(),'family':family.text.trim(),'contact':contact.text.trim(),
+   'messengerPlatform':messenger,'messengerId':messengerId.text.trim(),
+   'province':province.text.trim(),'city':city.text.trim(),'address':address.text.trim(),
+   'postal':normalizeOrderDigits(postal.text).replaceAll(RegExp(r'[^0-9]'),''),
+   'notes':notes.text.trim().isEmpty?'ندارد':notes.text.trim(),
+  };
+  final payload=buildOrderPayload(customer:customer,cart:widget.cart,termsAcceptedAt:DateTime.now().toUtc().toIso8601String());
+  final client=HttpClient()..connectionTimeout=const Duration(seconds:8);
+  try{
+   final request=await client.postUrl(Uri.parse('${site}api/orders')).timeout(const Duration(seconds:12));
+   request.headers.contentType=ContentType.json;request.headers.set(HttpHeaders.acceptHeader,'application/json');
+   request.write(jsonEncode(payload));
+   final response=await request.close().timeout(const Duration(seconds:20));
+   final textBody=await response.transform(utf8.decoder).join();
+   dynamic decoded;try{decoded=jsonDecode(textBody);}catch(_){decoded=null;}
+   if(decoded is! Map||response.statusCode<200||response.statusCode>=300||decoded['ok']!=true)throw Exception(decoded is Map?(decoded['error']?.toString()??'ثبت سفارش انجام نشد.'):'پاسخ معتبر از سرور دریافت نشد.');
+   final orderId=(decoded['orderId']??'').toString();
+   if(orderId.isEmpty)throw Exception('پاسخ سرور شناسه سفارش ندارد؛ پیش از تلاش مجدد با پشتیبانی چایسا هماهنگ کنید.');
+   final invoiceText=(decoded['invoice']??'').toString();
+   final notificationOk=decoded['notificationStatus']=='sent'&&decoded['notificationStatusSaved']==true;
+   final customerOk=decoded['customerDeliveryStatus']=='sent';
+   final delivery=customerOk?'فاکتور به پیام‌رسان انتخابی شما ارسال شد.':'ارسال فاکتور به پیام‌رسان انتخابی تأیید نشد؛ شناسه سفارش را نگه دارید.';
+   final admin=notificationOk?'اعلان سفارش به هر دو گیرنده ارسال شد.':'سفارش ثبت شده، اما ارسال پیش‌فاکتور برای مدیران کامل تأیید نشده است.';
+   if(!mounted)return;
+   setState((){registered=true;busy=false;invoice=invoiceText;status='سفارش با شناسه $orderId ثبت شد. $admin $delivery سفارش را دوباره ثبت نکنید.';});
+   widget.onOrderRegistered();
+  }catch(error){
+   if(mounted)setState((){busy=false;status='نتیجه ثبت سفارش قطعی نیست: ${error.toString().replaceFirst('Exception: ','')} اگر پاسخ سرور قطع شده باشد، ممکن است سفارش ثبت شده باشد؛ پیش از ارسال دوباره با پشتیبانی چایسا هماهنگ کنید.';});
+  }finally{client.close(force:true);if(mounted&&busy)setState(()=>busy=false);}
+ }
+ Widget _field(TextEditingController controller,String label,{String? Function(String?)? validator,int maxLines=1,TextInputType? keyboardType,String? hint})=>Padding(padding:const EdgeInsets.only(bottom:10),child:TextFormField(controller:controller,validator:validator??_required,maxLines:maxLines,keyboardType:keyboardType,decoration:InputDecoration(labelText:label,hintText:hint,alignLabelWithHint:maxLines>1)));
+ @override Widget build(BuildContext context)=>Directionality(textDirection:TextDirection.rtl,child:Scaffold(appBar:AppBar(title:const Text('اطلاعات و ثبت سفارش')),body:Form(key:formKey,child:ListView(padding:const EdgeInsets.all(18),children:[
+  const Text('اطلاعات زیر برای ثبت سفارش و هماهنگی تحویل لازم است. قیمت نهایی در سرور چایسا محاسبه می‌شود و پس از ثبت، فاکتور و شناسه سفارش صادر خواهد شد.',style:TextStyle(height:1.9)),
+  const SizedBox(height:14),_field(name,'نام *'),_field(family,'نام خانوادگی *'),_field(contact,'شماره تماس *',keyboardType:TextInputType.phone),
+  DropdownButtonFormField<String>(initialValue:messenger.isEmpty?null:messenger,decoration:const InputDecoration(labelText:'پیام‌رسان انتخابی *'),items:const [DropdownMenuItem(value:'telegram',child:Text('تلگرام')),DropdownMenuItem(value:'rubika',child:Text('روبیکا'))],onChanged:registered?null:(v)=>setState(()=>messenger=v??''),validator:(_)=>messenger.isEmpty?'پیام‌رسان را انتخاب کنید.':null),
+  const SizedBox(height:10),_field(messengerId,'شناسه گفت‌وگو در پیام‌رسان *',validator:_validateMessenger,hint:messenger=='telegram'?'شناسه عددی تلگرام':messenger=='rubika'?'شناسه دریافتی از ربات روبیکا':'ابتدا پیام‌رسان را انتخاب کنید'),
+  if(messenger=='rubika')const Padding(padding:EdgeInsets.only(bottom:10),child:Text('ربات چایسا را باز کنید و Start را بزنید؛ شناسه گفت‌وگو را از ربات دریافت و اینجا وارد کنید.',style:TextStyle(fontSize:12,color:muted))),
+  _field(province,'استان *'),_field(city,'شهر *'),_field(address,'نشانی دقیق محل تحویل *',maxLines:3),_field(postal,'کد پستی ۱۰ رقمی *',keyboardType:TextInputType.number,validator:_validatePostal),_field(notes,'توضیحات تحویل * (در صورت نداشتن، «ندارد» بنویسید)',maxLines:2),
+  Card(color:const Color(0xFFFFFCF4),child:Padding(padding:const EdgeInsets.all(12),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+   const Text('خلاصه سفارش',style:TextStyle(fontWeight:FontWeight.bold,color:forest)),
+   ...widget.cart.entries.map((e){final p=_product(e.key);return Padding(padding:const EdgeInsets.symmetric(vertical:4),child:Text('${p?.name??e.key} × ${fa('${e.value}')}'));}),
+   const Divider(),Text('جمع تقریبی: ${estimatedTotal.toString().replaceAllMapped(RegExp(r'\\B(?=(\\d{3})+(?!\\d))'),(_)=>',')} تومان',style:const TextStyle(fontWeight:FontWeight.bold)),
+   const Text('این مبلغ قطعی نیست؛ قیمت و جمع نهایی را سرور هنگام ثبت سفارش محاسبه می‌کند.',style:TextStyle(fontSize:11,color:muted)),
+  ]))),
+  CheckboxListTile(value:accepted,onChanged:registered?null:(v)=>setState(()=>accepted=v??false),controlAffinity:ListTileControlAffinity.leading,title:const Text('تمام اطلاعات واردشده، از جمله نام، شماره تماس، شناسه پیام‌رسان، استان، شهر، نشانی و کد پستی را بررسی و تأیید می‌کنم. مسئولیت صحت اطلاعات بر عهده من است.',style:TextStyle(fontSize:12,height:1.7)),contentPadding:EdgeInsets.zero),
+  const Text('اطلاعات برای ثبت سفارش، هماهنگی تحویل و ارسال فاکتور به پیام‌رسان انتخابی به سامانه چایسا منتقل می‌شود.',style:TextStyle(fontSize:11,color:muted,height:1.7)),
+  const SizedBox(height:12),SizedBox(width:double.infinity,child:FilledButton.icon(onPressed:busy||registered?null:submit,icon:Icon(registered?Icons.check:Icons.send),label:Text(busy?'در حال ثبت...':registered?'سفارش ثبت شد':'تأیید و ارسال سفارش'))),
+  if(status.isNotEmpty)Padding(padding:const EdgeInsets.only(top:12),child:Text(status,style:TextStyle(color:registered?forest:Colors.deepOrange,height:1.8,fontWeight:FontWeight.w600))),
+  if(invoice.isNotEmpty)...[
+   const SizedBox(height:12),const Text('فاکتور ثبت‌شده',style:TextStyle(fontWeight:FontWeight.bold,color:forest)),
+   SelectableText(invoice,style:const TextStyle(height:1.7)),
+   OutlinedButton.icon(onPressed:()=>Clipboard.setData(ClipboardData(text:invoice)),icon:const Icon(Icons.copy),label:const Text('کپی فاکتور')),
+  ],
+ ]))));
+}
+
 class AboutPage extends StatelessWidget{const AboutPage({super.key});@override Widget build(BuildContext c)=>const InfoPage('درباره چایسا',['در حال حاضر فقط محصولات باکیفیت شرکت Taksoo در چایسا عرضه می‌شوند.']);}
 class TutorialsPage extends StatelessWidget{const TutorialsPage({super.key});@override Widget build(BuildContext c)=>Directionality(textDirection:TextDirection.rtl,child:Scaffold(appBar:AppBar(title:const Text('ویدئوهای آموزشی چایسا')),body:ListView(padding:const EdgeInsets.all(22),children:[const Text('دیدن این آموزش‌ها به شما کمک می‌کند محصولات را بهتر بشناسید و با آگاهی بیشتر انتخاب و خرید کنید. همچنین اگر بیماری، شرایط جسمی خاص یا حساسیت دارید، پیش از مصرف محصول به مناسب‌بودن آن توجه کنید و در صورت نیاز با پزشک یا متخصص مشورت کنید.',style:TextStyle(fontSize:16,height:2)),const SizedBox(height:18),FilledButton.icon(onPressed:()=>openUrl('${site}tutorials.html'),icon:const Icon(Icons.open_in_new),label:const Text('مشاهده ویدئوهای آموزشی در سایت چایسا'))])));}
 class InfoPage extends StatelessWidget{const InfoPage(this.title,this.lines,{super.key});final String title;final List<String> lines;@override Widget build(BuildContext c)=>Directionality(textDirection:TextDirection.rtl,child:Scaffold(appBar:AppBar(title:Text(title)),body:ListView(padding:const EdgeInsets.all(22),children:lines.map((s)=>Padding(padding:const EdgeInsets.only(bottom:14),child:Text(s,style:const TextStyle(fontSize:16,height:2)))).toList())));}
