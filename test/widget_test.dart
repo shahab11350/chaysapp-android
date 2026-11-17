@@ -60,6 +60,25 @@ test('store API parser accepts active products and rejects invalid or inactive r
   expect(products.single.priceVerified, isTrue);
 });
 
+  test('province and city parser follows the shared website location schema', () {
+    final locations = parseIranLocations({
+      'provinces': [
+        {'id': 100, 'name': 'مرکزی'},
+        {'id': 101, 'name': 'گیلان'},
+      ],
+      'cities': [
+        {'id': 1, 'name': 'اراک', 'province_id': 100},
+        {'id': 2, 'name': 'ساوه', 'province_id': 100},
+        {'id': 3, 'name': 'رشت', 'province_id': 101},
+        {'id': 4, 'name': 'شهر نامرتبط', 'province_id': 999},
+      ],
+    });
+    expect(locations['مرکزی'], ['اراک', 'ساوه']);
+    expect(locations['گیلان'], ['رشت']);
+    expect(locations.containsKey('استان نامعتبر'), isFalse);
+    expect(parseIranLocations({'provinces': [], 'cities': []}), isEmpty);
+  });
+
   test('Q&A payload matches the website API contract', () {
     final payload = buildQuestionPayload(
       firstName: '  سارا ',
