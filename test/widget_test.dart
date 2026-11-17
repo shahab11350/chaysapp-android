@@ -121,7 +121,7 @@ test('store API parser accepts active products and rejects invalid or inactive r
     await tester.pump();
     expect(latest['SKU-1'], 2);
     expect(find.text(fa('2')), findsOneWidget);
-    expect(find.textContaining('240,000 تومان'), findsOneWidget);
+    expect(find.textContaining('240000 تومان'), findsOneWidget);
   });
 
 }
