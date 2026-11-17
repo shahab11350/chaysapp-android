@@ -258,6 +258,17 @@ class _MainShellState extends State<MainShell>{
   const SizedBox(height:8),
   Container(padding:const EdgeInsets.symmetric(horizontal:16,vertical:10),decoration:BoxDecoration(border:Border.all(color:gold.withOpacity(.7)),borderRadius:BorderRadius.circular(14),color:const Color(0xFFFFFCF4)),child:const Text('از عطر چای و دمنوش تا طعم دل‌نشین ادویه؛ چایسا فروشگاهی برای طعم‌های تازه و انتخابی آگاهانه است.',textAlign:TextAlign.center,style:TextStyle(fontSize:14,height:1.9,color:forest,fontWeight:FontWeight.w600))),
   const SizedBox(height:22),
+  const SizedBox(height:20),
+  const Align(alignment:Alignment.centerRight,child:Text('دسته‌بندی‌های محبوب',style:TextStyle(color:forest,fontSize:15,fontWeight:FontWeight.bold))),
+  const SizedBox(height:10),
+  Row(children:[
+   _homeCategory('چای',Icons.local_cafe_outlined,'home-category-tea'),
+   const SizedBox(width:8),
+   _homeCategory('دمنوش',Icons.spa_outlined,'home-category-herbal'),
+   const SizedBox(width:8),
+   _homeCategory('ادویه',Icons.restaurant_outlined,'home-category-spice'),
+  ]),
+  const SizedBox(height:18),
   FilledButton.icon(onPressed:(){react('بریم سراغ طعم‌های تازه؟');setState(()=>tab=1);},icon:const Icon(Icons.shopping_bag_outlined),label:const Text('مشاهده محصولات')),
   const SizedBox(height:10),
   OutlinedButton.icon(onPressed:(){react('کدوم امکان رو با هم امتحان کنیم؟');setState(()=>showMore=!showMore);},icon:Icon(showMore?Icons.expand_less:Icons.expand_more),label:const Text('امکانات بیشتر')),
@@ -276,12 +287,20 @@ class _MainShellState extends State<MainShell>{
   const SizedBox(height:18),
   const Center(child:Text('CHAYSA | چایسا',style:TextStyle(color:forest,fontWeight:FontWeight.bold)))
  ]);
+ Widget _homeCategory(String label,IconData icon,String keyName)=>Expanded(child:InkWell(
+  key:ValueKey(keyName),borderRadius:BorderRadius.circular(16),
+  onTap:(){react('بریم سراغ ${label}‌های چایسا؟');setState((){category=label;tab=1;});},
+  child:Container(padding:const EdgeInsets.symmetric(vertical:14,horizontal:6),
+   decoration:BoxDecoration(color:Colors.white,borderRadius:BorderRadius.circular(16),border:Border.all(color:gold.withOpacity(.38))),
+   child:Column(children:[Icon(icon,color:forest,size:25),const SizedBox(height:6),Text(label,style:const TextStyle(color:forest,fontWeight:FontWeight.w600,fontSize:13))])
+  )
+ ));
  Widget _calendarFace()=>Container(width:116,height:116,decoration:BoxDecoration(shape:BoxShape.circle,color:forest,border:Border.all(color:gold,width:2),boxShadow:[BoxShadow(color:forest.withOpacity(.12),blurRadius:8)]),child:Column(mainAxisAlignment:MainAxisAlignment.center,children:[const Text('تقویم',style:TextStyle(color:Color(0xFFF0D58C),fontSize:11)),Text(jalaliDate(now),style:const TextStyle(color:Colors.white,fontWeight:FontWeight.bold,fontSize:13)),const SizedBox(height:3),Text(fa('${now.year}/${now.month.toString().padLeft(2,'0')}/${now.day.toString().padLeft(2,'0')}'),style:const TextStyle(color:Colors.white70,fontSize:10))]));
  Widget _analogClock()=>SizedBox(width:116,height:116,child:CustomPaint(painter:ClockFacePainter(now)));
  Widget _more(IconData i,String t,VoidCallback f)=>Card(color:Colors.white,child:ListTile(leading:Icon(i,color:gold),title:Text(t),trailing:const Icon(Icons.chevron_left),onTap:(){final line=t=='دعوت دوستان'?'دوستات رو هم به چایسا دعوت می‌کنی؟':t=='پرسش و پاسخ'?'سؤالی داری؟ من گوش می‌دم!':t=='ویدئوهای آموزشی'?'بیا با هم بیشتر یاد بگیریم!':t=='موسیقی چایسا'?'یه موسیقی دل‌نشین گوش کنیم؟':'بیا بیشتر با چایسا آشنا شو!';react(line);f();}));
  Widget card(Product p)=>Padding(padding:const EdgeInsets.only(bottom:8),child:Card(color:Colors.white,elevation:0,child:ListTile(onTap:(){react('دوست داری دربارهٔ ${p.name} بیشتر بدونی؟');push(ProductPage(p,onAdd:()=>addToCart(p)));},leading:CircleAvatar(backgroundColor:const Color(0xFFE5EADC),child:Text(p.category=='چای'?'🍵':p.category=='دمنوش'?'🌿':'🫙')),title:Text(p.name,style:const TextStyle(fontWeight:FontWeight.bold)),subtitle:Text('شناسه کالا: ${p.code}',style:const TextStyle(fontSize:11)),trailing:Text(p.priceVerified?p.priceText:'قیمت به‌روز نیست',style:const TextStyle(color:forest,fontWeight:FontWeight.bold)))));
  Widget filters()=>SingleChildScrollView(scrollDirection:Axis.horizontal,child:Row(children:['همه','چای','دمنوش','ادویه'].map((v)=>Padding(padding:const EdgeInsets.only(left:6),child:ChoiceChip(label:Text(v),selected:category==v,onSelected:(_)=>setState(()=>category=v)))).toList()));
- Widget productList()=>Column(children:[Padding(padding:const EdgeInsets.all(15),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[const Text('محصولات چایسا',style:TextStyle(fontSize:22,fontWeight:FontWeight.bold,color:forest)),const Text('انتخابی تازه برای هر سلیقه'),const SizedBox(height:10),filters(),Text('${fa('${visible.length}')} محصول · ${synced?'قیمت و فهرست همگام با فروشگاه':'قیمت و موجودی تأیید نشده'}',style:const TextStyle(fontSize:11,color:muted))])),Expanded(child:ListView(padding:const EdgeInsets.symmetric(horizontal:15),children:visible.map(card).toList()))]);
+ Widget productList()=>Column(children:[Padding(padding:const EdgeInsets.all(15),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[const Text('محصولات چایسا',style:TextStyle(fontSize:22,fontWeight:FontWeight.bold,color:forest)),const Text('فروشگاهی برای طعم‌های تازه'),const SizedBox(height:10),filters(),Text('${fa('${visible.length}')} محصول · ${synced?'قیمت و فهرست همگام با فروشگاه':'قیمت و موجودی تأیید نشده'}',style:const TextStyle(fontSize:11,color:muted))])),Expanded(child:ListView(padding:const EdgeInsets.symmetric(horizontal:15),children:visible.map(card).toList()))]);
  Widget searchPage()=>Column(children:[Padding(padding:const EdgeInsets.all(15),child:Column(children:[const Text('جست‌وجو در چایسا',style:TextStyle(fontSize:22,color:forest,fontWeight:FontWeight.bold)),TextField(onChanged:(v)=>setState(()=>query=v),decoration:const InputDecoration(prefixIcon:Icon(Icons.search),hintText:'نام محصول یا شناسه کالا')),const SizedBox(height:8),filters()])),Expanded(child:ListView(padding:const EdgeInsets.symmetric(horizontal:15),children:visible.isEmpty?[const Text('نتیجه‌ای پیدا نشد.')]:visible.map(card).toList()))]);
 
 }
