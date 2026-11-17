@@ -44,8 +44,6 @@ void main() {
     expect(items.where((p) => p.category == 'دمنوش').length, 14);
     expect(items.where((p) => p.category == 'ادویه').length, 9);
   });
-}
-
 
 test('store API parser accepts active products and rejects invalid or inactive rows', () {
   final products = parseStoreProducts([
@@ -58,3 +56,5 @@ test('store API parser accepts active products and rejects invalid or inactive r
   expect(products.single.name, 'چای نمونه');
   expect(products.single.price, 125000);
 });
+
+}
