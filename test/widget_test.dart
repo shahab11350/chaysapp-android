@@ -15,6 +15,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
 
     expect(find.textContaining('از عطر چای و دمنوش'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('مشاهده محصولات'), 300, scrollable: find.byType(Scrollable).first);
     expect(find.text('مشاهده محصولات'), findsOneWidget);
     expect(find.byType(CompactBottomBar), findsOneWidget);
     expect(find.text('خانه'), findsOneWidget);
@@ -52,6 +53,7 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('main-nav-home')));
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('مشاهده محصولات'), 300, scrollable: find.byType(Scrollable).first);
     expect(find.text('مشاهده محصولات'), findsOneWidget);
   });
 
@@ -59,6 +61,7 @@ void main() {
     await tester.pumpWidget(const ChaysaApp());
     await tester.pump(const Duration(milliseconds: 100));
 
+    await tester.scrollUntilVisible(find.byKey(const ValueKey('home-category-herbal')), 250, scrollable: find.byType(Scrollable).first);
     await tester.tap(find.byKey(const ValueKey('home-category-herbal')));
     await tester.pump(const Duration(milliseconds: 1200));
     await tester.pumpAndSettle();
