@@ -181,6 +181,7 @@ class _MainShellState extends State<MainShell>{
   OutlinedButton.icon(onPressed:(){react('کدوم امکان رو با هم امتحان کنیم؟');setState(()=>showMore=!showMore);},icon:Icon(showMore?Icons.expand_less:Icons.expand_more),label:const Text('امکانات بیشتر')),
   AnimatedCrossFade(duration:const Duration(milliseconds:220),crossFadeState:showMore?CrossFadeState.showFirst:CrossFadeState.showSecond,firstChild:Column(children:[
    _more(Icons.card_giftcard,'دعوت دوستان',()=>push(const InvitePage())),
+   _more(Icons.menu_book_outlined,'راهنمای خرید و خدمات',()=>push(const BuyingServicesGuidePage())),
    _more(Icons.question_answer,'پرسش و پاسخ',()=>push(const QuestionPage())),
    _more(Icons.storefront,'درباره ما',()=>push(const AboutPage())),
    _more(Icons.ondemand_video,'ویدئوهای آموزشی',()=>push(const TutorialsPage())),
@@ -429,8 +430,80 @@ class _CheckoutPageState extends State<CheckoutPage>{
  ]))));
 }
 
+class BuyingServicesGuidePage extends StatefulWidget{
+ const BuyingServicesGuidePage({super.key});
+ @override State<BuyingServicesGuidePage> createState()=>_BuyingServicesGuidePageState();
+}
+class _BuyingServicesGuidePageState extends State<BuyingServicesGuidePage>{
+ final question=TextEditingController();
+ List<Map<String,dynamic>> categories=[],questionBank=[];
+ String category='services',status='',notice='';
+ bool loading=true,busy=false;
+ @override void initState(){super.initState();load();}
+ @override void dispose(){question.dispose();super.dispose();}
+ Future<void> load()async{
+  final client=HttpClient()..connectionTimeout=const Duration(seconds:8);
+  try{
+   final req=await client.getUrl(Uri.parse('${site}api/guide/bootstrap')).timeout(const Duration(seconds:10));
+   req.headers.set(HttpHeaders.acceptHeader,'application/json');
+   final res=await req.close().timeout(const Duration(seconds:12));
+   final raw=await res.transform(utf8.decoder).join();
+   final body=jsonDecode(raw);
+   if(res.statusCode!=200||body is! Map||body['categories'] is! List||body['questionBank'] is! List)throw Exception('ساختار راهنمای خرید معتبر نیست.');
+   final cats=(body['categories'] as List).whereType<Map>().map((e)=>Map<String,dynamic>.from(e)).where((e)=>['services','custom'].contains(e['id'])).toList();
+   final prompts=(body['questionBank'] as List).whereType<Map>().map((e)=>Map<String,dynamic>.from(e)).where((e)=>['services','custom'].contains(e['category'])).toList();
+   if(cats.isEmpty)throw Exception('دسته‌های راهنما در دسترس نیستند.');
+   if(mounted)setState((){categories=cats;questionBank=prompts;category=cats.any((e)=>e['id']=='services')?'services':cats.first['id'].toString();});
+  }catch(e){if(mounted)setState(()=>status='راهنمای خرید در دسترس نیست. اتصال اینترنت را بررسی کنید و بعداً دوباره تلاش کنید.');}
+  finally{client.close(force:true);if(mounted)setState(()=>loading=false);}
+ }
+ List<Map<String,dynamic>> get currentPrompts=>questionBank.where((e)=>e['category']==category).toList();
+ Future<void> resolve()async{
+  final text=question.text.trim();
+  if(text.isEmpty){setState(()=>status='پرسش خود را وارد کنید.');return;}
+  setState((){busy=true;status='در حال بررسی پرسش...';notice='';});
+  final client=HttpClient()..connectionTimeout=const Duration(seconds:8);
+  try{
+   final req=await client.postUrl(Uri.parse('${site}api/guide/resolve')).timeout(const Duration(seconds:10));
+   req.headers.contentType=ContentType.json;
+   req.headers.set(HttpHeaders.acceptHeader,'application/json');
+   req.write(jsonEncode({'category':category,'question':text,'productSku':'','medicine':''}));
+   final res=await req.close().timeout(const Duration(seconds:15));
+   final raw=await res.transform(utf8.decoder).join();
+   final body=jsonDecode(raw);
+   if(body is! Map)throw Exception('پاسخ معتبر از راهنما دریافت نشد.');
+   if(res.statusCode<200||res.statusCode>=300)throw Exception((body['error']??'بررسی پرسش انجام نشد.').toString());
+   if(body['ok']!=true||body['allowed']!=true){setState(()=>status=(body['message']??'این پرسش در محدوده راهنمای خرید و خدمات نیست.').toString());return;}
+   final target=Uri.tryParse((body['url']??'').toString());
+   if(target==null||target.scheme!='https'||target.host!='www.google.com'||target.path!='/search')throw Exception('نشانی جست‌وجوی برگشتی معتبر نیست.');
+   if(mounted){setState((){status='پرسش در محدوده راهنمای چایساست. نتایج جست‌وجوی عمومی را می‌توانید مشاهده کنید.';notice=(body['notice']??'').toString();});await openUrl(target.toString());}
+  }catch(e){if(mounted)setState(()=>status='ارتباط با راهنمای چایسا برقرار نشد. ${e.toString().replaceFirst('Exception: ','')}');}
+  finally{client.close(force:true);if(mounted)setState(()=>busy=false);}
+ }
+ @override Widget build(BuildContext context)=>Directionality(textDirection:TextDirection.rtl,child:Scaffold(appBar:AppBar(title:const Text('راهنمای خرید و خدمات')),body:ListView(padding:const EdgeInsets.all(18),children:[
+  const Text('برای پرسش‌های مربوط به خرید، سفارش، پرداخت، ارسال و خدمات چایسا از این راهنما استفاده کنید.',style:TextStyle(height:1.9)),
+  const SizedBox(height:10),
+  Container(padding:const EdgeInsets.all(12),decoration:BoxDecoration(color:const Color(0xFFFFF8E8),borderRadius:BorderRadius.circular(12),border:Border.all(color:gold)),child:const Text('این ابزار پاسخ رسمی سفارش یا مشاوره حقوقی و مالی نیست؛ پرسش شما را بررسی و در صورت مجازبودن، جست‌وجوی عمومی آماده می‌کند. شماره سفارش، اطلاعات پرداخت یا اطلاعات شخصی را وارد نکنید.',style:TextStyle(fontSize:12,height:1.9))),
+  const SizedBox(height:16),
+  if(loading)const Center(child:CircularProgressIndicator()),
+  if(!loading&&categories.isNotEmpty)Wrap(spacing:8,runSpacing:8,children:categories.map((item){final id=item['id'].toString();return ChoiceChip(label:Text((item['title']??id).toString()),selected:category==id,onSelected:busy?null:(_)=>setState((){category=id;status='';notice='';question.clear();}));}).toList()),
+  const SizedBox(height:12),
+  if(!loading)...[
+   const Text('پرسش‌های پیشنهادی',style:TextStyle(fontWeight:FontWeight.bold,color:forest)),
+   const SizedBox(height:8),
+   ...currentPrompts.map((item)=>Padding(padding:const EdgeInsets.only(bottom:6),child:OutlinedButton(onPressed:busy?null:(){setState(()=>question.text=(item['prompt']??'').toString());},child:Align(alignment:Alignment.centerRight,child:Text((item['label']??'پرسش پیشنهادی').toString()))))),
+   const SizedBox(height:10),
+   TextField(controller:question,maxLength:400,maxLines:3,decoration:const InputDecoration(labelText:'پرسش شما',hintText:'پرسش مرتبط با خرید یا خدمات چایسا را بنویسید...',alignLabelWithHint:true)),
+   const SizedBox(height:10),
+   SizedBox(width:double.infinity,child:FilledButton.icon(onPressed:busy||loading?null:resolve,icon:const Icon(Icons.search),label:Text(busy?'در حال بررسی...':'بررسی و آماده‌سازی جست‌وجو'))),
+  ],
+  if(status.isNotEmpty)Padding(padding:const EdgeInsets.only(top:12),child:Text(status,style:TextStyle(color:status.startsWith('پرسش در محدوده')?forest:Colors.deepOrange,height:1.8))),
+  if(notice.isNotEmpty)Padding(padding:const EdgeInsets.only(top:8),child:Text(notice,style:const TextStyle(color:muted,fontSize:12,height:1.8))),
+ ])));
+}
+
 class AboutPage extends StatelessWidget{const AboutPage({super.key});@override Widget build(BuildContext c)=>const InfoPage('درباره چایسا',['در حال حاضر فقط محصولات باکیفیت شرکت Taksoo در چایسا عرضه می‌شوند.']);}
-class TutorialsPage extends StatelessWidget{const TutorialsPage({super.key});@override Widget build(BuildContext c)=>Directionality(textDirection:TextDirection.rtl,child:Scaffold(appBar:AppBar(title:const Text('ویدئوهای آموزشی چایسا')),body:ListView(padding:const EdgeInsets.all(22),children:[const Text('دیدن این آموزش‌ها به شما کمک می‌کند محصولات را بهتر بشناسید و با آگاهی بیشتر انتخاب و خرید کنید. همچنین اگر بیماری، شرایط جسمی خاص یا حساسیت دارید، پیش از مصرف محصول به مناسب‌بودن آن توجه کنید و در صورت نیاز با پزشک یا متخصص مشورت کنید.',style:TextStyle(fontSize:16,height:2)),const SizedBox(height:18),FilledButton.icon(onPressed:()=>openUrl('${site}tutorials.html'),icon:const Icon(Icons.open_in_new),label:const Text('مشاهده ویدئوهای آموزشی در سایت چایسا'))])));}
+class TutorialsPage extends StatelessWidget{const TutorialsPage({super.key});@override Widget build(BuildContext c)=>Directionality(textDirection:TextDirection.rtl,child:Scaffold(appBar:AppBar(title:const Text('ویدئوهای آموزشی چایسا')),body:ListView(padding:const EdgeInsets.all(22),children:[const Text('در این بخش ویدئوهای آموزشی مرتبط با محصولات چایسا قرار می‌گیرند.',style:TextStyle(fontSize:16,height:2)),const SizedBox(height:18),Container(padding:const EdgeInsets.all(18),decoration:BoxDecoration(color:Colors.white,borderRadius:BorderRadius.circular(14),border:Border.all(color:gold)),child:const Text('در حال حاضر ویدئوی آموزشی منتشرشده‌ای در سایت وجود ندارد. پس از انتشار محتوای آموزشی، این بخش در اپ به‌روزرسانی خواهد شد.',style:TextStyle(height:2,color:muted)))])));}
 class InfoPage extends StatelessWidget{const InfoPage(this.title,this.lines,{super.key});final String title;final List<String> lines;@override Widget build(BuildContext c)=>Directionality(textDirection:TextDirection.rtl,child:Scaffold(appBar:AppBar(title:Text(title)),body:ListView(padding:const EdgeInsets.all(22),children:lines.map((s)=>Padding(padding:const EdgeInsets.only(bottom:14),child:Text(s,style:const TextStyle(fontSize:16,height:2)))).toList())));}
 
 class MusicPage extends StatefulWidget{const MusicPage({super.key,this.initial=0});final int initial;@override State<MusicPage> createState()=>_MusicPageState();}
