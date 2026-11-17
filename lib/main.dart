@@ -13,8 +13,8 @@ const Map<String, String> chaysaRoutes = {
   'پرسش و پاسخ': 'questions.html',
   'ویدئوهای آموزشی': 'tutorials.html',
   'دعوت دوستان': 'invite.html',
-  'درباره چایسا': 'index.html#about',
-  'موسیقی چایسا': 'index.html#chaysaMusicPlayer',
+  'درباره چایسا': '#about',
+  'موسیقی چایسا': '',
   'خروج از فروشگاه': 'exit.html',
 };
 

@@ -26,6 +26,9 @@ void main() {
           'https://chaysa.up.railway.app/health-advisor.html');
       expect(chaysaRouteUri('questions.html').toString(),
           'https://chaysa.up.railway.app/questions.html');
+      expect(chaysaRouteUri('#about').toString(),
+          'https://chaysa.up.railway.app/#about');
+      expect(chaysaRouteUri('').toString(), chaysaSite);
     });
 
     test('only HTTPS navigation remains inside the app WebView', () {
