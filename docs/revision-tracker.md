@@ -44,3 +44,5 @@
 - Follow-up audit of site `server.js`: public product/order/question/guide endpoints mapped. Current health guide prepares external Google searches; it does not generate medical answers. No public customer order lookup/account endpoint was found in the inspected route list. See section 8 of the product plan.
 
 - Build audit: current CI performs analyze, three existing tests and debug APK build; release workflow warns that a temporary debug key is unsuitable for stable updates if signing secrets are unavailable. PR #5 CI run 44038227172 was in progress at last check; no test/build success claimed.
+
+- First implementation: replaced HTML scraping for product sync with GET /api/products and added validation for active rows with non-empty name/category/SKU and positive server price; added a parser unit test. CI result pending.
