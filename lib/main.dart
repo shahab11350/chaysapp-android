@@ -54,6 +54,27 @@ Map<String,List<String>> parseIranLocations(dynamic payload){
  }
  return result;
 }
+List<Map<String,dynamic>> parseGuideCategories(dynamic payload){
+ if(payload is! Map||payload['categories'] is! List) return <Map<String,dynamic>>[];
+ return (payload['categories'] as List).whereType<Map>()
+  .map((item)=>Map<String,dynamic>.from(item))
+  .where((item)=>['services','custom'].contains(item['id']))
+  .toList();
+}
+List<Map<String,dynamic>> parseGuidePrompts(dynamic payload){
+ if(payload is! Map||payload['questionBank'] is! List) return <Map<String,dynamic>>[];
+ return (payload['questionBank'] as List).whereType<Map>()
+  .map((item)=>Map<String,dynamic>.from(item))
+  .where((item)=>['services','custom'].contains(item['category']))
+  .toList();
+}
+Map<String,String> buildGuideResolvePayload({required String category,required String question})=>{
+ 'category':category,'question':question.trim(),'productSku':'','medicine':'',
+};
+bool isAllowedGuideSearchUrl(String raw){
+ final uri=Uri.tryParse(raw);
+ return uri!=null&&uri.scheme=='https'&&uri.host=='www.google.com'&&uri.path=='/search'&&uri.userInfo.isEmpty&&uri.port==443;
+}
 Map<String,String> buildQuestionPayload({required String firstName,required String lastName,required String question,required String telegramUsername}) => {
  'firstName':firstName.trim(),
  'lastName':lastName.trim(),
@@ -450,8 +471,8 @@ class _BuyingServicesGuidePageState extends State<BuyingServicesGuidePage>{
    final raw=await res.transform(utf8.decoder).join();
    final body=jsonDecode(raw);
    if(res.statusCode!=200||body is! Map||body['categories'] is! List||body['questionBank'] is! List)throw Exception('ساختار راهنمای خرید معتبر نیست.');
-   final cats=(body['categories'] as List).whereType<Map>().map((e)=>Map<String,dynamic>.from(e)).where((e)=>['services','custom'].contains(e['id'])).toList();
-   final prompts=(body['questionBank'] as List).whereType<Map>().map((e)=>Map<String,dynamic>.from(e)).where((e)=>['services','custom'].contains(e['category'])).toList();
+   final cats=parseGuideCategories(body);
+   final prompts=parseGuidePrompts(body);
    if(cats.isEmpty)throw Exception('دسته‌های راهنما در دسترس نیستند.');
    if(mounted)setState((){categories=cats;questionBank=prompts;category=cats.any((e)=>e['id']=='services')?'services':cats.first['id'].toString();});
   }catch(e){if(mounted)setState(()=>status='راهنمای خرید در دسترس نیست. اتصال اینترنت را بررسی کنید و بعداً دوباره تلاش کنید.');}
@@ -467,16 +488,16 @@ class _BuyingServicesGuidePageState extends State<BuyingServicesGuidePage>{
    final req=await client.postUrl(Uri.parse('${site}api/guide/resolve')).timeout(const Duration(seconds:10));
    req.headers.contentType=ContentType.json;
    req.headers.set(HttpHeaders.acceptHeader,'application/json');
-   req.write(jsonEncode({'category':category,'question':text,'productSku':'','medicine':''}));
+   req.write(jsonEncode(buildGuideResolvePayload(category:category,question:text)));
    final res=await req.close().timeout(const Duration(seconds:15));
    final raw=await res.transform(utf8.decoder).join();
    final body=jsonDecode(raw);
    if(body is! Map)throw Exception('پاسخ معتبر از راهنما دریافت نشد.');
    if(res.statusCode<200||res.statusCode>=300)throw Exception((body['error']??'بررسی پرسش انجام نشد.').toString());
    if(body['ok']!=true||body['allowed']!=true){setState(()=>status=(body['message']??'این پرسش در محدوده راهنمای خرید و خدمات نیست.').toString());return;}
-   final target=Uri.tryParse((body['url']??'').toString());
-   if(target==null||target.scheme!='https'||target.host!='www.google.com'||target.path!='/search')throw Exception('نشانی جست‌وجوی برگشتی معتبر نیست.');
-   if(mounted){setState((){status='پرسش در محدوده راهنمای چایساست. نتایج جست‌وجوی عمومی را می‌توانید مشاهده کنید.';notice=(body['notice']??'').toString();});await openUrl(target.toString());}
+   final target=(body['url']??'').toString();
+   if(!isAllowedGuideSearchUrl(target))throw Exception('نشانی جست‌وجوی برگشتی معتبر نیست.');
+   if(mounted){setState((){status='پرسش در محدوده راهنمای چایساست. نتایج جست‌وجوی عمومی را می‌توانید مشاهده کنید.';notice=(body['notice']??'').toString();});await openUrl(target);}
   }catch(e){if(mounted)setState(()=>status='ارتباط با راهنمای چایسا برقرار نشد. ${e.toString().replaceFirst('Exception: ','')}');}
   finally{client.close(force:true);if(mounted)setState(()=>busy=false);}
  }
