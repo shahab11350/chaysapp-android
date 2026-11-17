@@ -22,6 +22,8 @@ jobs:
           channel: stable
       - name: Verify Flutter SDK
         run: flutter --version
+      - name: Generate Android platform project
+        run: flutter create --platforms=android --org com.chaysa --project-name chaysapp .
       - name: Install dependencies
         run: flutter pub get
       - name: Analyze
@@ -29,10 +31,10 @@ jobs:
       - name: Test
         run: flutter test
       - name: Build debug APK
-        run: flutter build apk --debug
+        run: flutter build apk --debug --target-platform android-arm64
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
-          name: chaysapp-debug-apk
+          name: chaysapp-debug-apk-arm64
           path: build/app/outputs/flutter-apk/app-debug.apk
           if-no-files-found: error
