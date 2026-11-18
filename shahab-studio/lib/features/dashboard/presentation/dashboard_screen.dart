@@ -1,7 +1,12 @@
 import 'package:flutter/material.dart';
 
 class DashboardScreen extends StatelessWidget {
-  const DashboardScreen({super.key});
+  const DashboardScreen({
+    required this.onOpenEditor,
+    super.key,
+  });
+
+  final VoidCallback onOpenEditor;
 
   @override
   Widget build(BuildContext context) {
@@ -36,7 +41,7 @@ class DashboardScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 16),
                 FilledButton.icon(
-                  onPressed: () => _openEditor(context),
+                  onPressed: onOpenEditor,
                   icon: const Icon(Icons.add),
                   label: const Text('رفتن به ویرایشگر'),
                 ),
@@ -49,15 +54,8 @@ class DashboardScreen extends StatelessWidget {
       ],
     );
   }
-
-  void _openEditor(BuildContext context) {
-    final shell = context.findAncestorStateOfType<State<StudioShellMarker>>();
-    shell?.setState(() {});
-  }
 }
 
-abstract class StudioShellMarker {}
- 
 class _WorkspaceStatusCard extends StatelessWidget {
   const _WorkspaceStatusCard();
 
@@ -67,7 +65,9 @@ class _WorkspaceStatusCard extends StatelessWidget {
       child: ListTile(
         leading: Icon(Icons.phone_android),
         title: Text('ذخیره‌سازی روی همین گوشی'),
-        subtitle: Text('اطلاعات استودیو در نسخه نهایی به‌صورت محلی نگهداری می‌شود.'),
+        subtitle: Text(
+          'اطلاعات استودیو در نسخه نهایی به‌صورت محلی نگهداری می‌شود.',
+        ),
       ),
     );
   }
