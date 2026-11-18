@@ -38,12 +38,9 @@ class _StudioShellState extends State<StudioShell> {
     ),
   ];
 
-  static const _screens = <Widget>[
-    DashboardScreen(),
-    EditorScreen(),
-    LibraryScreen(),
-    SettingsScreen(),
-  ];
+  void _selectTab(int index) {
+    setState(() => _selectedIndex = index);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -56,14 +53,17 @@ class _StudioShellState extends State<StudioShell> {
       ),
       body: IndexedStack(
         index: _selectedIndex,
-        children: _screens,
+        children: [
+          DashboardScreen(onOpenEditor: () => _selectTab(1)),
+          const EditorScreen(),
+          const LibraryScreen(),
+          const SettingsScreen(),
+        ],
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selectedIndex,
         destinations: _destinations,
-        onDestinationSelected: (index) {
-          setState(() => _selectedIndex = index);
-        },
+        onDestinationSelected: _selectTab,
       ),
     );
   }
