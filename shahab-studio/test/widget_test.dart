@@ -18,6 +18,12 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('ساخت محتوای جدید'), findsOneWidget);
     expect(find.text('عنوان محتوا'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('ذخیره در آرشیو'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('ذخیره در آرشیو'), findsOneWidget);
 
     await tester.tap(find.text('آرشیو'));
