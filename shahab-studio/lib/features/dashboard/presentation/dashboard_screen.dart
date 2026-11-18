@@ -19,7 +19,7 @@ class DashboardScreen extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         Text(
-          'ساخت، نگهداری و آماده‌سازی محتوای کانال‌ها در یک محیط مستقل.',
+          'ساخت محتوا، ثبت مقصدهای انتشار، پیش‌نمایش و پیگیری وضعیت انتشار در یک محیط مستقل.',
           style: Theme.of(context).textTheme.bodyMedium,
         ),
         const SizedBox(height: 24),
@@ -37,7 +37,7 @@ class DashboardScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 const Text(
-                  'در مرحله بعد، ابزار نوشتن متن و افزودن رسانه به این بخش متصل می‌شود.',
+                  'محتوا را آماده کن، مقصدهای انتشار را انتخاب کن و پیش‌نمایش را پیش از ذخیره ببین.',
                 ),
                 const SizedBox(height: 16),
                 FilledButton.icon(
@@ -66,7 +66,7 @@ class _WorkspaceStatusCard extends StatelessWidget {
         leading: Icon(Icons.phone_android),
         title: Text('ذخیره‌سازی روی همین گوشی'),
         subtitle: Text(
-          'اطلاعات استودیو در نسخه نهایی به‌صورت محلی نگهداری می‌شود.',
+          'محتوا، رسانه‌ها، مقصدهای انتشار و وضعیت هر مقصد به‌صورت محلی نگهداری می‌شوند.',
         ),
       ),
     );
