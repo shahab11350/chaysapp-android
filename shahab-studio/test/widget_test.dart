@@ -11,7 +11,7 @@ void main() {
     expect(find.text('شروع یک محتوای جدید'), findsOneWidget);
   });
 
-  testWidgets('bottom navigation opens editor, library and settings',
+  testWidgets('navigation opens editor, library, destinations and settings',
       (tester) async {
     await tester.pumpWidget(const ShahabStudioApp());
 
@@ -21,11 +21,11 @@ void main() {
     expect(find.text('عنوان محتوا'), findsOneWidget);
 
     await tester.scrollUntilVisible(
-      find.text('ذخیره در آرشیو'),
+      find.text('پیش‌نمایش محتوا'),
       300,
       scrollable: find.byType(Scrollable).first,
     );
-    expect(find.text('ذخیره در آرشیو'), findsOneWidget);
+    expect(find.text('پیش‌نمایش محتوا'), findsOneWidget);
 
     await tester.tap(find.text('آرشیو'));
     await tester.pump(const Duration(milliseconds: 500));
@@ -34,12 +34,20 @@ void main() {
       2,
     );
 
+    await tester.tap(find.text('مقصدها'));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('هنوز مقصدی ثبت نشده است'), findsOneWidget);
+    expect(
+      tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
+      3,
+    );
+
     await tester.tap(find.text('تنظیمات'));
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('تنظیمات استودیو'), findsOneWidget);
     expect(
       tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
-      3,
+      4,
     );
   });
 }
