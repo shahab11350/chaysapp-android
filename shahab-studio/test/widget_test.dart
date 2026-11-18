@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shahab_studio/main.dart';
+import 'package:shahab_studio/app/shahab_studio_app.dart';
 
 void main() {
   testWidgets('studio shell opens with the dashboard', (tester) async {
@@ -16,7 +16,12 @@ void main() {
 
     await tester.tap(find.text('ویرایشگر'));
     await tester.pumpAndSettle();
-    expect(find.text('محیط اصلی نوشتن متن، افزودن تصویر و ویدئو و آماده‌سازی انتشار در مرحله‌های بعد ساخته می‌شود.'), findsOneWidget);
+    expect(
+      find.text(
+        'محیط اصلی نوشتن متن، افزودن تصویر و ویدئو و آماده‌سازی انتشار در مرحله‌های بعد ساخته می‌شود.',
+      ),
+      findsOneWidget,
+    );
 
     await tester.tap(find.text('آرشیو'));
     await tester.pumpAndSettle();
