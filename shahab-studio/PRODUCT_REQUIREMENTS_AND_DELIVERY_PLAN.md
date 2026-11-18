@@ -76,7 +76,7 @@ Deliver a real visual composition editor and export pipeline, not merely a style
 ## Current verification state (2026-11-19)
 - The 0.3.0+3 build was rejected by the owner: it showed a preview, but archive saving failed with a PathNotFoundException because the picker cache source was no longer available.
 - A code change has now been committed on the feature branch to copy selected media immediately into app-owned storage and reuse that stable path when previewing/saving.
-- This code change has **not** yet been built into a new APK or physically tested. It is not accepted and must not be represented as fixed in the released app.
+- The code change has since been included in successful CI build #45 and packaged in a new debug APK. It is not yet accepted on-device and must not be represented as fixed in a user-tested/released app.
 - The visual studio, brand overlay, and video compression requirements above are approved scope, not implemented features.
 
 
