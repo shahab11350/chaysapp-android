@@ -78,3 +78,12 @@ Deliver a real visual composition editor and export pipeline, not merely a style
 - A code change has now been committed on the feature branch to copy selected media immediately into app-owned storage and reuse that stable path when previewing/saving.
 - This code change has **not** yet been built into a new APK or physically tested. It is not accepted and must not be represented as fixed in the released app.
 - The visual studio, brand overlay, and video compression requirements above are approved scope, not implemented features.
+
+
+## Reliability baseline build result (2026-11-19)
+- GitHub Actions run #45 (run ID 44412265692) completed successfully on the approved feature branch.
+- Flutter dependency resolution, static analysis, automated tests, debug APK build, and artifact upload all completed successfully.
+- The successful run includes the media-persistence fix from commit daf20ae8220b95ed2c7a37b6955b3657eef837ed; the run's own commit changed only this requirements document, so the fix is included in the checked-out branch.
+- Artifact: shahab-studio-debug-apk (artifact ID 14478571057), ZIP size 72,906,230 bytes; APK inside is 151,696,710 bytes.
+- The APK has been extracted for direct installation handoff. This is a successful CI build, not yet a physical-device acceptance. Owner installation and archive/media save/reload testing remain required before increment 2 begins.
+- The earlier run #44 (run ID 44412145898) was cancelled because a newer push to the same branch started run #45; this was a concurrency cancellation, not a code-build failure.
