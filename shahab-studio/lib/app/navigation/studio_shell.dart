@@ -4,6 +4,8 @@ import '../../features/dashboard/presentation/dashboard_screen.dart';
 import '../../features/editor/data/content_store.dart';
 import '../../features/editor/presentation/editor_screen.dart';
 import '../../features/library/presentation/library_screen.dart';
+import '../../features/publishing/data/publishing_store.dart';
+import '../../features/publishing/presentation/destinations_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
 
 class StudioShell extends StatefulWidget {
@@ -16,6 +18,7 @@ class StudioShell extends StatefulWidget {
 class _StudioShellState extends State<StudioShell> {
   int _selectedIndex = 0;
   late final ContentStore _contentStore;
+  late final PublishingStore _publishingStore;
 
   static const _destinations = <NavigationDestination>[
     NavigationDestination(
@@ -34,6 +37,11 @@ class _StudioShellState extends State<StudioShell> {
       label: 'آرشیو',
     ),
     NavigationDestination(
+      icon: Icon(Icons.route_outlined),
+      selectedIcon: Icon(Icons.route),
+      label: 'مقصدها',
+    ),
+    NavigationDestination(
       icon: Icon(Icons.settings_outlined),
       selectedIcon: Icon(Icons.settings),
       label: 'تنظیمات',
@@ -44,11 +52,13 @@ class _StudioShellState extends State<StudioShell> {
   void initState() {
     super.initState();
     _contentStore = ContentStore()..initialize();
+    _publishingStore = PublishingStore()..initialize();
   }
 
   @override
   void dispose() {
     _contentStore.dispose();
+    _publishingStore.dispose();
     super.dispose();
   }
 
@@ -69,8 +79,9 @@ class _StudioShellState extends State<StudioShell> {
         index: _selectedIndex,
         children: [
           DashboardScreen(onOpenEditor: () => _selectTab(1)),
-          EditorScreen(store: _contentStore),
-          LibraryScreen(store: _contentStore),
+          EditorScreen(store: _contentStore, publishingStore: _publishingStore),
+          LibraryScreen(store: _contentStore, publishingStore: _publishingStore),
+          DestinationsScreen(store: _publishingStore),
           const SettingsScreen(),
         ],
       ),
