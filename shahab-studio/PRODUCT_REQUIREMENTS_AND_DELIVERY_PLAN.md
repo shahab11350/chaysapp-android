@@ -1,0 +1,80 @@
+# SHAHAB STUDIO — Product Requirements and Delivery Plan
+
+Last updated: 2026-11-19
+
+This document records the approved product scope for SHAHAB STUDIO. A requirement listed here is not considered implemented until code, automated checks, a real APK, and on-device testing have all passed.
+
+## Product boundaries
+- SHAHAB STUDIO remains a separate Android application inside shahab-studio/ in the existing private repository.
+- It must not change CHAYSA App files, workflows, configuration, dependencies, or business logic.
+- All development stays on the dedicated feature branch until the owner explicitly approves otherwise.
+- The CHAYSA logo is the fixed brand mark on content produced for CHAYSA. SHAHAB STUDIO branding identifies the app itself and must not replace the CHAYSA mark in exported CHAYSA content.
+- No external hosting, paid service, or new account is required for the baseline implementation.
+- A feature is not accepted based only on a successful CI build: the owner must install the APK and test it on a physical Android device.
+
+## A. Visual design and content studio
+Deliver a real visual composition editor and export pipeline, not merely a styled preview dialog.
+
+### Canvas and formats
+- Presets: square post, vertical post, landscape post, story, video cover, and custom dimensions/aspect ratio.
+- Show the actual rendered composition in the editor preview.
+- Export at a user-selectable output resolution suitable for the selected destination.
+
+### Text and visual styling
+- Persian-capable font selection, font size, weight, line spacing, alignment, text color, and text/background styling.
+- Solid and gradient backgrounds, plus user-selected background images.
+- Adjustable margins, spacing, positioning, and alignment of text and image elements.
+- Frames, shadows, rounded corners, and restrained decorative elements.
+- Multiple image elements and multiple independent text layers; support moving, resizing, cropping, and reordering layers.
+- Professional starter templates, including text poster, text plus photo, story, and video cover.
+- Temporary per-content design settings and reusable personal templates.
+
+### Brand mark
+- Place the approved CHAYSA logo on exported CHAYSA content by default.
+- Allow adjustment of logo size and placement.
+- Removing or hiding the CHAYSA logo must require an explicit, deliberate setting; it must not happen accidentally.
+- Keep SHAHAB STUDIO's own identity separate from the CHAYSA content brand.
+
+### Export
+- Render and save a real image file, not a screenshot of the editor UI.
+- Provide a clear export/share/save result and retain the editable composition data for later changes.
+- Preserve source media; edits and exports must not destructively overwrite originals.
+
+## B. Gallery video workflow
+“Download video” means selecting videos already present on the phone, not downloading from websites.
+- Select one or multiple videos from the Android gallery.
+- Show a usable preview and file details (name, duration, dimensions, and size where available).
+- Provide compression with selectable output quality/size targets and an understandable estimate or comparison.
+- Preserve the original video and make before/after comparison possible.
+- Save the compressed result to the phone gallery and/or SHAHAB STUDIO archive.
+- Handle unsupported formats, insufficient storage, cancellation, and failed compression without losing the original.
+- Do not claim compression is available until a real encoded output has been generated and verified on-device.
+
+## C. Content publishing workflow
+- Keep destination management generic across channels, pages, websites, and other media.
+- Each content item may be associated with multiple destinations.
+- Track status independently for each destination: preparing, waiting to publish, published, or failed.
+- Store publication time and the resulting publication URL per destination.
+- Provide a final destination-aware preview and an explicit action to prepare content for publication.
+- A “Send/Publish” control must never imply automatic delivery unless a supported, authenticated platform integration actually sends the content and confirms success.
+- Direct/automatic publishing to Telegram, Rubika, or other platforms is a separate integration scope requiring explicit platform, permission, credential, and security design. Until implemented, the app must clearly distinguish manual handoff from actual sending.
+
+## D. Reliability and acceptance
+- Fix and test the current archive-save failure before layering more editor features on top.
+- Copy selected gallery media into app-owned storage immediately after selection; do not depend on a temporary picker cache path at Save time.
+- Report storage and media errors clearly; never silently discard content or corrupt an existing archive.
+- Add automated tests for persistence, media handling, design serialization/rendering, and compression workflows as those features are introduced.
+- Build a new debug APK through the repository's GitHub Actions workflow after each accepted development increment.
+- Provide the actual APK download link for each increment. The owner installs and physically tests that APK before the next increment begins.
+
+## Delivery increments (proposed implementation order)
+1. **Reliability baseline:** repair picker-media persistence and archive saving; validate archive reload and media preview on device.
+2. **Real visual studio:** canvas presets, Persian text controls, backgrounds, layers, templates, CHAYSA logo placement, actual image rendering/export, and editable project persistence.
+3. **Video workflow:** multi-select gallery video, preview/details, compression controls, original preservation, comparison, and export to gallery/archive.
+4. **Publishing handoff:** destination-aware final preview, explicit prepare/share action, and per-destination publication tracking. Automatic platform delivery remains separate until separately specified and authorized.
+
+## Current verification state (2026-11-19)
+- The 0.3.0+3 build was rejected by the owner: it showed a preview, but archive saving failed with a PathNotFoundException because the picker cache source was no longer available.
+- A code change has now been committed on the feature branch to copy selected media immediately into app-owned storage and reuse that stable path when previewing/saving.
+- This code change has **not** yet been built into a new APK or physically tested. It is not accepted and must not be represented as fixed in the released app.
+- The visual studio, brand overlay, and video compression requirements above are approved scope, not implemented features.
