@@ -31,6 +31,7 @@ class _EditorScreenState extends State<EditorScreen> {
   final _picker = ImagePicker();
 
   XFile? _pickedMedia;
+  String? _storedMediaPath;
   final Set<String> _selectedDestinationIds = {};
   bool _saving = false;
 
@@ -48,7 +49,14 @@ class _EditorScreenState extends State<EditorScreen> {
     try {
       final file = await _picker.pickMedia();
       if (!mounted || file == null) return;
-      setState(() => _pickedMedia = file);
+      // Copy the picker cache file immediately. Android may remove the
+      // temporary source before the user presses Save.
+      final storedPath = await widget.store.copyMedia(file);
+      if (!mounted) return;
+      setState(() {
+        _pickedMedia = file;
+        _storedMediaPath = storedPath;
+      });
     } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -65,7 +73,7 @@ class _EditorScreenState extends State<EditorScreen> {
         hashtags: _hashtags.text.trim(),
         link: _link.text.trim(),
         createdAt: DateTime.now(),
-        mediaPath: mediaPath ?? _pickedMedia?.path,
+        mediaPath: mediaPath ?? _storedMediaPath,
         mediaName: _pickedMedia?.name,
         publications: {
           for (final id in _selectedDestinationIds)
@@ -88,10 +96,9 @@ class _EditorScreenState extends State<EditorScreen> {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _saving = true);
     try {
-      String? mediaPath;
-      if (_pickedMedia != null) {
-        mediaPath = await widget.store.copyMedia(_pickedMedia!);
-      }
+      // Media is already copied into app-owned storage during selection.
+      // Never copy again from the temporary picker cache during Save.
+      final mediaPath = _storedMediaPath;
       final now = DateTime.now();
       await widget.store.save(
         ContentItem(
@@ -133,6 +140,7 @@ class _EditorScreenState extends State<EditorScreen> {
     _link.clear();
     setState(() {
       _pickedMedia = null;
+      _storedMediaPath = null;
       _selectedDestinationIds.clear();
     });
   }
