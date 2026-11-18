@@ -1,13 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../publishing/data/publishing_store.dart';
+import '../../publishing/domain/publishing_destination.dart';
 import '../data/content_store.dart';
 import '../domain/content_item.dart';
+import 'content_preview.dart';
 
 class EditorScreen extends StatefulWidget {
-  const EditorScreen({required this.store, super.key});
+  const EditorScreen({
+    required this.store,
+    required this.publishingStore,
+    super.key,
+  });
 
   final ContentStore store;
+  final PublishingStore publishingStore;
 
   @override
   State<EditorScreen> createState() => _EditorScreenState();
@@ -23,6 +31,7 @@ class _EditorScreenState extends State<EditorScreen> {
   final _picker = ImagePicker();
 
   XFile? _pickedMedia;
+  final Set<String> _selectedDestinationIds = {};
   bool _saving = false;
 
   @override
@@ -48,6 +57,33 @@ class _EditorScreenState extends State<EditorScreen> {
     }
   }
 
+  ContentItem _draftItem({String? mediaPath}) => ContentItem(
+        id: 'preview',
+        title: _title.text.trim(),
+        body: _body.text.trim(),
+        description: _description.text.trim(),
+        hashtags: _hashtags.text.trim(),
+        link: _link.text.trim(),
+        createdAt: DateTime.now(),
+        mediaPath: mediaPath ?? _pickedMedia?.path,
+        mediaName: _pickedMedia?.name,
+        publications: {
+          for (final id in _selectedDestinationIds)
+            id: const PublicationRecord(),
+        },
+      );
+
+  void _preview() {
+    if (!_formKey.currentState!.validate()) return;
+    showDialog<void>(
+      context: context,
+      builder: (_) => ContentPreviewDialog(
+        item: _draftItem(),
+        publishingStore: widget.publishingStore,
+      ),
+    );
+  }
+
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _saving = true);
@@ -68,12 +104,16 @@ class _EditorScreenState extends State<EditorScreen> {
           createdAt: now,
           mediaPath: mediaPath,
           mediaName: _pickedMedia?.name,
+          publications: {
+            for (final id in _selectedDestinationIds)
+              id: const PublicationRecord(),
+          },
         ),
       );
       if (!mounted) return;
       _clearForm();
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('محتوا روی گوشی ذخیره شد.')),
+        const SnackBar(content: Text('محتوا و مقصدهای انتخاب‌شده در آرشیو ذخیره شدند.')),
       );
     } catch (error) {
       if (!mounted) return;
@@ -91,7 +131,10 @@ class _EditorScreenState extends State<EditorScreen> {
     _description.clear();
     _hashtags.clear();
     _link.clear();
-    setState(() => _pickedMedia = null);
+    setState(() {
+      _pickedMedia = null;
+      _selectedDestinationIds.clear();
+    });
   }
 
   @override
@@ -104,7 +147,7 @@ class _EditorScreenState extends State<EditorScreen> {
           Text('ساخت محتوای جدید',
               style: Theme.of(context).textTheme.headlineSmall),
           const SizedBox(height: 6),
-          const Text('اطلاعات را وارد کن و پیش‌نویس را روی همین گوشی نگه دار.'),
+          const Text('محتوا را آماده کن، مقصدهای انتشار را مشخص کن و پیش‌نمایش را ببین.'),
           const SizedBox(height: 20),
           TextFormField(
             controller: _title,
@@ -176,7 +219,58 @@ class _EditorScreenState extends State<EditorScreen> {
               ),
             ),
           ],
-          const SizedBox(height: 20),
+          const SizedBox(height: 18),
+          Text('مسیرهای انتشار', style: Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height: 4),
+          const Text('یک یا چند مقصد را برای این محتوا انتخاب کن.'),
+          const SizedBox(height: 8),
+          AnimatedBuilder(
+            animation: widget.publishingStore,
+            builder: (context, _) {
+              final destinations = widget.publishingStore.destinations;
+              if (destinations.isEmpty) {
+                return Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(14),
+                    child: Row(
+                      children: [
+                        const Expanded(child: Text('هنوز مقصدی ثبت نشده است. ابتدا از بخش «مقصدها» مسیر انتشار را ثبت کن.')),
+                        IconButton(
+                          tooltip: 'تازه‌سازی فهرست مقصدها',
+                          onPressed: () => setState(() {}),
+                          icon: const Icon(Icons.refresh),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              }
+              return Card(
+                child: Column(
+                  children: destinations.map((PublishingDestination destination) =>
+                    CheckboxListTile(
+                      value: _selectedDestinationIds.contains(destination.id),
+                      title: Text(destination.name),
+                      subtitle: Text('${destination.platform} • ${destination.address}'),
+                      onChanged: (checked) => setState(() {
+                        if (checked == true) {
+                          _selectedDestinationIds.add(destination.id);
+                        } else {
+                          _selectedDestinationIds.remove(destination.id);
+                        }
+                      }),
+                    )).toList(),
+                ),
+              );
+            },
+          ),
+          const SizedBox(height: 18),
+          OutlinedButton.icon(
+            onPressed: _saving ? null : _preview,
+            icon: const Icon(Icons.visibility_outlined),
+            label: const Text('پیش‌نمایش محتوا'),
+          ),
+          const SizedBox(height: 10),
           FilledButton.icon(
             onPressed: _saving ? null : _save,
             icon: _saving
