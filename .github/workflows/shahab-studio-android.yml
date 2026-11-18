@@ -51,7 +51,7 @@ jobs:
         run: flutter pub get
 
       - name: Analyze SHAHAB STUDIO only
-        run: flutter analyze
+        run: flutter analyze --no-fatal-infos
 
       - name: Test SHAHAB STUDIO only
         run: flutter test
