@@ -34,7 +34,7 @@ class DestinationsScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 10),
                     DropdownButtonFormField<String>(
-                      value: platform,
+                      initialValue: platform,
                       decoration: const InputDecoration(labelText: 'بستر انتشار'),
                       items: const ['تلگرام', 'روبیکا', 'اینستاگرام', 'وب‌سایت', 'سایر']
                           .map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
@@ -124,7 +124,10 @@ class DestinationsScreen extends StatelessWidget {
                         isThreeLine: item.notes.isNotEmpty,
                         trailing: PopupMenuButton<String>(
                           onSelected: (value) async {
-                            if (value == 'edit') await _edit(context, item);
+                            if (value == 'edit') {
+                              await _edit(context, item);
+                              return;
+                            }
                             if (value == 'delete') {
                               final ok = await showDialog<bool>(
                                 context: context,
@@ -137,6 +140,7 @@ class DestinationsScreen extends StatelessWidget {
                                   ],
                                 ),
                               );
+                              if (!context.mounted) return;
                               if (ok == true) await store.delete(item.id);
                             }
                           },
