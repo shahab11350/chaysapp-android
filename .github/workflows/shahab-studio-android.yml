@@ -1,0 +1,68 @@
+name: SHAHAB STUDIO Android
+
+on:
+  push:
+    branches:
+      - feature/shahab-studio-foundation-2026-11-18
+    paths:
+      - 'shahab-studio/**'
+      - '.github/workflows/shahab-studio-android.yml'
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'shahab-studio/**'
+      - '.github/workflows/shahab-studio-android.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: shahab-studio-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: shahab-studio
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Generate isolated Android platform project
+        run: flutter create --platforms=android --org com.shahab --project-name shahab_studio .
+
+      - name: Install SHAHAB STUDIO dependencies
+        run: flutter pub get
+
+      - name: Analyze SHAHAB STUDIO only
+        run: flutter analyze
+
+      - name: Test SHAHAB STUDIO only
+        run: flutter test
+
+      - name: Build SHAHAB STUDIO debug APK
+        run: flutter build apk --debug
+
+      - name: Upload SHAHAB STUDIO APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: shahab-studio-debug-apk
+          path: shahab-studio/build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
