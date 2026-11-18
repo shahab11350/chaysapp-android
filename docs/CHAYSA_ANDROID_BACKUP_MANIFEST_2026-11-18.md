@@ -27,3 +27,10 @@ This is a debug build from PR #4's feature branch, not a release-signed APK and 
 - No Android source code was modified by this backup operation.
 - Signing keystore, passwords, and other secrets are not part of the repository snapshot or debug APK; recovery must use a separate secure process.
 - The APK does not replace the source snapshot. The private GitHub repository remains the authoritative source for app code.
+
+
+## External question API dependency not captured
+
+- `lib/main.dart` points to the Cloudflare Worker `black-mud-3a10` at `https://black-mud-3a10.faryadereza.workers.dev/`.
+- The Worker source and live configuration are not present in this repository snapshot. Its current Cloudflare state was not rechecked in this backup session.
+- Its deployed code and secure secret-recovery record must be exported separately before the Android app and its backend can be called fully backed up.
