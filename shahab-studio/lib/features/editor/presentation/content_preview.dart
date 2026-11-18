@@ -38,7 +38,7 @@ class ContentPreviewDialog extends StatelessWidget {
                 if (_looksLikeImage(mediaPath!))
                   ClipRRect(
                     borderRadius: BorderRadius.circular(12),
-                    child: Image.file(mediaFile!, fit: BoxFit.contain,
+                    child: Image.file(mediaFile, fit: BoxFit.contain,
                         width: double.infinity, height: 220,
                         errorBuilder: (_, __, ___) => const _MediaFallback()),
                   )
