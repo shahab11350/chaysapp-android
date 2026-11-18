@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../features/dashboard/presentation/dashboard_screen.dart';
+import '../../features/editor/data/content_store.dart';
 import '../../features/editor/presentation/editor_screen.dart';
 import '../../features/library/presentation/library_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
@@ -14,6 +15,7 @@ class StudioShell extends StatefulWidget {
 
 class _StudioShellState extends State<StudioShell> {
   int _selectedIndex = 0;
+  late final ContentStore _contentStore;
 
   static const _destinations = <NavigationDestination>[
     NavigationDestination(
@@ -38,6 +40,18 @@ class _StudioShellState extends State<StudioShell> {
     ),
   ];
 
+  @override
+  void initState() {
+    super.initState();
+    _contentStore = ContentStore()..initialize();
+  }
+
+  @override
+  void dispose() {
+    _contentStore.dispose();
+    super.dispose();
+  }
+
   void _selectTab(int index) {
     setState(() => _selectedIndex = index);
   }
@@ -55,8 +69,8 @@ class _StudioShellState extends State<StudioShell> {
         index: _selectedIndex,
         children: [
           DashboardScreen(onOpenEditor: () => _selectTab(1)),
-          const EditorScreen(),
-          const LibraryScreen(),
+          EditorScreen(store: _contentStore),
+          LibraryScreen(store: _contentStore),
           const SettingsScreen(),
         ],
       ),
