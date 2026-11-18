@@ -4,7 +4,7 @@ import '../../editor/data/content_store.dart';
 import '../../editor/domain/content_item.dart';
 import '../../publishing/data/publishing_store.dart';
 import '../../publishing/domain/publishing_destination.dart';
-import 'content_preview.dart';
+import '../../editor/presentation/content_preview.dart';
 
 class ContentDetailsDialog extends StatefulWidget {
   const ContentDetailsDialog({
@@ -117,7 +117,7 @@ class _ContentDetailsDialogState extends State<ContentDetailsDialog> {
                         Text('${destination.platform} • ${destination.address}'),
                         const SizedBox(height: 10),
                         DropdownButtonFormField<String>(
-                          value: _statuses.contains(record.status) ? record.status : _statuses.first,
+                          initialValue: _statuses.contains(record.status) ? record.status : _statuses.first,
                           decoration: const InputDecoration(labelText: 'وضعیت انتشار'),
                           items: _statuses.map((s) => DropdownMenuItem(value: s, child: Text(s))).toList(),
                           onChanged: (value) {
