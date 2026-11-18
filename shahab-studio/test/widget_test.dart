@@ -16,12 +16,9 @@ void main() {
 
     await tester.tap(find.text('ویرایشگر'));
     await tester.pumpAndSettle();
-    expect(
-      find.text(
-        'محیط اصلی نوشتن متن، افزودن تصویر و ویدئو و آماده‌سازی انتشار در مرحله‌های بعد ساخته می‌شود.',
-      ),
-      findsOneWidget,
-    );
+    expect(find.text('ساخت محتوای جدید'), findsOneWidget);
+    expect(find.text('عنوان محتوا'), findsOneWidget);
+    expect(find.text('ذخیره در آرشیو'), findsOneWidget);
 
     await tester.tap(find.text('آرشیو'));
     await tester.pumpAndSettle();
