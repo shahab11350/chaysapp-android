@@ -277,12 +277,21 @@ class InviteCardPage extends StatefulWidget{const InviteCardPage({super.key});@o
 class _InviteCardPageState extends State<InviteCardPage>{
  late final WebViewController web;
  bool loading=true;String error='';
- @override void initState(){super.initState();web=WebViewController()..setJavaScriptMode(JavaScriptMode.unrestricted)..setNavigationDelegate(NavigationDelegate(
-  onPageStarted:(_){if(mounted)setState(()=>loading=true);},
-  onPageFinished:(_){if(mounted)setState(()=>loading=false);},
-  onWebResourceError:(e){if(e.isForMainFrame==true&&mounted)setState(()=>error='بارگذاری کارت انجام نشد. اتصال اینترنت را بررسی کن.');},
-  onNavigationRequest:(r){final u=Uri.tryParse(r.url);if(u==null)return NavigationDecision.prevent;if(u.host=='chaysa.up.railway.app')return NavigationDecision.navigate;openUrl(r.url);return NavigationDecision.prevent;}
- ))..loadRequest(Uri.parse('${site}invite.html'));}
+ @override void initState(){super.initState();web=WebViewController();_loadCard();}
+ Future<void> _loadCard() async {
+  try {
+   await web.setJavaScriptMode(JavaScriptMode.unrestricted);
+   await web.setNavigationDelegate(NavigationDelegate(
+    onPageStarted:(_){if(mounted)setState(()=>loading=true);},
+    onPageFinished:(_){if(mounted)setState(()=>loading=false);},
+    onWebResourceError:(e){if(mounted)setState(()=>error='بارگذاری کارت کامل نشد. اتصال اینترنت را بررسی کن.');},
+    onNavigationRequest:(r){final u=Uri.tryParse(r.url);if(u==null)return NavigationDecision.prevent;if(u.host=='chaysa.up.railway.app')return NavigationDecision.navigate;openUrl(r.url);return NavigationDecision.prevent;}
+   ));
+   await web.loadRequest(Uri.parse('${site}invite.html'));
+  } catch (_) {
+   if(mounted)setState(()=>error='بازکردن صفحه کارت ممکن نشد. اتصال اینترنت را بررسی کن.');
+  }
+ }
  @override Widget build(BuildContext c)=>Directionality(textDirection:TextDirection.rtl,child:Scaffold(appBar:AppBar(title:const Text('کارت تصویری دعوت چایسا')),body:Stack(children:[WebViewWidget(controller:web),if(loading)const Align(alignment:Alignment.topCenter,child:LinearProgressIndicator()),if(error.isNotEmpty)Center(child:Padding(padding:const EdgeInsets.all(24),child:Text(error,textAlign:TextAlign.center)))])));
 }
 class ExitPage extends StatelessWidget{const ExitPage({super.key});@override Widget build(BuildContext c)=>Directionality(textDirection:TextDirection.rtl,child:Scaffold(backgroundColor:forest,body:Center(child:Container(margin:const EdgeInsets.all(22),padding:const EdgeInsets.all(28),decoration:BoxDecoration(border:Border.all(color:gold),borderRadius:BorderRadius.circular(25)),child:Column(mainAxisSize:MainAxisSize.min,children:[Image.asset('assets/chaysa_logo.png',height:70),const SizedBox(height:20),const Text('فعلاً خداحافظ 😢',style:TextStyle(color:Colors.white,fontSize:25,fontWeight:FontWeight.bold)),const Text('... ولی قول بده زود برگردی 🙏',style:TextStyle(color:Color(0xFFF0D99E),fontSize:19)),const SizedBox(height:20),OutlinedButton(onPressed:()=>SystemNavigator.pop(),style:OutlinedButton.styleFrom(foregroundColor:gold,side:const BorderSide(color:gold)),child:const Text('خدا نگهدارت باشه'))])))));}
