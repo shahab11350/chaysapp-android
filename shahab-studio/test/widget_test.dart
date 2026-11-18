@@ -29,10 +29,17 @@ void main() {
 
     await tester.tap(find.text('آرشیو'));
     await tester.pump(const Duration(milliseconds: 500));
-    expect(find.text('آرشیو محتوا'), findsOneWidget);
+    expect(
+      tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
+      2,
+    );
 
     await tester.tap(find.text('تنظیمات'));
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('تنظیمات استودیو'), findsOneWidget);
+    expect(
+      tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
+      3,
+    );
   });
 }
