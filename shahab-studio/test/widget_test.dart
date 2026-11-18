@@ -15,17 +15,17 @@ void main() {
     await tester.pumpWidget(const ShahabStudioApp());
 
     await tester.tap(find.text('ویرایشگر'));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('ساخت محتوای جدید'), findsOneWidget);
     expect(find.text('عنوان محتوا'), findsOneWidget);
     expect(find.text('ذخیره در آرشیو'), findsOneWidget);
 
     await tester.tap(find.text('آرشیو'));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('آرشیو محتوا'), findsOneWidget);
 
     await tester.tap(find.text('تنظیمات'));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('تنظیمات استودیو'), findsOneWidget);
   });
 }
