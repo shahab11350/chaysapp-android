@@ -7,7 +7,7 @@ Independent Flutter Android app for the CHAYSA store.
 This is the first installable app scaffold. It includes:
 - Home, categories, search, product details and more sections
 - Persian right-to-left layout
-- Bright cream, green, yellow, coral and sky palette
+- Independent burgundy, gold and warm cream palette (the website palette remains unchanged)
 - Local sample products for interface testing
 - GitHub Actions workflow that analyzes, tests and builds a debug APK
 
