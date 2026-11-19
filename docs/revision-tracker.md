@@ -110,3 +110,16 @@
 - [ ] Run the updated workflow and confirm Flutter accepts the generated manifest and builds the APK.
 - [ ] If the build succeeds, verify final APK network permissions and signature before providing the artifact.
 - [ ] No APK has yet been produced or delivered. No changes to `main`, production, or the installed app.
+
+
+## First successful offline-shell APK build — 2026-11-19
+- [x] Workflow run `44564718879` completed successfully on the isolated maintenance branch.
+- [x] Flutter analysis completed successfully and all 5 widget tests passed.
+- [x] Generated Android v2 embedding metadata retained the standard `android:` XML namespace; Flutter accepted the project and the deleted-v1-embedding failure is resolved.
+- [x] Built ARM64 release APK: `app-release.apk`, reported size 17.1 MB.
+- [x] Inspected packaged APK permissions with Android `aapt`: neither `android.permission.INTERNET` nor `android.permission.ACCESS_NETWORK_STATE` is present.
+- [x] Verified APK signature with `apksigner`; APK Signature Scheme v2 verification passed.
+- [x] Uploaded GitHub Actions artifact `chaysapp-android-arm64-release-apk`, artifact ID `14551537991`; run URL: https://github.com/shahab11350/chaysapp-android/actions/runs/44564718879
+- [!] Persistent Android release-signing secrets were not configured. This APK was signed with a temporary debug key. It is suitable for installation and functional testing, but must not be treated as a production release or as an update-compatible signed build. A persistent release key must be configured before any public release/update distribution.
+- [ ] Owner to download, install, and physically test this APK on the Android device; await explicit confirmation before the next development stage.
+- [ ] No changes to `main`, production website, or installed production app. The website-entry button remains disabled.
