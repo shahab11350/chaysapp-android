@@ -57,6 +57,11 @@ void main() {
     expect(find.byKey(const ValueKey('home-navigation-button')), findsOneWidget);
     expect(find.byType(NavigationBar), findsNothing);
 
+    await tester.scrollUntilVisible(
+      find.text('ویرایشگر محتوا'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.tap(find.text('ویرایشگر محتوا'));
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('ساخت محتوای جدید'), findsOneWidget);
@@ -64,18 +69,33 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('home-navigation-button')));
     await tester.pump(const Duration(milliseconds: 500));
+    await tester.scrollUntilVisible(
+      find.text('آرشیو محتوا'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.tap(find.text('آرشیو محتوا'));
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('هنوز محتوایی ذخیره نشده است.'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('home-navigation-button')));
     await tester.pump(const Duration(milliseconds: 500));
+    await tester.scrollUntilVisible(
+      find.text('مقصدهای انتشار'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.tap(find.text('مقصدهای انتشار'));
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('هنوز مقصدی ثبت نشده است'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('home-navigation-button')));
     await tester.pump(const Duration(milliseconds: 500));
+    await tester.scrollUntilVisible(
+      find.text('تنظیمات'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.tap(find.text('تنظیمات'));
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('تنظیمات استودیو'), findsOneWidget);
