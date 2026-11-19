@@ -33,7 +33,10 @@ jobs:
           mkdir -p /tmp/chaysa-android-platform
           cd /tmp/chaysa-android-platform
           flutter create --platforms=android --org com.chaysa --project-name chaysapp .
+          rm -rf "$GITHUB_WORKSPACE/android"
           cp -R android "$GITHUB_WORKSPACE/android"
+          test -f "$GITHUB_WORKSPACE/android/app/src/main/AndroidManifest.xml"
+          test -f "$GITHUB_WORKSPACE/android/app/src/main/kotlin/com/chaysa/chaysapp/MainActivity.kt"
 
       - name: Remove and verify Android network permissions
         run: |
