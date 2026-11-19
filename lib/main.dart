@@ -121,8 +121,8 @@ class _ChaysaClockState extends State<ChaysaClock>
     return Semantics(
       label: 'CHAYSA CLOCK، ساعت رسمی تهران، تاریخ شمسی $dateText، ساعت $timeText',
       child: SizedBox(
-        width: 252,
-        height: 252,
+        width: 200,
+        height: 200,
         child: DecoratedBox(
           decoration: BoxDecoration(
             color: burgundy,
@@ -130,7 +130,7 @@ class _ChaysaClockState extends State<ChaysaClock>
             border: Border.all(color: chaysaGold, width: 4),
           ),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 22),
+            padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 17),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
@@ -139,24 +139,24 @@ class _ChaysaClockState extends State<ChaysaClock>
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: chaysaGold,
-                    fontSize: 15,
+                    fontSize: 12,
                     fontWeight: FontWeight.w700,
-                    letterSpacing: 1.1,
+                    letterSpacing: 0.9,
                   ),
                 ),
-                const SizedBox(height: 13),
+                const SizedBox(height: 10),
                 Text(
                   dateText,
                   textDirection: TextDirection.ltr,
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                     color: paper,
-                    fontSize: 17,
+                    fontSize: 14,
                     fontWeight: FontWeight.w600,
                     fontFeatures: [FontFeature.tabularFigures()],
                   ),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 9),
                 FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Text(
@@ -164,19 +164,19 @@ class _ChaysaClockState extends State<ChaysaClock>
                     textDirection: TextDirection.ltr,
                     style: const TextStyle(
                       color: Colors.white,
-                      fontSize: 31,
+                      fontSize: 25,
                       fontWeight: FontWeight.w700,
                       fontFeatures: [FontFeature.tabularFigures()],
                     ),
                   ),
                 ),
-                const SizedBox(height: 5),
+                const SizedBox(height: 4),
                 Text(
                   _threeDigits(_tehranNow.millisecond),
                   textDirection: TextDirection.ltr,
                   style: const TextStyle(
                     color: chaysaGold,
-                    fontSize: 19,
+                    fontSize: 16,
                     fontWeight: FontWeight.w600,
                     fontFeatures: [FontFeature.tabularFigures()],
                   ),
