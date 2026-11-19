@@ -189,3 +189,13 @@ Current widget-test candidate commit: `5be2d4da8fdf95b76bd190781faf856f916b43e5`
 - The integration APK compilation is unusually slow on a cold GitHub-hosted runner. Increase the emulator boot allowance and integration command timeout, and expose expanded test output so the next run can distinguish compilation, installation, archive persistence, and FFmpeg execution.
 - The replacement MethodChannel implementation and app-private storage path remain diagnostic candidates. They are not verified until the Android integration tests complete successfully and the owner repeats the archive test on the physical phone.
 - No APK was uploaded by run #82 because the integration step failed; no physical-device acceptance, merge to `main`, or production change occurred.
+
+
+## CI runner investigation and prewarm correction — 2026-11-19
+
+- Run #86 attempt 2 (run ID `44488441446`, job ID `135446874035`) completed with failure. Static analysis passed and the Android 34 emulator reported boot completed at 08:58:31 UTC.
+- The integration test command started at 08:58:34 UTC. Gradle then began `assembleDebug` at 09:01:03 UTC and installed Android NDK 28.2 (r28c) during the emulator-backed test at 09:01–09:02 UTC. The log contains no storage or FFmpeg assertion result. At 09:04:45 UTC the hosted runner emitted `The runner has received a shutdown signal`; the emulator process and test command were terminated. Unit/widget tests and APK artifact upload were skipped.
+- This evidence identifies a concrete avoidable cost: first-time NDK installation and Gradle dependency/build preparation were happening only after the emulator had booted. It does not prove why GitHub's hosted runner itself received a shutdown signal, and it does not prove a storage or FFmpeg defect.
+- CI workflow correction committed as `39ccf1bd8ad4fba890a39d9bcfe69c414f2bf97b`: add Android SDK setup, cache Gradle caches/wrapper, install NDK `28.2.13676358` before emulator startup, and warm the debug APK Gradle build before launching the emulator. The Android storage/FFmpeg integration test remains enabled; it has not been bypassed or removed.
+- Workflow file was fetched again after commit and verified to contain all four changes plus the original integration-test command. The new workflow run is the next validation; until it completes, these CI improvements are committed but not yet proven effective.
+- No change was made to CHAYSA App, `main`, or production. No APK is available from Run #86.
