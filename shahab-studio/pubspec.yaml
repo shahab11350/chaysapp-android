@@ -4,11 +4,12 @@ publish_to: "none"
 version: 0.4.1+6
 
 environment:
-  sdk: ">=3.4.0 <4.0.0"
+  sdk: ">=3.9.0 <4.0.0"
 
 dependencies:
   flutter:
     sdk: flutter
+  flutter_canvas_editor: ^1.2.0
   image_picker: ^1.1.2
   gal: 2.3.3
   share_plus: 12.0.2
