@@ -143,3 +143,6 @@ Latest validation candidate commit: `28ce593c71904f76a41c71e9f54812b140eb4dab`. 
 
 - Run #55 (run ID `44455503704`) passed dependency installation and reached static analysis, then failed because `ReturnCode` was not imported in the video workflow. The direct import has been restored in the next pending commit. Unit/widget tests and APK build were skipped.
 - The design project save path is now keyed by the content title so the same content can restore its own working design; this addition also awaits CI validation.
+
+
+Current candidate commit for the next isolated validation: `961887b04c7199d689423092c506a5e886add97b`. The missing FFmpeg return-code import is restored; design drafts are keyed to the content title. Awaiting CI and physical-device acceptance.
