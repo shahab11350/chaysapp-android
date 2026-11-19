@@ -35,11 +35,12 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(
-      tester.getTopLeft(websiteButtonFinder).dy,
-      greaterThan(tester.getBottomRight(find.byKey(const Key('header-curve'))).dy - 1),
-    );
-    expect(tester.getSize(websiteButtonFinder).width, 204);
+    final headerRect = tester.getRect(find.byKey(const Key('header-curve')));
+    final buttonRect = tester.getRect(websiteButtonFinder);
+    expect(buttonRect.left, lessThan(headerRect.center.dx));
+    expect(buttonRect.top, greaterThanOrEqualTo(headerRect.top));
+    expect(buttonRect.bottom, lessThan(headerRect.bottom));
+    expect(tester.getSize(websiteButtonFinder), const Size(148, 38));
   });
 
   testWidgets('stores an entered name and shows the thank-you message',
