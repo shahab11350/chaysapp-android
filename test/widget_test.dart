@@ -37,7 +37,7 @@ void main() {
     );
     expect(
       tester.getTopLeft(websiteButtonFinder).dy,
-      greaterThan(tester.getBottomRight(find.byType(ClipPath)).dy - 1),
+      greaterThan(tester.getBottomRight(find.byKey(const Key('header-curve'))).dy - 1),
     );
     expect(tester.getSize(websiteButtonFinder).width, 204);
   });
@@ -116,7 +116,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(Scaffold), findsOneWidget);
-    expect(find.byType(ClipPath), findsOneWidget);
+    expect(find.byKey(const Key('header-curve')), findsOneWidget);
     expect(find.byType(AppBar), findsNothing);
     expect(find.text('خانه'), findsNothing);
     expect(find.text('محصولات'), findsNothing);
