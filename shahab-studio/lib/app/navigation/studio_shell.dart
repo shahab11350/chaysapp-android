@@ -19,40 +19,47 @@ class _StudioShellState extends State<StudioShell> {
   int _selectedIndex = 0;
   late final ContentStore _contentStore;
   late final PublishingStore _publishingStore;
+  bool _ready = false;
+  String? _initializationError;
 
   static const _destinations = <NavigationDestination>[
-    NavigationDestination(
-      icon: Icon(Icons.dashboard_outlined),
-      selectedIcon: Icon(Icons.dashboard),
-      label: 'خانه',
-    ),
-    NavigationDestination(
-      icon: Icon(Icons.edit_note_outlined),
-      selectedIcon: Icon(Icons.edit_note),
-      label: 'ویرایشگر',
-    ),
-    NavigationDestination(
-      icon: Icon(Icons.folder_outlined),
-      selectedIcon: Icon(Icons.folder),
-      label: 'آرشیو',
-    ),
-    NavigationDestination(
-      icon: Icon(Icons.route_outlined),
-      selectedIcon: Icon(Icons.route),
-      label: 'مقصدها',
-    ),
-    NavigationDestination(
-      icon: Icon(Icons.settings_outlined),
-      selectedIcon: Icon(Icons.settings),
-      label: 'تنظیمات',
-    ),
+    NavigationDestination(icon: Icon(Icons.dashboard_outlined), selectedIcon: Icon(Icons.dashboard), label: 'خانه'),
+    NavigationDestination(icon: Icon(Icons.edit_note_outlined), selectedIcon: Icon(Icons.edit_note), label: 'ویرایشگر'),
+    NavigationDestination(icon: Icon(Icons.folder_outlined), selectedIcon: Icon(Icons.folder), label: 'آرشیو'),
+    NavigationDestination(icon: Icon(Icons.route_outlined), selectedIcon: Icon(Icons.route), label: 'مقصدها'),
+    NavigationDestination(icon: Icon(Icons.settings_outlined), selectedIcon: Icon(Icons.settings), label: 'تنظیمات'),
   ];
 
   @override
   void initState() {
     super.initState();
-    _contentStore = ContentStore()..initialize();
-    _publishingStore = PublishingStore()..initialize();
+    _contentStore = ContentStore();
+    _publishingStore = PublishingStore();
+    _initialize();
+  }
+
+  Future<void> _initialize() async {
+    try {
+      await Future.wait([
+        _contentStore.initialize(),
+        _publishingStore.initialize(),
+      ]);
+      if (!mounted) return;
+      final errors = [
+        _contentStore.storageError,
+        _publishingStore.storageError,
+      ].whereType<String>().toList();
+      setState(() {
+        _ready = true;
+        _initializationError = errors.isEmpty ? null : errors.join('\n');
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _ready = true;
+        _initializationError = 'راه‌اندازی ذخیره‌سازی کامل نشد: $error';
+      });
+    }
   }
 
   @override
@@ -62,27 +69,45 @@ class _StudioShellState extends State<StudioShell> {
     super.dispose();
   }
 
-  void _selectTab(int index) {
-    setState(() => _selectedIndex = index);
-  }
+  void _selectTab(int index) => setState(() => _selectedIndex = index);
 
   @override
   Widget build(BuildContext context) {
+    if (!_ready) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
     return Scaffold(
       appBar: AppBar(
-        title: const Text(
-          'SHAHAB STUDIO',
-          style: TextStyle(fontWeight: FontWeight.w700),
-        ),
+        title: const Text('SHAHAB STUDIO', style: TextStyle(fontWeight: FontWeight.w700)),
       ),
-      body: IndexedStack(
-        index: _selectedIndex,
+      body: Column(
         children: [
-          DashboardScreen(onOpenEditor: () => _selectTab(1)),
-          EditorScreen(store: _contentStore, publishingStore: _publishingStore),
-          LibraryScreen(store: _contentStore, publishingStore: _publishingStore),
-          DestinationsScreen(store: _publishingStore),
-          const SettingsScreen(),
+          if (_initializationError != null)
+            MaterialBanner(
+              content: Text(_initializationError!),
+              leading: const Icon(Icons.warning_amber_rounded),
+              actions: [
+                TextButton(
+                  onPressed: () {
+                    setState(() => _ready = false);
+                    _initialize();
+                  },
+                  child: const Text('تلاش دوباره'),
+                ),
+              ],
+            ),
+          Expanded(
+            child: IndexedStack(
+              index: _selectedIndex,
+              children: [
+                DashboardScreen(onOpenEditor: () => _selectTab(1)),
+                EditorScreen(store: _contentStore, publishingStore: _publishingStore),
+                LibraryScreen(store: _contentStore, publishingStore: _publishingStore),
+                DestinationsScreen(store: _publishingStore),
+                const SettingsScreen(),
+              ],
+            ),
+          ),
         ],
       ),
       bottomNavigationBar: NavigationBar(
