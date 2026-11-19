@@ -209,3 +209,15 @@ Current widget-test candidate commit: `5be2d4da8fdf95b76bd190781faf856f916b43e5`
 - Workflow correction: before launching the emulator, remove unrelated preinstalled .NET, Boost, PowerShell, and CodeQL tool payloads, prune unused Docker images when Docker is available, clean apt caches, and print root filesystem capacity before and after cleanup. The NDK, Flutter/Gradle caches, generated app, and required Android SDK components are retained.
 - This disk-cleanup correction is committed for the isolated SHAHAB STUDIO feature branch only. Its effectiveness remains unverified until a new run installs the emulator system image, boots the emulator, completes storage and FFmpeg integration assertions, runs Flutter tests, builds the APK, and uploads the artifact.
 - No change to CHAYSA App, `main`, or production is authorized or made.
+
+
+## CI verification and APK handoff — Run #101 (2026-11-19)
+
+- Run #101 (run ID `44527567449`, commit `36dcb76b96b9b9094d5b8d84d576d49b0d2787b9`) passed Flutter dependency installation, static analysis, NDK setup, and the warm-up debug APK build.
+- The workflow correction to upload the debug APK immediately after the warm-up build worked: the artifact-upload step completed successfully before emulator integration began.
+- Artifact: `shahab-studio-debug-apk`, artifact ID `14531374085`, ZIP size 130,343,770 bytes, not expired at verification time; expiry is 2026-12-03T12:58:16Z. The downloaded ZIP contained exactly one APK, `app-debug.apk`, size 256,676,276 bytes. ZIP integrity and the APK archive structure were checked; AndroidManifest.xml, classes.dex, and resources.arsc are present.
+- The APK was extracted and handed to the owner for physical-device installation. This proves a build artifact is available; it does not prove installation or runtime behavior on the owner's phone.
+- The workflow run itself concluded `failure`. The emulator booted, then `flutter test integration_test/storage_smoke_test.dart` spent its 30-minute command budget in Gradle's `assembleDebug` stage. The command was terminated with exit code 124; Flutter reported the archive persistence test as not completed and zero completed tests. The FFmpeg assertion was not reached. Therefore this run provides no pass/fail evidence for the replacement storage channel or FFmpeg runtime.
+- Root cause established from logs: the current integration-test invocation did not finish its Gradle build within the 30-minute timeout. It is not accurate to attribute this run's failure to an archive assertion or FFmpeg.
+- Next diagnostic work must separate integration-test APK compilation from emulator execution and capture Gradle task output/timing. Keep both integration assertions enabled; do not mark either as passed or remove them to obtain a green workflow.
+- No merge to `main`, CHAYSA App change, or production deployment occurred. Physical-device retest and full integration verification remain outstanding.
