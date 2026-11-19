@@ -250,7 +250,10 @@ class _EditorScreenState extends State<EditorScreen> {
                   overflow: TextOverflow.ellipsis),
               trailing: IconButton(
                 tooltip: 'حذف رسانه انتخاب‌شده',
-                onPressed: () => setState(() => _pickedMedia = null),
+                onPressed: () => setState(() {
+                  _pickedMedia = null;
+                  _storedMediaPath = null;
+                }),
                 icon: const Icon(Icons.close),
               ),
             ),
