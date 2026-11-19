@@ -407,8 +407,8 @@ class _DesignStudioScreenState extends State<DesignStudioScreen> {
       final session = await FFmpegKit.execute(command);
       final returnCode = await session.getReturnCode();
       if (!ReturnCode.isSuccess(returnCode)) {
-        final logs = await session.getAllLogsAsString();
-        final excerpt = logs.substring(0, logs.length.clamp(0, 1200));
+        final logs = await session.getAllLogsAsString() ?? '';
+        final excerpt = logs.substring(0, logs.length.clamp(0, 1200).toInt());
         throw StateError('تولید کلیپ ناموفق بود: $excerpt');
       }
       if (!await outputFile.exists() || await outputFile.length() < 2048) {
