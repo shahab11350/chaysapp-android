@@ -44,3 +44,6 @@
 - [ ] Build and verify an installable ARM64 APK from this branch.
 - [ ] Provide the APK to the user for physical installation and testing; do not proceed to another development stage before explicit user confirmation.
 - [ ] No changes to main, production, or the installed app are authorized by this work.
+
+- [x] First APK build attempt: Flutter analyze and the shell widget test passed; generated Android manifests were stripped of network permissions. APK packaging failed because the generated Android platform was detected as using the deleted v1 embedding.
+- [ ] Regenerate the Android platform in a clean temporary Flutter project using v2 embedding, then rerun the full APK build and packaged-permission verification.
