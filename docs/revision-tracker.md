@@ -55,3 +55,14 @@
 - [ ] Verify Flutter analyze and widget tests after the visual update.
 - [ ] Build ARM64 APK and verify packaged network permissions and signature.
 - [ ] Provide APK for physical device testing; no next development stage before user confirmation.
+
+
+## Website entry button — approved, intentionally inactive — 2026-11-19
+- [x] Owner approved that the only permitted app-to-website interaction will be the explicit website-entry button.
+- [x] Add a gold “ورود به سایت چایسا” button at the top-right of the shared app header.
+- [x] Store the approved destination in source: `https://chaysa.up.railway.app/`.
+- [x] Keep the button disabled (`onPressed: null`); it must not open a browser or initiate any network activity yet.
+- [x] Implement the control in reusable `ChaysaHeader` so future pages can share the same persistent header.
+- [ ] Verify widget tests and Flutter analysis.
+- [ ] Build APK and confirm packaged network permissions remain absent.
+- [ ] Do not activate the button until the owner explicitly requests activation.
