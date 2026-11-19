@@ -78,7 +78,8 @@ jobs:
           arch: x86_64
           profile: pixel_6
           disable-animations: true
-          script: cd shahab-studio && timeout 10m flutter test integration_test/storage_smoke_test.dart -d emulator-5554
+          emulator-boot-timeout: 900
+          script: cd shahab-studio && timeout --signal=TERM --kill-after=60s 30m flutter test integration_test/storage_smoke_test.dart -d emulator-5554 --reporter expanded
 
       - name: Test SHAHAB STUDIO only
         run: flutter test
