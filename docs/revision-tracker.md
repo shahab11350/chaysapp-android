@@ -66,3 +66,16 @@
 - [ ] Verify widget tests and Flutter analysis.
 - [ ] Build APK and confirm packaged network permissions remain absent.
 - [ ] Do not activate the button until the owner explicitly requests activation.
+
+
+## Optional visitor welcome experience — approved implementation — 2026-11-19
+- [x] Use the owner's approved first-visit copy: “دوست عزیز! / به چایسا اپ خوش آمدی / اسمت چیه؟ / اگه دلت خواست این پایین اسمتو بنویس”.
+- [x] Show the original CHAYSA logo, unchanged, in a small cream rounded tile at the upper-right of each welcome card.
+- [x] Provide a close control on the first-visit prompt. Store the opt-out locally so it does not reappear on later visits.
+- [x] Store a voluntarily entered visitor name only in app-local preferences; do not transmit it to the website or any server.
+- [x] After saving a name, show “چه اسم زیبایی! / ممنون [نام] عزیز” and the approved supporting line.
+- [x] On later visits, show “[نام] عزیز! / خوش برگشتی به چایسا / امیدواریم اینجا انتخاب خوبی داشته باشی.”
+- [x] Keep the returning greeting visible for 5 seconds, then fade it over 1.2 seconds. The post-registration thank-you card uses a short 3-second hold and the same fade.
+- [ ] Run Flutter analyze and all widget tests.
+- [ ] Build an ARM64 APK; verify the final packaged APK has no INTERNET or ACCESS_NETWORK_STATE permissions and has a valid signature.
+- [ ] Deliver the APK for physical testing. No production or main-branch changes are authorized.
