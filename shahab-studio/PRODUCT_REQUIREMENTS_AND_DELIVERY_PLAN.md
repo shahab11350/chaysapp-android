@@ -149,3 +149,6 @@ Current candidate commit for the next isolated validation: `961887b04c7199d68942
 
 
 - Run #57 (run ID `44455728346`) passed dependency resolution and static analysis. All six persistence/destination tests passed. Two widget tests timed out because the widget-test harness did not mock the asynchronous path-provider channel, leaving the startup spinner active in tests. The widget test now provides an isolated temporary directory mock; this fix awaits the next CI run. APK build was skipped.
+
+
+Widget-test correction candidate: commit `55e675f5d549dc3da9476599b871031d63c5fd11` adds a path-provider mock using an isolated temporary directory; it also adds direct sharing of compressed video. This commit is awaiting CI validation.
