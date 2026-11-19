@@ -61,8 +61,8 @@ class _QuickAccessPageState extends State<QuickAccessPage> {
     final prefs = await SharedPreferences.getInstance();
     final loaded = List<QuickLink>.generate(defaultLinks.length, (index) {
       return defaultLinks[index].copyWith(
-        title: prefs.getString('link_$index_title'),
-        url: prefs.getString('link_$index_url'),
+        title: prefs.getString('link_${index}_title'),
+        url: prefs.getString('link_${index}_url'),
       );
     });
     if (!mounted) return;
@@ -82,15 +82,6 @@ class _QuickAccessPageState extends State<QuickAccessPage> {
     setState(() => _links = links);
   }
 
-  Future<void> _resetLinks() async {
-    final prefs = await SharedPreferences.getInstance();
-    for (var i = 0; i < defaultLinks.length; i++) {
-      await prefs.remove('link_${i}_title');
-      await prefs.remove('link_${i}_url');
-    }
-    if (!mounted) return;
-    setState(() => _links = defaultLinks);
-  }
 
   Future<void> _open(QuickLink link) async {
     final uri = Uri.tryParse(link.url);
