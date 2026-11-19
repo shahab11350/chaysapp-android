@@ -136,3 +136,6 @@ The feature branch now contains code for the following, but none is marked as ac
 - Design: custom and preset canvas sizes, movable/resizable/reorderable text and image layers, Persian text styling, image backgrounds, frames/shadows, templates, project save/restore, PNG and interactive HTML export, archive/gallery handoff, CHAYSA logo and store CTA.
 - Video: multi-select from gallery, original retention, automatic compression option, selectable quality/resolution, FFmpeg processing with CHAYSA logo overlay, comparison preview, archive storage and gallery save.
 - Publishing: destination-aware manual share sheet; no automatic API publication is claimed.
+
+
+Latest validation candidate commit: `28ce593c71904f76a41c71e9f54812b140eb4dab`. This commit removes the two analyzer warnings reported in run #51/#53, adds regression tests, pins media plugin versions, and configures Android API 24 plus legacy gallery permission handling. It is awaiting a fresh CI run; no APK has been accepted or physically tested.
