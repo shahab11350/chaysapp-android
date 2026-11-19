@@ -1,8 +1,10 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'dart:ui' show FontFeature;
 
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:flutter_fortune_wheel/flutter_fortune_wheel.dart';
 
 void main() => runApp(const ChaysaApp());
 
@@ -765,30 +767,195 @@ class ChaysaGamesPage extends StatelessWidget {
   }
 }
 
-/// Navigation destination only. The wheel artwork and game mechanics are a
-/// separate implementation stage and are intentionally not simulated here.
-class ChaysaKindnessWheelPage extends StatelessWidget {
+/// Initial offline prototype of the approved CHAYSA kindness wheel.
+/// Prize names and real reward rules are intentionally not assigned yet.
+class ChaysaKindnessWheelPage extends StatefulWidget {
   const ChaysaKindnessWheelPage({super.key});
 
   @override
+  State<ChaysaKindnessWheelPage> createState() => _ChaysaKindnessWheelPageState();
+}
+
+class _ChaysaKindnessWheelPageState extends State<ChaysaKindnessWheelPage> {
+  static const _sliceColors = <Color>[
+    Color(0xFF8B1732),
+    Color(0xFFB84B62),
+    Color(0xFF7A1029),
+    Color(0xFFD08A91),
+    Color(0xFF9A2440),
+    Color(0xFF6B0B22),
+    Color(0xFFC46A79),
+    Color(0xFF8A3045),
+  ];
+
+  final StreamController<int> _selection = StreamController<int>();
+  final math.Random _random = math.Random.secure();
+  bool _spinning = false;
+  int? _lastSection;
+
+  void _spin() {
+    if (_spinning) return;
+    final selected = _random.nextInt(8);
+    setState(() {
+      _spinning = true;
+      _lastSection = null;
+    });
+    _selection.add(selected);
+
+    // The package's default wheel animation is five seconds.
+    Future<void>.delayed(const Duration(seconds: 5), () {
+      if (!mounted) return;
+      setState(() {
+        _spinning = false;
+        _lastSection = selected + 1;
+      });
+    });
+  }
+
+  @override
+  void dispose() {
+    _selection.close();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final screenWidth = MediaQuery.sizeOf(context).width;
+    final wheelSize = math.min(screenWidth - 44, 340.0);
+
     return Scaffold(
       key: const Key('kindness-wheel-page'),
-      backgroundColor: paper,
+      backgroundColor: burgundy,
       appBar: AppBar(
         title: const Text('چرخ مهربانی', textDirection: TextDirection.rtl),
         centerTitle: true,
         backgroundColor: burgundy,
         foregroundColor: paper,
+        elevation: 0,
       ),
-      body: const Center(
-        child: Text(
-          'صفحه بازی چرخ مهربانی',
-          textDirection: TextDirection.rtl,
-          style: TextStyle(
-            color: burgundy,
-            fontSize: 22,
-            fontWeight: FontWeight.bold,
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text(
+                  'CHAYSA · KINDNESS WHEEL',
+                  textDirection: TextDirection.ltr,
+                  style: TextStyle(
+                    color: chaysaGold,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 1.1,
+                  ),
+                ),
+                const SizedBox(height: 18),
+                Container(
+                  width: wheelSize,
+                  height: wheelSize,
+                  padding: const EdgeInsets.all(9),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: const Color(0xFFFFFDF7),
+                    border: Border.all(color: chaysaGold, width: 5),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.28),
+                        blurRadius: 18,
+                        offset: const Offset(0, 8),
+                      ),
+                    ],
+                  ),
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      ClipOval(
+                        child: FortuneWheel(
+                          key: const Key('kindness-fortune-wheel'),
+                          selected: _selection.stream,
+                          physics: NoPanPhysics(),
+                          items: List<FortuneItem>.generate(
+                            8,
+                            (index) => FortuneItem(
+                              style: FortuneItemStyle(
+                                color: _sliceColors[index],
+                                borderColor: chaysaGold,
+                                borderWidth: 2,
+                              ),
+                              child: Padding(
+                                padding: const EdgeInsets.only(left: 28),
+                                child: Text(
+                                  'بخش ${index + 1}',
+                                  textDirection: TextDirection.rtl,
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      Semantics(
+                        button: true,
+                        label: 'شروع چرخ مهربانی',
+                        child: GestureDetector(
+                          key: const Key('kindness-wheel-spin-center'),
+                          onTap: _spin,
+                          child: Container(
+                            width: wheelSize * 0.25,
+                            height: wheelSize * 0.25,
+                            padding: const EdgeInsets.all(7),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFFFFDF7),
+                              shape: BoxShape.circle,
+                              border: Border.all(color: chaysaGold, width: 3),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withValues(alpha: 0.22),
+                                  blurRadius: 8,
+                                ),
+                              ],
+                            ),
+                            child: Image.asset(
+                              'assets/chaysa_logo.png',
+                              key: const Key('kindness-wheel-center-logo'),
+                              fit: BoxFit.contain,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 20),
+                Text(
+                  _spinning
+                      ? 'چرخ در حال حرکت است...'
+                      : _lastSection == null
+                          ? 'برای شروع، لوگوی چایسا را لمس کن'
+                          : 'بخش ${_lastSection!} انتخاب شد',
+                  key: const Key('kindness-wheel-status'),
+                  textDirection: TextDirection.rtl,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: paper,
+                    fontSize: 17,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                const Text(
+                  'این نسخه، نمونه آزمایشی است؛ جوایز و قوانین نهایی هنوز تعریف نشده‌اند.',
+                  textDirection: TextDirection.rtl,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: paper, fontSize: 12),
+                ),
+              ],
+            ),
           ),
         ),
       ),
