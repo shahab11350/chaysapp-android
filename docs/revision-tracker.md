@@ -141,3 +141,12 @@
 - [x] Code commit: `33d105d9684c5b02c54c1500ca32df8cb9c6fdfc`; test commit: `6e2aeb8e7182501ae38c1cf1c0bfc883e76824d0`.
 - [ ] Re-run Flutter analysis, all widget tests, APK build, packaged network-permission check, and signature verification on the corrected head before treating the change as verified.
 - [ ] No merge to `main`, production deployment, or activation of the website button.
+
+
+## Header website button correction — 2026-11-19
+- [x] Move the gold “ورود به سایت چایسا” button from below the header into the burgundy header, at the upper-left corner.
+- [x] Replace the distorted wide curved capsule with a compact gold rounded-rectangle button.
+- [x] Keep the official logo centered and unchanged.
+- [x] Keep the website button disabled; no browser launch, network permission, API call, or background connection is added.
+- [ ] Run Flutter analysis and widget tests, build a fresh APK, and verify the packaged APK before requesting physical device testing.
+- This correction is confined to branch `maintenance/disconnect-app-from-store-website-2026-11-19`; do not merge to main or production without explicit owner authorization.
