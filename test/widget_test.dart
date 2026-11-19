@@ -50,6 +50,14 @@ void main() {
     expect(find.text('اسمت چیه؟'), findsOneWidget);
     expect(find.text('اگه دلت خواست این پایین اسمتو بنویس'), findsOneWidget);
     expect(find.byKey(const Key('visitor-name-field')), findsOneWidget);
+    final welcomeCardRect = tester.getRect(find.byKey(const Key('welcome-card')));
+    final clockRect = tester.getRect(find.byType(ChaysaClock));
+    final pageRect = tester.getRect(find.byType(Scaffold));
+    expect(welcomeCardRect.width, lessThanOrEqualTo(380));
+    expect(
+      welcomeCardRect.center.dy,
+      closeTo((clockRect.bottom + pageRect.bottom) / 2, 2),
+    );
     expect(find.byKey(const Key('dismiss-welcome')), findsOneWidget);
     expect(find.byType(Image), findsNWidgets(2));
 
