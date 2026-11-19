@@ -85,7 +85,7 @@ class _ChaysaClockState extends State<ChaysaClock>
 
   void _startClock() {
     _timer?.cancel();
-    _timer = Timer.periodic(const Duration(milliseconds: 50), (_) {
+    _timer = Timer.periodic(const Duration(milliseconds: 100), (_) {
       if (mounted) setState(() => _tehranNow = _readTime());
     });
   }
@@ -316,37 +316,40 @@ class _ChaysaShellState extends State<ChaysaShell> {
               builder: (context, constraints) => SingleChildScrollView(
                 child: ConstrainedBox(
                   constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                  child: IntrinsicHeight(
                   child: Column(
-                    mainAxisSize: MainAxisSize.min,
                     children: [
                       const Padding(
                         padding: EdgeInsets.only(top: 12, bottom: 4),
                         child: ChaysaClock(),
                       ),
-                      Center(
-                        child: !_preferencesLoaded
-                            ? const SizedBox.shrink()
-                            : AnimatedOpacity(
-                                opacity: showCard && _cardVisible ? 1 : 0,
-                                duration: const Duration(milliseconds: 1200),
-                                curve: Curves.easeInOut,
-                                child: IgnorePointer(
-                                  ignoring: !showCard || !_cardVisible,
-                                  child: Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 20,
-                                      vertical: 24,
-                                    ),
-                                    child: ConstrainedBox(
-                                      constraints: const BoxConstraints(maxWidth: 420),
-                                      child: _buildWelcomeCard(),
+                      Expanded(
+                        child: Center(
+                          child: !_preferencesLoaded
+                              ? const SizedBox.shrink()
+                              : AnimatedOpacity(
+                                  opacity: showCard && _cardVisible ? 1 : 0,
+                                  duration: const Duration(milliseconds: 1200),
+                                  curve: Curves.easeInOut,
+                                  child: IgnorePointer(
+                                    ignoring: !showCard || !_cardVisible,
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 20,
+                                        vertical: 16,
+                                      ),
+                                      child: ConstrainedBox(
+                                        constraints: const BoxConstraints(maxWidth: 380),
+                                        child: _buildWelcomeCard(),
+                                      ),
                                     ),
                                   ),
                                 ),
-                              ),
+                        ),
                       ),
                     ],
                   ),
+                ),
                 ),
               ),
             ),
@@ -552,7 +555,7 @@ class ChaysaWelcomeCard extends StatelessWidget {
           ),
         ],
       ),
-      padding: const EdgeInsets.fromLTRB(20, 14, 20, 22),
+      padding: const EdgeInsets.fromLTRB(17, 12, 17, 18),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
