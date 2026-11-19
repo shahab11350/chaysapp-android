@@ -84,6 +84,30 @@ void main() {
     expect(tester.getSize(websiteButtonFinder), const Size(148, 38));
   });
 
+  testWidgets('keeps the welcome card centered and fitted on a compact screen',
+      (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(360, 640);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+
+    await tester.pumpWidget(const ChaysaApp());
+    await tester.pumpAndSettle();
+
+    final cardRect = tester.getRect(find.byKey(const Key('welcome-card')));
+    final clockRect = tester.getRect(find.byType(ChaysaClock));
+    final pageRect = tester.getRect(find.byType(Scaffold));
+
+    expect(cardRect.left, greaterThanOrEqualTo(pageRect.left));
+    expect(cardRect.right, lessThanOrEqualTo(pageRect.right));
+    expect(cardRect.top, greaterThanOrEqualTo(clockRect.bottom));
+    expect(cardRect.bottom, lessThanOrEqualTo(pageRect.bottom));
+    expect(
+      cardRect.center.dy,
+      closeTo((clockRect.bottom + pageRect.bottom) / 2, 2),
+    );
+  });
+
   testWidgets('stores an entered name and shows the thank-you message',
       (tester) async {
     await tester.pumpWidget(const ChaysaApp());
