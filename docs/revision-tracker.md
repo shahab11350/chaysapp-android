@@ -187,3 +187,13 @@
 - [ ] Re-run Flutter analysis and all widget tests; confirm no layout overflow and all welcome-card interactions pass.
 - [ ] Build a fresh ARM64 APK; verify packaged network permissions and APK signature.
 - [ ] Deliver the verified APK for physical device testing. No changes to main or production.
+
+## Welcome-card viewport-centering correction — 2026-11-19
+- [x] Investigated failed workflow run `44583983104`: the first-card centering assertion expected the center of the available area below the clock, but the nested `SingleChildScrollView` / `ConstrainedBox` / `IntrinsicHeight` layout placed the card 76.5 logical pixels lower.
+- [x] Removed the nested scroll/intrinsic-height layout from the page's available viewport. The clock remains at the top of the content area; the welcome-card region now occupies the actual remaining viewport through `Expanded`, and `Center` positions the card at the vertical and horizontal center of that region.
+- [x] Retained `FittedBox(BoxFit.scaleDown)` so the complete card scales proportionally when the available region is too small; no fixed screen coordinates or fixed card position were introduced.
+- [x] Added a compact-screen widget test at 360 × 640 logical pixels. It checks that the card remains within the page, below the clock, and centered in the available area.
+- [x] Re-read the updated source and test files from this branch and verified the new layout and compact-screen assertion are present.
+- [ ] Run Flutter analysis and the complete widget-test suite on the updated branch.
+- [ ] Only after all tests pass, build a fresh ARM64 APK and verify packaged network permissions and APK signature.
+- [ ] Deliver the verified APK for physical device testing. No merge to `main`, production deployment, or website-button activation is authorized.
