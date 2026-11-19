@@ -133,6 +133,17 @@ jobs:
       - name: Build optimized arm64 release APK
         run: flutter build apk --release --target-platform android-arm64
 
+
+      - name: Verify packaged APK has no network permissions
+        run: |
+          AAPT=$(find "$ANDROID_HOME/build-tools" -name aapt | sort -V | tail -1)
+          "$AAPT" dump permissions build/app/outputs/flutter-apk/app-release.apk | tee /tmp/apk-permissions.txt
+          if grep -Eq 'android.permission.(INTERNET|ACCESS_NETWORK_STATE)' /tmp/apk-permissions.txt; then
+            echo "Unexpected network permission found in the packaged APK."
+            exit 1
+          fi
+          echo "Verified packaged APK contains no INTERNET or ACCESS_NETWORK_STATE permission."
+
       - name: Verify APK signature
         run: |
           APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
