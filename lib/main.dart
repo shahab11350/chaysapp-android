@@ -377,7 +377,7 @@ class _ChaysaShellState extends State<ChaysaShell> {
                 fontWeight: FontWeight.w700,
               ),
             ),
-            const SizedBox(height: 7),
+            const SizedBox(height: 5),
             const Text(
               'به چایسا اپ خوش آمدی',
               textDirection: TextDirection.rtl,
@@ -388,7 +388,7 @@ class _ChaysaShellState extends State<ChaysaShell> {
                 fontWeight: FontWeight.w600,
               ),
             ),
-            const SizedBox(height: 18),
+            const SizedBox(height: 12),
             const Text(
               'اسمت چیه؟',
               textDirection: TextDirection.rtl,
@@ -399,14 +399,14 @@ class _ChaysaShellState extends State<ChaysaShell> {
                 fontWeight: FontWeight.w600,
               ),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: 4),
             const Text(
               'اگه دلت خواست این پایین اسمتو بنویس',
               textDirection: TextDirection.rtl,
               textAlign: TextAlign.right,
               style: TextStyle(color: paper, fontSize: 14),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 10),
             TextField(
               key: const Key('visitor-name-field'),
               controller: _nameController,
@@ -421,7 +421,7 @@ class _ChaysaShellState extends State<ChaysaShell> {
                 fillColor: paper,
                 contentPadding: const EdgeInsets.symmetric(
                   horizontal: 16,
-                  vertical: 13,
+                  vertical: 10,
                 ),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(15),
@@ -429,7 +429,7 @@ class _ChaysaShellState extends State<ChaysaShell> {
                 ),
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 8),
             Align(
               alignment: Alignment.centerLeft,
               child: ElevatedButton(
@@ -558,7 +558,7 @@ class ChaysaWelcomeCard extends StatelessWidget {
           ),
         ],
       ),
-      padding: const EdgeInsets.fromLTRB(17, 12, 17, 18),
+      padding: const EdgeInsets.fromLTRB(15, 8, 15, 12),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -578,7 +578,7 @@ class ChaysaWelcomeCard extends StatelessWidget {
               const Spacer(),
               Container(
                 width: 76,
-                height: 54,
+                height: 44,
                 padding: const EdgeInsets.all(5),
                 decoration: BoxDecoration(
                   color: paper,
@@ -591,7 +591,7 @@ class ChaysaWelcomeCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 13),
+          const SizedBox(height: 8),
           child,
         ],
       ),
