@@ -46,15 +46,20 @@ jobs:
           mkdir -p test
           cat > test/widget_test.dart <<'EOF'
           import 'package:flutter_test/flutter_test.dart';
+          import 'package:shared_preferences/shared_preferences.dart';
           import 'package:btapp/main.dart';
 
           void main() {
-            testWidgets('BTapp shows four quick links and opens admin panel without PIN', (tester) async {
+            TestWidgetsFlutterBinding.ensureInitialized();
+
+            setUp(() {
+              SharedPreferences.setMockInitialValues({});
+            });
+
+            testWidgets('four quick links and functional admin editor are available without PIN', (tester) async {
               await tester.pumpWidget(const BTapp());
               await tester.pumpAndSettle();
 
-              expect(find.text('BTapp'), findsOneWidget);
-              expect(find.text('دسترسی سریع چایسا'), findsOneWidget);
               expect(find.text('سایت چایسا'), findsOneWidget);
               expect(find.text('پنل سفارش'), findsOneWidget);
               expect(find.text('ربات تلگرام'), findsOneWidget);
@@ -63,9 +68,18 @@ jobs:
               await tester.tap(find.byTooltip('مدیریت'));
               await tester.pumpAndSettle();
 
-              expect(find.text('مدیریت BTapp'), findsOneWidget);
-              expect(find.text('این بخش بدون رمز عبور در دسترس است.'), findsOneWidget);
+              expect(find.text('پنل مدیریت BTapp'), findsOneWidget);
+              expect(find.text('مدیریت چهار دکمه اصلی'), findsOneWidget);
               expect(find.text('تعریف رمز مدیر'), findsNothing);
+              expect(find.text('ذخیره تغییرات'), findsOneWidget);
+              expect(find.text('بازگردانی لینک‌های اولیه'), findsOneWidget);
+              expect(find.byType(TextFormField), findsNWidgets(8));
+
+              await tester.enterText(find.byType(TextFormField).first, 'سایت آزمایشی');
+              await tester.tap(find.text('ذخیره تغییرات'));
+              await tester.pumpAndSettle();
+
+              expect(find.text('سایت آزمایشی'), findsOneWidget);
             });
           }
           EOF
