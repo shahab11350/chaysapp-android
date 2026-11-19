@@ -150,7 +150,7 @@ class _EditorScreenState extends State<EditorScreen> {
       if (_description.text.trim().isNotEmpty) _description.text.trim(),
       if (_hashtags.text.trim().isNotEmpty) _hashtags.text.trim(),
       if (_link.text.trim().isNotEmpty) _link.text.trim(),
-      if (destinations.isNotEmpty) 'مقصدهای انتخاب‌شده:\\n$destinations',
+      if (destinations.isNotEmpty) 'مقصدهای انتخاب‌شده:\n$destinations',
     ].join('\n\n');
     final mediaPath = _storedMediaPath;
     if (mediaPath != null && await File(mediaPath).exists()) {
