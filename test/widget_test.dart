@@ -44,7 +44,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('چه اسم زیبایی!'), findsOneWidget);
-    expect(find.text('ممنون شهاب عزیز'), findsOneWidget);
+    expect(find.text('ممنون شهاب جان'), findsOneWidget);
     expect(
       (await SharedPreferences.getInstance()).getString('chaysa_visitor_name'),
       'شهاب',
