@@ -1,55 +1,31 @@
 <!doctype html>
 <html lang="fa" dir="rtl">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#174d38">
-  <title>مرکز دسترسی چایسا</title>
-  <style>
-    :root{color-scheme:light;--green:#174d38;--gold:#c69a45;--ink:#203329;--muted:#718078;--paper:#f5f4ed}
-    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:linear-gradient(160deg,#edf2e9,var(--paper));font-family:Tahoma,Arial,sans-serif;color:var(--ink);display:grid;place-items:center;padding:22px}
-    main{width:min(100%,520px)}header{text-align:center;padding:22px 12px 26px} .mark{width:64px;height:64px;margin:auto auto 14px;border:1px solid #d9c18d;border-radius:22px;display:grid;place-items:center;color:var(--gold);font-size:28px;background:#fffdf7}
-    h1{font-size:27px;letter-spacing:2px;margin:0;color:var(--green)}header p{color:var(--muted);font-size:13px;margin:9px 0 0}
-    .links{display:grid;gap:12px}.link{display:flex;align-items:center;gap:15px;padding:17px 18px;border:1px solid #e1e5dc;border-radius:17px;background:#fff;text-decoration:none;color:var(--ink);box-shadow:0 5px 18px #183b2610;transition:transform .15s,border-color .15s}
-    .link:not(.disabled):active{transform:scale(.985)}.link.disabled{opacity:.58;cursor:not-allowed}.symbol{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;background:#edf3ed;color:var(--green);font-size:21px;flex:none}
-    .copy{display:grid;gap:5px}.copy strong{font-size:15px}.copy small{font-size:11px;color:var(--muted)}
-    .arrow{margin-right:auto;color:#9aa69d;font-size:20px}.admin{border-color:#d9c18d;background:#fffdf7}.admin .symbol{background:#f5eddb;color:#8a6726}
-    footer{text-align:center;color:#89958d;font-size:10px;padding:22px 8px 4px}
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#174d38">
+<title>دسترسی چایسا</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:24px;background:#f4f5ef;color:#203329;font-family:Tahoma,Arial,sans-serif}
+main{max-width:440px;margin:35px auto}
+h1{text-align:center;color:#174d38;font-size:25px;margin:0 0 8px}
+p{text-align:center;color:#718078;font-size:13px;margin:0 0 25px}
+nav{display:grid;gap:12px}
+a{display:block;padding:18px;background:#fff;border:1px solid #e1e5dc;border-radius:12px;color:#174d38;text-decoration:none;font-size:15px;font-weight:bold}
+a:active{background:#edf3ed}
+</style>
 </head>
 <body>
 <main>
-  <header><div class="mark" aria-hidden="true">چ</div><h1>CHAYSA</h1><p>مرکز دسترسی چایسا</p></header>
-  <nav class="links" aria-label="دسترسی‌های چایسا">
-    <a class="link" data-link="store" href="https://chaysa.up.railway.app/" target="_blank" rel="noopener noreferrer"><span class="symbol">⌂</span><span class="copy"><strong>سایت چایسا</strong><small>فروشگاه اینترنتی</small></span><span class="arrow">‹</span></a>
-    <a class="link" data-link="orders" href="https://chaysa.up.railway.app/bostani.html?utm_source=chatgpt.com" target="_blank" rel="noopener noreferrer"><span class="symbol">▤</span><span class="copy"><strong>پنل سفارش</strong><small>مدیریت و پیگیری سفارش‌ها</small></span><span class="arrow">‹</span></a>
-    <a class="link" data-link="telegram" href="https://t.me/Chaysa113502026bot" target="_blank" rel="noopener noreferrer"><span class="symbol">➤</span><span class="copy"><strong>ربات تلگرام</strong><small>ورود به ربات چایسا</small></span><span class="arrow">‹</span></a>
-    <a class="link" data-link="rubika" href="https://rubika.ir/Chaysa2026bot" target="_blank" rel="noopener noreferrer"><span class="symbol">◉</span><span class="copy"><strong>ربات روبیکا</strong><small>ورود به ربات چایسا</small></span><span class="arrow">‹</span></a>
-    <a class="link admin disabled" data-link="technical" aria-disabled="true"><span class="symbol">▣</span><span class="copy"><strong>مدیریت فنی</strong><small>ورود امن؛ پس از راه‌اندازی احراز هویت</small></span><span class="arrow">‹</span></a>
-  </nav>
-  <footer>نسخه آزمایشی رابط کاربری · CHAYSA</footer>
+<h1>CHAYSA</h1>
+<p>دسترسی سریع</p>
+<nav aria-label="دسترسی‌های چایسا">
+<a href="https://chaysa.up.railway.app/" target="_blank" rel="noopener noreferrer">سایت چایسا</a>
+<a href="https://chaysa.up.railway.app/bostani.html?utm_source=chatgpt.com" target="_blank" rel="noopener noreferrer">پنل سفارش</a>
+<a href="https://t.me/Chaysa113502026bot" target="_blank" rel="noopener noreferrer">ربات تلگرام</a>
+<a href="https://rubika.ir/Chaysa2026bot" target="_blank" rel="noopener noreferrer">ربات روبیکا</a>
+</nav>
 </main>
-<script>
-  // آدرس‌ها فقط پس از تأیید مالک در این بخش ثبت شوند.
-  const LINKS = {
-    store: "https://chaysa.up.railway.app/",
-    orders: "https://chaysa.up.railway.app/bostani.html?utm_source=chatgpt.com",
-    telegram: "https://t.me/Chaysa113502026bot",
-    rubika: "https://rubika.ir/Chaysa2026bot",
-    technical: ""
-  };
-  document.querySelectorAll("[data-link]").forEach((item) => {
-    const url = LINKS[item.dataset.link];
-    if (url) {
-      item.href = url;
-      item.classList.remove("disabled");
-      item.removeAttribute("aria-disabled");
-      if (/^https:\/\//i.test(url)) {
-        item.target = "_blank";
-        item.rel = "noopener noreferrer";
-      }
-    }
-  });
-</script>
 </body>
 </html>
