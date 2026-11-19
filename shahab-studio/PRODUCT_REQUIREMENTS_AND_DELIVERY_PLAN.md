@@ -87,3 +87,33 @@ Deliver a real visual composition editor and export pipeline, not merely a style
 - Artifact: shahab-studio-debug-apk (artifact ID 14478571057), ZIP size 72,906,230 bytes; APK inside is 151,696,710 bytes.
 - The APK has been extracted for direct installation handoff. This is a successful CI build, not yet a physical-device acceptance. Owner installation and archive/media save/reload testing remain required before increment 2 begins.
 - The earlier run #44 (run ID 44412145898) was cancelled because a newer push to the same branch started run #45; this was a concurrency cancellation, not a code-build failure.
+
+
+## Owner's final delivery gate (2026-11-19)
+
+The owner explicitly confirmed the following acceptance rule:
+
+- The next APK presented for owner testing must contain **all approved SHAHAB STUDIO capabilities** in working form, in one complete delivery.
+- No partial APK, placeholder, mock-only screen, or promise to complete features in a later stage is acceptable.
+- If the complete scope cannot be implemented and verified, the project is to be cancelled rather than represented as complete.
+- This gate does not authorize merging to `main`, changing CHAYSA App, or publishing to production. The existing feature-branch-only boundary remains in force.
+- A successful GitHub Actions run is necessary but is not owner acceptance. Physical installation and end-to-end testing on the owner's Android phone remain mandatory.
+
+## Rejection of 0.3.1+4 (2026-11-19)
+
+The owner physically tested the APK and rejected it. Reported failures and missing capabilities:
+
+1. Content saved to the archive did not remain available after closing and reopening the app.
+2. The editor still lacked the agreed design and real image-export studio.
+3. No explicit publication handoff/share action was available.
+4. Gallery video selection and real video compression were absent.
+
+The 0.3.1+4 APK is rejected and must not be used as an accepted baseline. Its CI success did not establish functional correctness.
+
+## Development verification log (2026-11-19)
+
+- Feature branch head before the current reliability work: `ded8e4e5694b70c43f03b93f2e12923b85aeaa9e`.
+- Reliability/persistence change committed as `599cdb75e4baff1a1352534090fb1f868d6a9ab4`.
+- GitHub Actions run #49 (run ID `44454256750`) passed Flutter dependency resolution and static analysis, but failed the existing widget tests because they expected the home screen before the newly awaited asynchronous storage initialization completed. APK build and artifact upload were skipped.
+- This is a CI test failure, not a user-facing APK and not a physical-device verification.
+- Additional work in progress adds atomic archive replacement, backup recovery, visible storage errors, media streaming copy, design canvas/export, gallery video compression, and manual share handoff. These are implementation work only until a complete build and the owner's physical tests pass.

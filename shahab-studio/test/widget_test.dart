@@ -5,6 +5,7 @@ import 'package:shahab_studio/app/shahab_studio_app.dart';
 void main() {
   testWidgets('studio shell opens with the dashboard', (tester) async {
     await tester.pumpWidget(const ShahabStudioApp());
+    await tester.pumpAndSettle();
 
     expect(find.text('SHAHAB STUDIO'), findsOneWidget);
     expect(find.text('فضای کاری شما'), findsOneWidget);
@@ -14,9 +15,10 @@ void main() {
   testWidgets('navigation opens editor, library, destinations and settings',
       (tester) async {
     await tester.pumpWidget(const ShahabStudioApp());
+    await tester.pumpAndSettle();
 
     await tester.tap(find.text('ویرایشگر'));
-    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pumpAndSettle();
     expect(find.text('ساخت محتوای جدید'), findsOneWidget);
     expect(find.text('عنوان محتوا'), findsOneWidget);
 
@@ -27,8 +29,31 @@ void main() {
     );
     expect(find.text('پیش‌نمایش محتوا'), findsOneWidget);
 
+    await tester.scrollUntilVisible(
+      find.text('ورود به استودیوی طراحی و خروجی گرافیکی'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('ورود به استودیوی طراحی و خروجی گرافیکی'));
+    await tester.pumpAndSettle();
+    expect(find.text('استودیوی طراحی'), findsOneWidget);
+    expect(find.text('خروجی تصویر'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(
+      find.text('مدیریت و فشرده‌سازی ویدئو'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('مدیریت و فشرده‌سازی ویدئو'));
+    await tester.pumpAndSettle();
+    expect(find.text('انتخاب چند ویدئو از گالری'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
     await tester.tap(find.text('آرشیو'));
-    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pumpAndSettle();
     expect(
       tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
       2,

@@ -11,6 +11,9 @@ class ContentItem {
     required this.createdAt,
     this.mediaPath,
     this.mediaName,
+    this.compressedMediaPath,
+    this.originalSizeBytes,
+    this.compressedSizeBytes,
     this.publications = const {},
   });
 
@@ -23,6 +26,9 @@ class ContentItem {
   final DateTime createdAt;
   final String? mediaPath;
   final String? mediaName;
+  final String? compressedMediaPath;
+  final int? originalSizeBytes;
+  final int? compressedSizeBytes;
   final Map<String, PublicationRecord> publications;
 
   Map<String, Object?> toJson() => {
@@ -35,6 +41,9 @@ class ContentItem {
         'createdAt': createdAt.toIso8601String(),
         'mediaPath': mediaPath,
         'mediaName': mediaName,
+        'compressedMediaPath': compressedMediaPath,
+        'originalSizeBytes': originalSizeBytes,
+        'compressedSizeBytes': compressedSizeBytes,
         'publications': publications.map((key, value) => MapEntry(key, value.toJson())),
       };
 
@@ -60,11 +69,14 @@ class ContentItem {
           DateTime.fromMillisecondsSinceEpoch(0),
       mediaPath: json['mediaPath'] as String?,
       mediaName: json['mediaName'] as String?,
+      compressedMediaPath: json['compressedMediaPath'] as String?,
+      originalSizeBytes: (json['originalSizeBytes'] as num?)?.toInt(),
+      compressedSizeBytes: (json['compressedSizeBytes'] as num?)?.toInt(),
       publications: publications,
     );
   }
 
-  ContentItem copyWith({Map<String, PublicationRecord>? publications}) =>
+  ContentItem copyWith({Map<String, PublicationRecord>? publications, String? compressedMediaPath, int? originalSizeBytes, int? compressedSizeBytes}) =>
       ContentItem(
         id: id,
         title: title,
@@ -75,6 +87,9 @@ class ContentItem {
         createdAt: createdAt,
         mediaPath: mediaPath,
         mediaName: mediaName,
+        compressedMediaPath: compressedMediaPath ?? this.compressedMediaPath,
+        originalSizeBytes: originalSizeBytes ?? this.originalSizeBytes,
+        compressedSizeBytes: compressedSizeBytes ?? this.compressedSizeBytes,
         publications: publications ?? this.publications,
       );
 }

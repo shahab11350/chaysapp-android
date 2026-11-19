@@ -48,6 +48,8 @@ class _StudioShellState extends State<StudioShell> {
       final errors = [
         _contentStore.storageError,
         _publishingStore.storageError,
+        _contentStore.recoveryNotice,
+        _publishingStore.recoveryNotice,
       ].whereType<String>().toList();
       setState(() {
         _ready = true;

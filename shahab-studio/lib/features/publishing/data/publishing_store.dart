@@ -11,11 +11,13 @@ class PublishingStore extends ChangeNotifier {
   List<PublishingDestination> _destinations = [];
   bool _isReady = false;
   String? _storageError;
+  String? _recoveryNotice;
   Future<void> _writeQueue = Future<void>.value();
 
   List<PublishingDestination> get destinations => List.unmodifiable(_destinations);
   bool get isReady => _isReady;
   String? get storageError => _storageError;
+  String? get recoveryNotice => _recoveryNotice;
 
   Future<Directory> _dataDirectory() async {
     final directory = await getApplicationSupportDirectory();
@@ -43,6 +45,7 @@ class PublishingStore extends ChangeNotifier {
 
   Future<void> initialize() async {
     _storageError = null;
+    _recoveryNotice = null;
     try {
       final file = await _file();
       final backup = await _backup();
@@ -52,17 +55,22 @@ class PublishingStore extends ChangeNotifier {
         } catch (_) {
           if (await backup.exists()) {
             _destinations = await _decode(backup);
+            _recoveryNotice = 'فایل اصلی مقصدها قابل خواندن نبود؛ نسخه پشتیبان بازیابی شد.';
           } else {
             rethrow;
           }
         }
       } else if (await backup.exists()) {
         _destinations = await _decode(backup);
+        _recoveryNotice = 'مقصدهای انتشار از نسخه پشتیبان بازیابی شدند.';
       } else {
         final legacyDirectory = await getApplicationDocumentsDirectory();
         final legacy = File('${legacyDirectory.path}/shahab_studio_destinations.json');
         _destinations = await legacy.exists() ? await _decode(legacy) : [];
-        if (await legacy.exists()) await _writeSnapshot(_destinations);
+        if (await legacy.exists()) {
+          await _writeSnapshot(_destinations);
+          _recoveryNotice = 'فهرست مقصدهای قبلی به محل ذخیره‌سازی پایدار منتقل شد.';
+        }
       }
     } catch (error) {
       _storageError = 'خواندن مقصدهای انتشار ناموفق بود؛ داده‌ها پاک نشده‌اند. جزئیات: $error';
@@ -73,6 +81,7 @@ class PublishingStore extends ChangeNotifier {
   }
 
   Future<void> save(PublishingDestination destination) => _serialize(() async {
+        if (_storageError != null) throw StateError(_storageError!);
         final next = [
           destination,
           ..._destinations.where((item) => item.id != destination.id),
@@ -80,10 +89,12 @@ class PublishingStore extends ChangeNotifier {
         await _writeSnapshot(next);
         _destinations = next;
         _storageError = null;
+        _recoveryNotice = null;
         notifyListeners();
       });
 
   Future<void> delete(String id) => _serialize(() async {
+        if (_storageError != null) throw StateError(_storageError!);
         final next = _destinations.where((item) => item.id != id).toList();
         await _writeSnapshot(next);
         _destinations = next;
@@ -110,7 +121,23 @@ class PublishingStore extends ChangeNotifier {
       await temporary.delete();
       throw const FormatException('اعتبارسنجی فایل مقصدها ناموفق بود.');
     }
-    if (await file.exists()) await file.copy(backup.path);
+    if (await file.exists()) {
+      var primaryIsValid = false;
+      try {
+        await _decode(file);
+        primaryIsValid = true;
+      } catch (_) {
+        // Preserve a good backup rather than copying corrupted bytes over it.
+      }
+      if (primaryIsValid) {
+        await file.copy(backup.path);
+      } else if (await backup.exists()) {
+        await _decode(backup);
+      } else {
+        await temporary.delete();
+        throw const FormatException('فایل مقصدها خراب است و نسخه پشتیبان معتبری وجود ندارد؛ از بازنویسی آن جلوگیری شد.');
+      }
+    }
     try {
       await temporary.rename(file.path);
     } catch (_) {

@@ -99,7 +99,13 @@ class ContentStore extends ChangeNotifier {
     final destination = File('${mediaDirectory.path}/${stem}_$safeName');
     final temporary = File('${destination.path}.partial');
     try {
-      await temporary.writeAsBytes(await pickedFile.readAsBytes(), flush: true);
+      final sink = temporary.openWrite();
+      try {
+        await sink.addStream(File(pickedFile.path).openRead());
+        await sink.flush();
+      } finally {
+        await sink.close();
+      }
       if (await temporary.length() == 0) {
         throw const FileSystemException('فایل رسانه خالی است.');
       }
@@ -112,6 +118,7 @@ class ContentStore extends ChangeNotifier {
   }
 
   Future<void> save(ContentItem item) => _serialize(() async {
+        if (_storageError != null) throw StateError(_storageError!);
         final next = [
           item,
           ..._items.where((existing) => existing.id != item.id),
@@ -123,18 +130,14 @@ class ContentStore extends ChangeNotifier {
       });
 
   Future<void> delete(String id) => _serialize(() async {
+        if (_storageError != null) throw StateError(_storageError!);
         final removed = _items.where((item) => item.id == id).toList();
         final next = _items.where((item) => item.id != id).toList();
         await _writeSnapshot(next);
         _items = next;
-        final stillUsed = next.map((item) => item.mediaPath).whereType<String>().toSet();
-        for (final item in removed) {
-          final path = item.mediaPath;
-          if (path != null && !stillUsed.contains(path)) {
-            final file = File(path);
-            if (await file.exists()) await file.delete();
-          }
-        }
+        // Media files are retained until both the primary archive and backup
+        // no longer reference them; this prevents recovery from pointing at
+        // a file already deleted by a previous operation.
         _storageError = null;
         notifyListeners();
       });
@@ -158,7 +161,21 @@ class ContentStore extends ChangeNotifier {
       throw const FormatException('اعتبارسنجی فایل آرشیو پس از نوشتن ناموفق بود.');
     }
     if (await file.exists()) {
-      await file.copy(backup.path);
+      var primaryIsValid = false;
+      try {
+        await _decodeFile(file);
+        primaryIsValid = true;
+      } catch (_) {
+        // Never replace a known-good backup with a corrupt primary file.
+      }
+      if (primaryIsValid) {
+        await file.copy(backup.path);
+      } else if (await backup.exists()) {
+        await _decodeFile(backup);
+      } else {
+        await temporary.delete();
+        throw const FormatException('فایل اصلی آرشیو خراب است و نسخه پشتیبان معتبری وجود ندارد؛ از بازنویسی آن جلوگیری شد.');
+      }
     }
     try {
       await temporary.rename(file.path);

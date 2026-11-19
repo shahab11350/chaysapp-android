@@ -1,5 +1,11 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:share_plus/share_plus.dart';
+
+import '../../design/presentation/design_studio_screen.dart';
+import '../../video/presentation/video_workflow_screen.dart';
 
 import '../../publishing/data/publishing_store.dart';
 import '../../publishing/domain/publishing_destination.dart';
@@ -132,6 +138,28 @@ class _EditorScreenState extends State<EditorScreen> {
     }
   }
 
+  Future<void> _prepareShare() async {
+    if (!_formKey.currentState!.validate()) return;
+    final destinations = widget.publishingStore.destinations
+        .where((destination) => _selectedDestinationIds.contains(destination.id))
+        .map((destination) => '• ${destination.name} (${destination.platform})')
+        .join('\\n');
+    final text = [
+      _title.text.trim(),
+      _body.text.trim(),
+      if (_description.text.trim().isNotEmpty) _description.text.trim(),
+      if (_hashtags.text.trim().isNotEmpty) _hashtags.text.trim(),
+      if (_link.text.trim().isNotEmpty) _link.text.trim(),
+      if (destinations.isNotEmpty) 'مقصدهای انتخاب‌شده:\\n$destinations',
+    ].join('\\n\\n');
+    final mediaPath = _storedMediaPath;
+    if (mediaPath != null && await File(mediaPath).exists()) {
+      await SharePlus.instance.share(ShareParams(files: [XFile(mediaPath)], text: text, subject: _title.text.trim()));
+    } else {
+      await SharePlus.instance.share(ShareParams(text: text, subject: _title.text.trim()));
+    }
+  }
+
   void _clearForm() {
     _title.clear();
     _body.clear();
@@ -227,6 +255,21 @@ class _EditorScreenState extends State<EditorScreen> {
               ),
             ),
           ],
+          const SizedBox(height: 12),
+          OutlinedButton.icon(
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute(
+              builder: (_) => DesignStudioScreen(contentStore: widget.store),
+            )),
+            icon: const Icon(Icons.palette_outlined),
+            label: const Text('ورود به استودیوی طراحی و خروجی گرافیکی'),
+          ),
+          OutlinedButton.icon(
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute(
+              builder: (_) => VideoWorkflowScreen(store: widget.store),
+            )),
+            icon: const Icon(Icons.video_settings_outlined),
+            label: const Text('مدیریت و فشرده‌سازی ویدئو'),
+          ),
           const SizedBox(height: 18),
           Text('مسیرهای انتشار', style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 4),
@@ -277,6 +320,12 @@ class _EditorScreenState extends State<EditorScreen> {
             onPressed: _saving ? null : _preview,
             icon: const Icon(Icons.visibility_outlined),
             label: const Text('پیش‌نمایش محتوا'),
+          ),
+          const SizedBox(height: 10),
+          OutlinedButton.icon(
+            onPressed: _saving ? null : _prepareShare,
+            icon: const Icon(Icons.share_outlined),
+            label: const Text('آماده‌سازی و اشتراک‌گذاری دستی'),
           ),
           const SizedBox(height: 10),
           FilledButton.icon(
