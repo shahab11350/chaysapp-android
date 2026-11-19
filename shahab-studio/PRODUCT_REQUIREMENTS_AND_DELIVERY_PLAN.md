@@ -180,3 +180,12 @@ Current widget-test candidate commit: `5be2d4da8fdf95b76bd190781faf856f916b43e5`
 - Corrective implementation candidate: remove the `path_provider` dependency from SHAHAB STUDIO's persistent-storage path and resolve the app-specific external Documents directory through a small, explicit Android `MethodChannel` implemented by the app's own `MainActivity`, with `applicationContext.filesDir` as fallback. This retains app-private storage semantics and does not require broad storage permission. Archive, publishing, design, and video files use the same helper.
 - The Android integration test is split into two independent tests: archive write/reopen/delete, and FFmpeg native runtime initialization. This prevents a storage failure from hiding the independent FFmpeg result. The emulator command has a bounded 10-minute timeout.
 - This corrective change is a diagnostic candidate only. It is not verified until static analysis, unit/widget tests, both Android integration tests, APK build, and physical-device retest pass. No APK from run #81 was produced. No merge to `main` or production change is authorized.
+
+
+## Android storage verification retry — run #82 (2026-11-19)
+
+- Run #82, attempt 2 (run ID `44475023266`, commit `a62d057648f0270c69809e868fe8bf9a415782b0`) passed static analysis and successfully booted the Android 35 Pixel 6 emulator.
+- The integration-test command was terminated by its shell-level 10-minute timeout (exit code 124). The log shows Gradle's `assembleDebug` for the integration-test target took 555 seconds; the test runner then began installing the APK immediately before timeout. Flutter reported `0 tests passed`, so neither storage persistence nor FFmpeg assertions were actually completed. This is a test-budget/build-time failure, not evidence that either assertion passed or failed.
+- The integration APK compilation is unusually slow on a cold GitHub-hosted runner. Increase the emulator boot allowance and integration command timeout, and expose expanded test output so the next run can distinguish compilation, installation, archive persistence, and FFmpeg execution.
+- The replacement MethodChannel implementation and app-private storage path remain diagnostic candidates. They are not verified until the Android integration tests complete successfully and the owner repeats the archive test on the physical phone.
+- No APK was uploaded by run #82 because the integration step failed; no physical-device acceptance, merge to `main`, or production change occurred.
