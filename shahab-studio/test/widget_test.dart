@@ -28,6 +28,12 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     expect(find.text('پیش‌نمایش محتوا'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('آماده‌سازی و اشتراک‌گذاری دستی'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('آماده‌سازی و اشتراک‌گذاری دستی'), findsOneWidget);
 
     await tester.scrollUntilVisible(
       find.text('ورود به استودیوی طراحی و خروجی گرافیکی'),
@@ -49,6 +55,7 @@ void main() {
     await tester.tap(find.text('مدیریت و فشرده‌سازی ویدئو'));
     await tester.pumpAndSettle();
     expect(find.text('انتخاب چند ویدئو از گالری'), findsOneWidget);
+    expect(find.text('فشرده‌سازی خودکار پس از انتخاب'), findsOneWidget);
     await tester.pageBack();
     await tester.pumpAndSettle();
 

@@ -1,6 +1,5 @@
 import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -11,6 +10,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../editor/data/content_store.dart';
+import '../../editor/domain/content_item.dart';
 
 class DesignStudioScreen extends StatefulWidget {
   const DesignStudioScreen({required this.contentStore, super.key});
@@ -63,7 +63,8 @@ class _DesignStudioScreenState extends State<DesignStudioScreen> {
     _loadLastProject();
   }
 
-  double get _canvasHeight => 320 / _ratio;
+  double get _canvasWidth => _ratio >= 1 ? 320 : 320 * _ratio;
+  double get _canvasHeight => _ratio >= 1 ? 320 / _ratio : 320;
 
   Future<Directory> _designDirectory() async {
     final support = await getApplicationSupportDirectory();
@@ -192,7 +193,7 @@ class _DesignStudioScreenState extends State<DesignStudioScreen> {
           FilledButton(onPressed: () {
             final w = int.tryParse(width.text);
             final h = int.tryParse(height.text);
-            if (w != null && h != null && w >= 100 && h >= 100 && w <= 3000 && h <= 3000) {
+            if (w != null && h != null && w >= 100 && h >= 100 && w <= 3000 && h <= 3000 && w / h >= .4 && w / h <= 2.5) {
               Navigator.pop(context, [w, h]);
             }
           }, child: const Text('اعمال اندازه')),
@@ -315,11 +316,11 @@ class _DesignStudioScreenState extends State<DesignStudioScreen> {
     try {
       final boundary = _canvasKey.currentContext!.findRenderObject()
           as RenderRepaintBoundary;
-      final image = await boundary.toImage(pixelRatio: _outputWidth / 320);
+      final image = await boundary.toImage(pixelRatio: _outputWidth / _canvasWidth);
       final data = await image.toByteData(format: ui.ImageByteFormat.png);
       image.dispose();
       if (data == null) throw StateError('تولید تصویر خروجی ناموفق بود.');
-      final bytes = data.buffer.asUint8List();
+      final bytes = data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
       final directory = await getApplicationSupportDirectory();
       final exports = Directory('${directory.path}/exports');
       await exports.create(recursive: true);
@@ -329,6 +330,18 @@ class _DesignStudioScreenState extends State<DesignStudioScreen> {
       if (await imageFile.length() < 1000) {
         throw StateError('فایل خروجی معتبر نیست.');
       }
+      final archivedImagePath = await widget.contentStore.copyMedia(XFile(imageFile.path));
+      await widget.contentStore.save(ContentItem(
+        id: 'design-$stamp',
+        title: 'خروجی طراحی $stamp',
+        body: 'خروجی گرافیکی تولیدشده در استودیوی طراحی چایسا',
+        description: 'تصویر آماده انتشار',
+        hashtags: '',
+        link: '',
+        createdAt: DateTime.now(),
+        mediaPath: archivedImagePath,
+        mediaName: imageFile.uri.pathSegments.last,
+      ));
       if (interactive) {
         final encoded = base64Encode(bytes);
         final html = '''<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>محتوای چایسا</title><body style="margin:0;background:#111;color:white;font-family:sans-serif;text-align:center"><img style="display:block;width:100%;height:auto" src="data:image/png;base64,$encoded"><a href="https://chaysa.up.railway.app/" style="display:inline-block;margin:24px;padding:14px 24px;border-radius:12px;background:#d4aa52;color:#171717;text-decoration:none;font-weight:bold">ورود به فروشگاه چایسا</a></body></html>''';
@@ -336,12 +349,19 @@ class _DesignStudioScreenState extends State<DesignStudioScreen> {
         await htmlFile.writeAsString(html, flush: true);
         await SharePlus.instance.share(ShareParams(files: [XFile(htmlFile.path)], text: 'خروجی تعاملی چایسا'));
       } else {
-        await Gal.putImage(imageFile.path, album: 'CHAYSA');
+        var gallerySaved = false;
+        try {
+          await Gal.putImage(imageFile.path, album: 'CHAYSA');
+          gallerySaved = true;
+        } catch (_) {
+          // The archive copy and share action remain available without gallery permission.
+        }
         await SharePlus.instance.share(ShareParams(files: [XFile(imageFile.path)], text: 'محتوای آماده انتشار چایسا'));
+        if (mounted) _message(gallerySaved
+            ? 'تصویر در آرشیو و گالری ذخیره و آماده اشتراک‌گذاری شد.'
+            : 'تصویر در آرشیو ذخیره شد؛ مجوز گالری داده نشد. فایل برای اشتراک‌گذاری آماده است.');
       }
-      if (mounted) _message(interactive
-          ? 'فایل تعاملی با دکمه ورود به فروشگاه ساخته شد.'
-          : 'تصویر خروجی ذخیره و آماده اشتراک‌گذاری شد.');
+      if (interactive && mounted) _message('فایل تعاملی با دکمه ورود به فروشگاه ساخته شد.');
     } catch (error) {
       if (mounted) _message('ساخت خروجی ناموفق بود: $error');
     } finally {
@@ -397,11 +417,11 @@ class _DesignStudioScreenState extends State<DesignStudioScreen> {
             child: RepaintBoundary(
               key: _canvasKey,
               child: Container(
-                width: 320,
-                height: _canvasHeight.clamp(180, 570).toDouble(),
+                width: _canvasWidth,
+                height: _canvasHeight,
                 clipBehavior: Clip.antiAlias,
                 decoration: BoxDecoration(
-                  color: _background,
+                  color: _gradient ? null : _background,
                   gradient: _gradient ? LinearGradient(
                     colors: [_background, _background.withValues(alpha: .45)],
                     begin: Alignment.topLeft, end: Alignment.bottomRight) : null,
@@ -417,9 +437,9 @@ class _DesignStudioScreenState extends State<DesignStudioScreen> {
                     _buildLayer(_layers[i], i),
                   if (_showLogo)
                     Positioned(
-                      left: 320 * _logoX,
-                      top: _canvasHeight.clamp(180, 570).toDouble() * _logoY,
-                      width: 320 * _logoScale,
+                      left: _canvasWidth * _logoX,
+                      top: _canvasHeight * _logoY,
+                      width: _canvasWidth * _logoScale,
                       child: Image.asset('assets/chaysa_logo.png', fit: BoxFit.contain),
                     ),
                   Positioned(
@@ -529,7 +549,7 @@ class _DesignStudioScreenState extends State<DesignStudioScreen> {
                     border: Border.all(color: selected.color == color ? Colors.blue : Colors.grey)))),
               DropdownButton<String>(
                 value: selected.fontFamily,
-                items: const ['sans-serif','serif','monospace']
+                items: const ['Noto Naskh Arabic','Noto Sans Arabic','sans-serif','serif','monospace']
                     .map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
                 onChanged: (v) => setState(() => selected.fontFamily = v ?? 'sans-serif'),
               ),
@@ -564,8 +584,8 @@ class _DesignStudioScreenState extends State<DesignStudioScreen> {
   Widget _buildLayer(_DesignLayer layer, int index) {
     final selected = index == _selected;
     return Positioned(
-      left: layer.x * 320, top: layer.y * _canvasHeight.clamp(180, 570).toDouble(),
-      width: layer.width * 320, height: layer.height * _canvasHeight.clamp(180, 570).toDouble(),
+      left: layer.x * _canvasWidth, top: layer.y * _canvasHeight,
+      width: layer.width * _canvasWidth, height: layer.height * _canvasHeight,
       child: GestureDetector(
         onTap: () => setState(() => _selected = index),
         onDoubleTap: layer.imagePath == null ? () => _editLayerText(layer) : null,
@@ -576,8 +596,8 @@ class _DesignStudioScreenState extends State<DesignStudioScreen> {
         },
         onScaleUpdate: (details) => setState(() {
           _selected = index;
-          layer.x = (layer.x + details.focalPointDelta.dx / 320).clamp(0.0, .92).toDouble();
-          layer.y = (layer.y + details.focalPointDelta.dy / _canvasHeight.clamp(180, 570).toDouble()).clamp(0.0, .9).toDouble();
+          layer.x = (layer.x + details.focalPointDelta.dx / _canvasWidth).clamp(0.0, .92).toDouble();
+          layer.y = (layer.y + details.focalPointDelta.dy / _canvasHeight).clamp(0.0, .9).toDouble();
           layer.width = (_scaleStartWidth * details.scale).clamp(.12, .96).toDouble();
           layer.height = (_scaleStartHeight * details.scale).clamp(.08, .9).toDouble();
         }),

@@ -75,6 +75,12 @@ void main() {
     expect(reopened.recoveryNotice, isNotNull);
     expect(reopened.items, hasLength(1));
     expect(reopened.items.single.id, 'first');
+
+    await reopened.save(item('third'));
+    await primary.writeAsString('{corrupted again');
+    final recoveredAgain = ContentStore();
+    await recoveredAgain.initialize();
+    expect(recoveredAgain.items.single.id, 'first');
   });
 
   test('corrupt archive without backup is reported and never silently reset', () async {

@@ -39,8 +39,11 @@ class PublishingStore extends ChangeNotifier {
   Future<List<PublishingDestination>> _decode(File file) async {
     final value = jsonDecode(await file.readAsString());
     if (value is! List) throw const FormatException('ساختار مقصدها نامعتبر است.');
-    return value.whereType<Map>().map((entry) =>
-      PublishingDestination.fromJson(Map<String, dynamic>.from(entry))).toList();
+    if (value.any((entry) => entry is! Map)) {
+      throw const FormatException('یکی از مقصدهای ذخیره‌شده ساختار نامعتبر دارد.');
+    }
+    return value.map((entry) =>
+      PublishingDestination.fromJson(Map<String, dynamic>.from(entry as Map))).toList();
   }
 
   Future<void> initialize() async {

@@ -117,3 +117,22 @@ The 0.3.1+4 APK is rejected and must not be used as an accepted baseline. Its CI
 - GitHub Actions run #49 (run ID `44454256750`) passed Flutter dependency resolution and static analysis, but failed the existing widget tests because they expected the home screen before the newly awaited asynchronous storage initialization completed. APK build and artifact upload were skipped.
 - This is a CI test failure, not a user-facing APK and not a physical-device verification.
 - Additional work in progress adds atomic archive replacement, backup recovery, visible storage errors, media streaming copy, design canvas/export, gallery video compression, and manual share handoff. These are implementation work only until a complete build and the owner's physical tests pass.
+
+
+## Additional CI verification log (2026-11-19)
+
+- GitHub Actions run #50 (run ID `44454973256`) was cancelled when a newer workflow run was queued.
+- Run #51 (run ID `44455008636`) completed with failure in static analysis. It reported two warnings: an unused `dart:typed_data` import in the design screen and an unused local variable in `ContentStore.delete`. Tests and APK build were skipped.
+- Run #52 (run ID `44455205353`) was cancelled during the workflow configuration update.
+- Run #53 (run ID `44455215415`) reached Android project generation and verified that the generated Gradle file was set to `minSdk = 24`, then failed static analysis on the same two warnings. Tests and APK build were skipped.
+- Both reported warnings have been corrected in the next pending code batch. This correction has not yet passed CI.
+- Candidate app version for the complete delivery: `0.4.0+5`. It is not an accepted or released version.
+
+## Implementation batch awaiting validation
+
+The feature branch now contains code for the following, but none is marked as accepted until the next CI run passes and the owner tests the APK:
+
+- Persistence: primary/backup JSON, atomic replacement, validation, visible errors, serialized writes, migration from the previous documents directory, and recovery tests.
+- Design: custom and preset canvas sizes, movable/resizable/reorderable text and image layers, Persian text styling, image backgrounds, frames/shadows, templates, project save/restore, PNG and interactive HTML export, archive/gallery handoff, CHAYSA logo and store CTA.
+- Video: multi-select from gallery, original retention, automatic compression option, selectable quality/resolution, FFmpeg processing with CHAYSA logo overlay, comparison preview, archive storage and gallery save.
+- Publishing: destination-aware manual share sheet; no automatic API publication is claimed.

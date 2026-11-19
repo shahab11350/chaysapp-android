@@ -84,9 +84,11 @@ class ContentStore extends ChangeNotifier {
     if (decoded is! List) {
       throw const FormatException('ساختار آرشیو باید فهرست محتوا باشد.');
     }
+    if (decoded.any((value) => value is! Map)) {
+      throw const FormatException('یکی از رکوردهای آرشیو ساختار نامعتبر دارد.');
+    }
     return decoded
-        .whereType<Map>()
-        .map((value) => ContentItem.fromJson(Map<String, dynamic>.from(value)))
+        .map((value) => ContentItem.fromJson(Map<String, dynamic>.from(value as Map)))
         .toList();
   }
 
@@ -131,7 +133,6 @@ class ContentStore extends ChangeNotifier {
 
   Future<void> delete(String id) => _serialize(() async {
         if (_storageError != null) throw StateError(_storageError!);
-        final removed = _items.where((item) => item.id == id).toList();
         final next = _items.where((item) => item.id != id).toList();
         await _writeSnapshot(next);
         _items = next;

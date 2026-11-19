@@ -1,8 +1,8 @@
 import 'dart:io';
 
 import 'package:ffmpeg_kit_flutter_new_video/ffmpeg_kit.dart';
-import 'package:ffmpeg_kit_flutter_new_video/return_code.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:gal/gal.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
@@ -24,11 +24,12 @@ class _VideoWorkflowScreenState extends State<VideoWorkflowScreen> {
   final Set<String> _compressing = {};
   int _quality = 5;
   int _maxWidth = 1280;
+  bool _autoCompress = true;
 
   bool _isVideo(String? path) {
     if (path == null) return false;
     final lower = path.toLowerCase();
-    return ['.mp4','.mov','.m4v','.3gp','.mkv','.webm'].any(lower.endsWith);
+    return ['.mp4','.mov','.m4v','.3gp','.mkv','.webm','.avi','.mpeg','.mpg','.wmv'].any(lower.endsWith);
   }
 
   Future<void> _pickVideos() async {
@@ -41,7 +42,7 @@ class _VideoWorkflowScreenState extends State<VideoWorkflowScreen> {
         final original = await widget.store.copyMedia(file);
         final bytes = await File(original).length();
         final now = DateTime.now();
-        await widget.store.save(ContentItem(
+        final item = ContentItem(
           id: now.microsecondsSinceEpoch.toString(),
           title: file.name,
           body: 'ویدئوی اصلی در حافظه داخلی استودیو نگهداری می‌شود.',
@@ -52,8 +53,10 @@ class _VideoWorkflowScreenState extends State<VideoWorkflowScreen> {
           mediaPath: original,
           mediaName: file.name,
           originalSizeBytes: bytes,
-        ));
+        );
+        await widget.store.save(item);
         added++;
+        if (_autoCompress) await _compress(item);
       }
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
@@ -78,9 +81,16 @@ class _VideoWorkflowScreenState extends State<VideoWorkflowScreen> {
       await outputDirectory.create(recursive: true);
       final output = File('${outputDirectory.path}/${item.id}_compressed.mp4');
       if (await output.exists()) await output.delete();
+      final logoData = await rootBundle.load('assets/chaysa_logo.png');
+      final logoFile = File('${directory.path}/chaysa_logo_watermark.png');
+      await logoFile.writeAsBytes(
+        logoData.buffer.asUint8List(logoData.offsetInBytes, logoData.lengthInBytes),
+        flush: true,
+      );
       final inputPath = source.replaceAll("'", "'\\''");
+      final logoPath = logoFile.path.replaceAll("'", "'\\''");
       final outputPath = output.path.replaceAll("'", "'\\''");
-      final command = "-y -i '$inputPath' -vf \"scale='min($_maxWidth,iw)':-2\" -c:v mpeg4 -q:v $_quality -c:a aac -b:a 96k -movflags +faststart '$outputPath'";
+      final command = "-y -i '$inputPath' -loop 1 -i '$logoPath' -filter_complex \"[0:v]scale='min($_maxWidth,iw)':-2[base];[1:v]scale=iw*0.18:-1[logo];[base][logo]overlay=W-w-24:H-h-24:format=auto[vout]\" -map '[vout]' -map '0:a?' -c:v mpeg4 -q:v $_quality -c:a aac -b:a 96k -shortest -movflags +faststart '$outputPath'";
       final session = await FFmpegKit.execute(command);
       final returnCode = await session.getReturnCode();
       if (!ReturnCode.isSuccess(returnCode)) {
@@ -132,7 +142,25 @@ class _VideoWorkflowScreenState extends State<VideoWorkflowScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('مدیریت و فشرده‌سازی ویدئو')),
+      appBar: AppBar(
+        title: const Text('مدیریت و فشرده‌سازی ویدئو'),
+        actions: [
+          PopupMenuButton<int>(tooltip: 'کیفیت فشرده‌سازی', icon: const Icon(Icons.tune),
+            onSelected: (value) => setState(() => _quality = value),
+            itemBuilder: (_) => const [
+              PopupMenuItem(value: 3, child: Text('کیفیت بالا')),
+              PopupMenuItem(value: 5, child: Text('متعادل')),
+              PopupMenuItem(value: 8, child: Text('کم‌حجم')),
+            ]),
+          PopupMenuButton<int>(tooltip: 'اندازه خروجی', icon: const Icon(Icons.aspect_ratio),
+            onSelected: (value) => setState(() => _maxWidth = value),
+            itemBuilder: (_) => const [
+              PopupMenuItem(value: 1920, child: Text('1080p')),
+              PopupMenuItem(value: 1280, child: Text('720p')),
+              PopupMenuItem(value: 854, child: Text('480p')),
+            ]),
+        ],
+      ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _pickVideos,
         icon: const Icon(Icons.video_library_outlined),
@@ -144,19 +172,26 @@ class _VideoWorkflowScreenState extends State<VideoWorkflowScreen> {
           final videos = widget.store.items.where((item) =>
             _isVideo(item.mediaPath) || _isVideo(item.compressedMediaPath)).toList();
           if (videos.isEmpty) {
-            return const Center(child: Padding(
+            return Column(children: [
+              SwitchListTile(title: const Text('فشرده‌سازی خودکار پس از انتخاب'), value: _autoCompress,
+                onChanged: (value) => setState(() => _autoCompress = value)),
+              const Expanded(child: Center(child: Padding(
               padding: EdgeInsets.all(28),
               child: Column(mainAxisSize: MainAxisSize.min, children: [
                 Icon(Icons.video_collection_outlined, size: 54),
                 SizedBox(height: 14),
                 Text('ویدئویی در آرشیو نیست', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
                 SizedBox(height: 8),
-                Text('از گالری گوشی یک یا چند ویدئو انتخاب کن. نسخه اصلی در استودیو حفظ می‌شود.', textAlign: TextAlign.center),
+                Text('از گالری گوشی یک یا چند ویدئو انتخاب کن. نسخه اصلی در استودیو حفظ می‌شود و در حالت خودکار فشرده‌سازی بلافاصله آغاز می‌شود.', textAlign: TextAlign.center),
               ]),
-            ));
+            ))),
+            ]);
           }
-          return ListView.separated(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
+          return Column(children: [
+            SwitchListTile(title: const Text('فشرده‌سازی خودکار پس از انتخاب'), value: _autoCompress,
+              onChanged: (value) => setState(() => _autoCompress = value)),
+            Expanded(child: ListView.separated(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 100),
             itemCount: videos.length,
             separatorBuilder: (_, __) => const SizedBox(height: 12),
             itemBuilder: (context, index) {
@@ -221,7 +256,8 @@ class _VideoWorkflowScreenState extends State<VideoWorkflowScreen> {
                 ),
               );
             },
-          );
+          )),
+          ]);
         },
       ),
     );
