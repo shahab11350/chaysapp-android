@@ -362,6 +362,7 @@ class _ChaysaShellState extends State<ChaysaShell> {
   Widget _buildWelcomeCard() {
     if (_showFirstWelcome) {
       return ChaysaWelcomeCard(
+        key: const Key('welcome-card'),
         onClose: _dismissFirstWelcome,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -452,6 +453,7 @@ class _ChaysaShellState extends State<ChaysaShell> {
 
     if (_showThankYou) {
       return ChaysaWelcomeCard(
+        key: const Key('welcome-card'),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -490,6 +492,7 @@ class _ChaysaShellState extends State<ChaysaShell> {
 
     if (_showReturningWelcome) {
       return ChaysaWelcomeCard(
+        key: const Key('welcome-card'),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
