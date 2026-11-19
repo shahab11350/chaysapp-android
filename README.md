@@ -19,7 +19,7 @@ The Android app does not call or open the CHAYSA store website. Product browsing
 
 - Sample products and descriptions are placeholders, not live store inventory.
 - Product photos, official approved CHAYSA logo artwork and final brand assets are not connected yet.
-- Ordering and payment are not implemented in the app. The intended flow is to open the matching product order page on the existing store website after verified URLs are supplied.
+- Ordering and payment are not implemented in the app; no website checkout or order-page link is included.
 - FAQ, contact and invitation sections are interface placeholders pending connection to real services.
 - No customer accounts, checkout, or backend API are included yet.
 
