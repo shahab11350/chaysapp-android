@@ -336,11 +336,14 @@ class _ChaysaShellState extends State<ChaysaShell> {
                                     child: Padding(
                                       padding: const EdgeInsets.symmetric(
                                         horizontal: 20,
-                                        vertical: 16,
                                       ),
-                                      child: ConstrainedBox(
-                                        constraints: const BoxConstraints(maxWidth: 380),
-                                        child: _buildWelcomeCard(),
+                                      child: FittedBox(
+                                        fit: BoxFit.scaleDown,
+                                        alignment: Alignment.center,
+                                        child: SizedBox(
+                                          width: 380,
+                                          child: _buildWelcomeCard(),
+                                        ),
                                       ),
                                     ),
                                   ),
