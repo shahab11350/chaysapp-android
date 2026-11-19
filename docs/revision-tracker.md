@@ -99,3 +99,14 @@
 - [x] Fetched the workflow file again and verified the corrected diagnostic commands are present on the isolated maintenance branch.
 - [ ] Await a fresh Actions run on commit `644693cb288bfca018a2fbddc23b340767a761d8` to obtain the actual legacy-embedding diagnostic output and continue root-cause analysis.
 - [ ] APK has not been built; permission and signature verification have not run. Production and `main` remain untouched.
+
+
+## Android v1-embedding false detection — 2026-11-19
+- [x] Inspected completed Actions run `44564239643`: Flutter analysis and all 5 widget tests passed; the diagnostic shell step also passed, but APK build exited 1 with the deleted-v1-embedding message.
+- [x] Confirmed `MainActivity.kt` imports `io.flutter.embedding.android.FlutterActivity` and the generated source manifest contains the v2 metadata value.
+- [x] Traced Flutter 3.50.0's embedding detector in `packages/flutter_tools/lib/src/project.dart`: it reads the exact XML attribute names `android:name` and `android:value`.
+- [x] Identified the cause: Python ElementTree rewrote Android XML namespace prefixes as `ns0:`, so Flutter could not find `android:name="flutterEmbedding"` even though the metadata existed.
+- [x] Updated both workflow XML-writing scripts to register and preserve the standard `android` namespace prefix; added a post-permission-edit assertion that the app manifest still contains Flutter-readable v2 metadata.
+- [ ] Run the updated workflow and confirm Flutter accepts the generated manifest and builds the APK.
+- [ ] If the build succeeds, verify final APK network permissions and signature before providing the artifact.
+- [ ] No APK has yet been produced or delivered. No changes to `main`, production, or the installed app.
