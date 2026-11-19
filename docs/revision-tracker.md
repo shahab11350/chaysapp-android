@@ -249,3 +249,17 @@
 - [ ] Re-read the updated test and tracker entry, then rerun analysis and the full widget suite.
 - [ ] APK build, packaged network-permission verification, and signature verification remain pending.
 - [ ] All changes remain on the maintenance branch; no production or `main` changes.
+
+
+## Kindness-wheel prototype CI and APK verification — 2026-11-19
+- [x] Workflow run `44597581802` completed with conclusion `success` on the isolated maintenance branch at commit `b2e4b2fd22778d678521d28647f4a07566baba82`.
+- [x] Flutter setup and Dart analysis passed.
+- [x] All widget tests passed, including the corrected eight-sector `FortuneWheel.items` assertion and wheel navigation checks.
+- [x] Built the optimized ARM64 release APK successfully.
+- [x] Verified the packaged APK contains neither `android.permission.INTERNET` nor `android.permission.ACCESS_NETWORK_STATE`.
+- [x] APK signature verification passed.
+- [x] Uploaded artifact `chaysapp-android-arm64-release-apk`, artifact ID `14567256676`, from workflow run `44597581802`; artifact expires 2026-12-03.
+- [!] The APK is a test build signed with the temporary debug key; it is suitable for physical installation/testing, not production release or update-compatible distribution.
+- [ ] Owner to download, install, and physically test the APK; visual fidelity to the approved flowered porcelain saucer and touch behavior remain subject to device review.
+- [ ] Do not begin another development stage until the owner has physically tested this APK and explicitly confirmed the result.
+- [ ] No merge to `main`, production deployment, website-button activation, or changes to prize/business rules.
