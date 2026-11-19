@@ -378,6 +378,81 @@ class _DesignStudioScreenState extends State<DesignStudioScreen> {
     }
   }
 
+
+  Future<void> _exportShortClip() async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    File? frameFile;
+    File? outputFile;
+    try {
+      final boundary = _canvasKey.currentContext!.findRenderObject()
+          as RenderRepaintBoundary;
+      final image = await boundary.toImage(
+        pixelRatio: _outputWidth / _canvasWidth,
+      );
+      final data = await image.toByteData(format: ui.ImageByteFormat.png);
+      image.dispose();
+      if (data == null) throw StateError('ساخت تصویر پایه کلیپ ناموفق بود.');
+      final bytes = data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
+      final directory = await getApplicationSupportDirectory();
+      final exports = Directory('${directory.path}/video_exports');
+      await exports.create(recursive: true);
+      final stamp = DateTime.now().millisecondsSinceEpoch;
+      frameFile = File('${exports.path}/design_frame_$stamp.png');
+      outputFile = File('${exports.path}/design_clip_$stamp.mp4');
+      await frameFile.writeAsBytes(bytes, flush: true);
+      final width = _outputWidth.isEven ? _outputWidth : _outputWidth - 1;
+      final height = _outputHeight.isEven ? _outputHeight : _outputHeight - 1;
+      final command = '-y -loop 1 -i ${frameFile.path} -t 8 -vf "scale=$width:$height:force_original_aspect_ratio=decrease,pad=$width:$height:(ow-iw)/2:(oh-ih)/2,format=yuv420p" -r 30 -c:v mpeg4 -q:v 4 -an -movflags +faststart ${outputFile.path}';
+      final session = await FFmpegKit.execute(command);
+      final returnCode = await session.getReturnCode();
+      if (!ReturnCode.isSuccess(returnCode)) {
+        final logs = await session.getAllLogsAsString();
+        final excerpt = logs.substring(0, logs.length.clamp(0, 1200));
+        throw StateError('تولید کلیپ ناموفق بود: $excerpt');
+      }
+      if (!await outputFile.exists() || await outputFile.length() < 2048) {
+        throw StateError('فایل کلیپ خروجی معتبر نیست.');
+      }
+      final storedPath = await widget.contentStore.copyMedia(XFile(outputFile.path));
+      final size = await File(storedPath).length();
+      await widget.contentStore.save(ContentItem(
+        id: 'design-clip-$stamp',
+        title: 'کلیپ طراحی $stamp',
+        body: 'کلیپ هشت‌ثانیه‌ای تولیدشده از طرح استودیوی طراحی',
+        description: 'ویدئوی آماده اشتراک‌گذاری',
+        hashtags: '',
+        link: '',
+        createdAt: DateTime.now(),
+        mediaPath: storedPath,
+        mediaName: 'chaysa_design_$stamp.mp4',
+        originalSizeBytes: size,
+      ));
+      var gallerySaved = false;
+      try {
+        await Gal.putVideo(storedPath, album: 'CHAYSA');
+        gallerySaved = true;
+      } catch (_) {
+        // The archived copy remains available if gallery access is denied.
+      }
+      await SharePlus.instance.share(ShareParams(
+        files: [XFile(storedPath)],
+        text: 'کلیپ آماده انتشار چایسا',
+      ));
+      if (mounted) {
+        _message(gallerySaved
+            ? 'کلیپ ۸ ثانیه‌ای در آرشیو و گالری ذخیره و برای اشتراک‌گذاری آماده شد.'
+            : 'کلیپ در آرشیو ذخیره شد؛ ذخیره گالری انجام نشد.');
+      }
+    } catch (error) {
+      if (mounted) _message('ساخت کلیپ ناموفق بود: $error');
+    } finally {
+      if (frameFile != null && await frameFile.exists()) await frameFile.delete();
+      if (outputFile != null && await outputFile.exists()) await outputFile.delete();
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   void _message(String value) {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(value)));
   }
@@ -597,6 +672,9 @@ class _DesignStudioScreenState extends State<DesignStudioScreen> {
               icon: const Icon(Icons.image), label: const Text('خروجی تصویر')),
             OutlinedButton.icon(onPressed: _busy ? null : () => _export(interactive: true),
               icon: const Icon(Icons.link), label: const Text('خروجی تعاملی')),
+            OutlinedButton.icon(onPressed: _busy ? null : _exportShortClip,
+              icon: const Icon(Icons.movie_creation_outlined),
+              label: const Text('ساخت کلیپ کوتاه ۸ ثانیه‌ای')),
           ]),
           if (_busy) const Padding(
             padding: EdgeInsets.all(16), child: Center(child: CircularProgressIndicator())),
