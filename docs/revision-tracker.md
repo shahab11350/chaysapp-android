@@ -78,5 +78,6 @@
 - [x] Keep the returning greeting visible for 5 seconds, then fade it over 1.2 seconds. The post-registration thank-you card uses a short 3-second hold and the same fade.
 - [x] Run Flutter analyze and all 5 widget tests successfully on GitHub Actions.
 - [ ] Build an ARM64 APK; verify the final packaged APK has no INTERNET or ACCESS_NETWORK_STATE permissions and has a valid signature.
-- [x] Diagnose the remaining APK build failure: the workflow copied a clean v2 Android project into an existing Android directory, leaving the checked-out legacy project at the root. Update the workflow to remove the old directory before copying the generated v2 project, then verify the expected root files.
+- [x] Diagnose and fix the Android platform copy issue by removing the checked-out platform before copying the generated v2 project.
+- [x] Investigate the persistent embedding error in Flutter 3.50: the generated app manifest must explicitly contain `<meta-data android:name="flutterEmbedding" android:value="2"/>`. The workflow now inserts and verifies this metadata and replaces the legacy FlutterApplication name if present.
 - [ ] Deliver the APK for physical testing. No production or main-branch changes are authorized.
