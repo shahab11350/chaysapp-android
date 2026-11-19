@@ -33,6 +33,7 @@ void main() {
     expect(find.text('28 / 08 / 1405'), findsOneWidget);
     expect(find.text('20:30:00'), findsOneWidget);
     expect(find.text('123'), findsOneWidget);
+    expect(tester.getSize(find.byType(ChaysaClock)), const Size(200, 200));
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
