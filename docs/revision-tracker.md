@@ -18,7 +18,7 @@
 - [x] Add an Exit button to the home screen and make the farewell action close the app rather than returning to its home route.
 
 ## Remaining / verification
-- [ ] Verify the invitation URL and repair the Railway domain/deployment issue. The `invitation.html` page exists in the `chaysa-store` GitHub repository, but the live `chaysa.up.railway.app` address returned a Railway “Not Found / domain provisioned” page during testing. Do not silently switch customers to the backup deployment.
+- [ ] Verify the invitation URL and repair the Railway domain/deployment issue. The invitation.html page exists in the chaysa-store GitHub repository, but the live chaysa.up.railway.app address returned a Railway “Not Found / domain provisioned” page during testing. Do not silently switch customers to the backup deployment.
 - [ ] Test the Q&A submission end-to-end and confirm the website has no Telephone option.
 - [ ] Verify the tutorials link and actual page on the live production domain.
 - [ ] Compare the circular clock/calendar rendering against the website on a real Android device.
@@ -32,3 +32,15 @@
 - Keep APK size modest; prefer optimized/vector or compressed assets and lazy loading.
 - Do not expose administrative panels or credentials in the customer app.
 - Product checkout continues on the website when the customer taps “تکمیل سفارش”.
+
+## Approved scope — 2026-11-19: empty offline shell
+- [x] User approved removing all app content and retaining only the branded app shell, conditional on verified separation from the CHAYSA website.
+- [x] Audit of the experimental branch found no CHAYSA website domain or route in the reviewed source, but did find unrelated network integrations: a Cloudflare Worker question endpoint, Suno WebView embeds, and a Telegram share URL.
+- [x] Replace the feature-rich app with a minimal branded shell; retain only the existing CHAYSA logo asset and visual theme.
+- [x] Remove product catalog, navigation, Q&A, music, invitation, tutorials, customer identity storage, URL launching, WebView, and HTTP request code.
+- [x] Remove non-Flutter runtime dependencies.
+- [ ] Verify generated Android manifests contain no INTERNET or ACCESS_NETWORK_STATE permissions.
+- [ ] Run Flutter analyze and widget tests.
+- [ ] Build and verify an installable ARM64 APK from this branch.
+- [ ] Provide the APK to the user for physical installation and testing; do not proceed to another development stage before explicit user confirmation.
+- [ ] No changes to main, production, or the installed app are authorized by this work.
