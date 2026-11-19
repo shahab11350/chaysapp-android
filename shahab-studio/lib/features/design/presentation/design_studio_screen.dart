@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'canvas_engine_design_screen.dart';
 import 'package:flutter/rendering.dart';
 import 'package:ffmpeg_kit_flutter_new_video/ffmpeg_kit.dart';
 import 'package:ffmpeg_kit_flutter_new_video/return_code.dart';
@@ -480,7 +481,23 @@ class _DesignStudioScreenState extends State<DesignStudioScreen> {
     final selected = _selected >= 0 && _selected < _layers.length
         ? _layers[_selected] : null;
     return Scaffold(
-      appBar: AppBar(title: const Text('استودیوی طراحی')),
+      appBar: AppBar(
+        title: const Text('استودیوی طراحی'),
+        actions: [
+          IconButton(
+            tooltip: 'ویرایشگر آزمایشی جدید',
+            icon: const Icon(Icons.auto_awesome),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => CanvasEngineDesignScreen(
+                  contentStore: widget.contentStore,
+                  projectKey: widget.projectKey,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
