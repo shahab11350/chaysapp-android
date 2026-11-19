@@ -17,15 +17,14 @@ Future<void> pumpWithStorageIo(WidgetTester tester) async {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  const pathProviderChannel = MethodChannel('plugins.flutter.io/path_provider');
+  const storageChannel = MethodChannel('com.shahab.shahab_studio/storage');
   late Directory testDirectory;
 
   setUp(() async {
     testDirectory = await Directory.systemTemp.createTemp('shahab_widget_test_');
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(pathProviderChannel, (call) async {
-      if (call.method == 'getApplicationSupportPath' ||
-          call.method == 'getApplicationDocumentsPath') {
+        .setMockMethodCallHandler(storageChannel, (call) async {
+      if (call.method == 'getDocumentsDirectory') {
         return testDirectory.path;
       }
       return null;
@@ -34,7 +33,7 @@ void main() {
 
   tearDown(() async {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(pathProviderChannel, null);
+        .setMockMethodCallHandler(storageChannel, null);
     if (await testDirectory.exists()) {
       await testDirectory.delete(recursive: true);
     }

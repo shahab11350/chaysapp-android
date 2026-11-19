@@ -4,7 +4,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:path_provider/path_provider.dart';
+import '../../../app/storage/app_storage_directory.dart';
 
 import '../domain/content_item.dart';
 
@@ -21,7 +21,7 @@ class ContentStore extends ChangeNotifier {
   String? get recoveryNotice => _recoveryNotice;
 
   Future<Directory> _dataDirectory() async {
-    final directory = await getApplicationDocumentsDirectory();
+    final directory = await AppStorageDirectory.getDocumentsDirectory();
     final data = Directory('${directory.path}/data');
     await data.create(recursive: true);
     return data;
@@ -60,7 +60,7 @@ class ContentStore extends ChangeNotifier {
         _recoveryNotice = 'آرشیو از نسخه پشتیبان بازیابی شد.';
       } else {
         // One-time migration from the previous app-documents location.
-        final legacyDirectory = await getApplicationDocumentsDirectory();
+        final legacyDirectory = await AppStorageDirectory.getDocumentsDirectory();
         final legacy = File('${legacyDirectory.path}/shahab_studio_content.json');
         if (await legacy.exists()) {
           _items = await _decodeFile(legacy);

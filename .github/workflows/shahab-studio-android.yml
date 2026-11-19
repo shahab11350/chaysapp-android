@@ -45,7 +45,10 @@ jobs:
           cache: true
 
       - name: Generate isolated Android platform project
-        run: flutter create --platforms=android --org com.shahab --project-name shahab_studio .
+        run: |
+          flutter create --platforms=android --org com.shahab --project-name shahab_studio .
+          mkdir -p android/app/src/main/kotlin/com/shahab/shahab_studio
+          cp tool/android/MainActivity.kt android/app/src/main/kotlin/com/shahab/shahab_studio/MainActivity.kt
 
       - name: Configure Android SDK and legacy gallery permission for media plugins
         run: |
@@ -74,7 +77,7 @@ jobs:
           arch: x86_64
           profile: pixel_6
           disable-animations: true
-          script: cd shahab-studio && flutter test integration_test/storage_smoke_test.dart -d emulator-5554
+          script: cd shahab-studio && timeout 10m flutter test integration_test/storage_smoke_test.dart -d emulator-5554
 
       - name: Test SHAHAB STUDIO only
         run: flutter test

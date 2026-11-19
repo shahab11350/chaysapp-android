@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:gal/gal.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:path_provider/path_provider.dart';
+import '../../../app/storage/app_storage_directory.dart';
 import 'package:video_player/video_player.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -78,7 +78,7 @@ class _VideoWorkflowScreenState extends State<VideoWorkflowScreen> {
     }
     setState(() => _compressing.add(item.id));
     try {
-      final directory = await getApplicationDocumentsDirectory();
+      final directory = await AppStorageDirectory.getDocumentsDirectory();
       final outputDirectory = Directory('${directory.path}/video_exports');
       await outputDirectory.create(recursive: true);
       final output = File('${outputDirectory.path}/${item.id}_compressed.mp4');

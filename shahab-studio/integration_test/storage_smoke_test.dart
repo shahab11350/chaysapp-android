@@ -8,15 +8,12 @@ import 'package:shahab_studio/features/editor/domain/content_item.dart';
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('Android document storage persists and FFmpeg initializes',
+  testWidgets('Android app-private storage persists archive records',
       (tester) async {
     final store = ContentStore();
     await store.initialize();
-    expect(
-      store.storageError,
-      isNull,
-      reason: 'Android app-documents storage must initialize without a Java exception.',
-    );
+    expect(store.storageError, isNull,
+        reason: 'The native Android storage channel must return a valid documents directory.');
 
     final id = 'android-smoke-${DateTime.now().microsecondsSinceEpoch}';
     final item = ContentItem(
@@ -35,12 +32,17 @@ void main() {
     expect(reopened.storageError, isNull);
     expect(reopened.items.any((entry) => entry.id == id), isTrue);
 
-    final session = await FFmpegKit.execute('-version');
-    final returnCode = await session.getReturnCode();
-    expect(ReturnCode.isSuccess(returnCode), isTrue);
-
     await reopened.delete(id);
     reopened.dispose();
     store.dispose();
+  });
+
+  testWidgets('FFmpeg Android native runtime initializes independently',
+      (tester) async {
+    final session = await FFmpegKit.execute('-version')
+        .timeout(const Duration(minutes: 2));
+    final returnCode = await session.getReturnCode();
+    expect(ReturnCode.isSuccess(returnCode), isTrue,
+        reason: 'FFmpegKit must load and execute its native Android runtime.');
   });
 }

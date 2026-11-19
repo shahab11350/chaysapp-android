@@ -170,3 +170,13 @@ Current widget-test candidate commit: `5be2d4da8fdf95b76bd190781faf856f916b43e5`
 - Add an Android emulator integration smoke test that independently verifies persistent archive write/reload and invokes FFmpegKit. This distinguishes a path-provider failure from a native FFmpeg runtime failure.
 - Candidate app version: `0.4.1+6`. This is a diagnostic candidate only, not accepted or released.
 - Acceptance remains blocked until static analysis, unit/widget tests, emulator integration test, APK build, and owner physical-device retest all pass. No merge to `main` is authorized.
+
+
+## Android storage failure investigation — 2026-11-19
+
+- Run #80 (run ID `44465612809`) passed static analysis, Flutter tests, debug APK build, and artifact upload. The owner then rejected the APK on a physical Android phone because archive initialization displayed a Java `ClassNotFoundException` for `Landroid/content/Context;`; this is a device-level rejection, not a successful delivery.
+- Run #81 (run ID `44469695682`) failed in the emulator integration test. The test order proves the exception occurs during `ContentStore.initialize()`, before the test reaches the FFmpeg command. The exception is returned while the app requests the documents directory through `path_provider`. Therefore FFmpeg is not established as the cause, and the prior combined test could not independently report FFmpeg status.
+- The exact underlying Java caller is not yet proven by the available exception text. Do not describe the native root cause as confirmed until the replacement path passes an Android emulator test and the owner repeats the physical-device test.
+- Corrective implementation candidate: remove the `path_provider` dependency from SHAHAB STUDIO's persistent-storage path and resolve the app-specific external Documents directory through a small, explicit Android `MethodChannel` implemented by the app's own `MainActivity`, with `applicationContext.filesDir` as fallback. This retains app-private storage semantics and does not require broad storage permission. Archive, publishing, design, and video files use the same helper.
+- The Android integration test is split into two independent tests: archive write/reopen/delete, and FFmpeg native runtime initialization. This prevents a storage failure from hiding the independent FFmpeg result. The emulator command has a bounded 10-minute timeout.
+- This corrective change is a diagnostic candidate only. It is not verified until static analysis, unit/widget tests, both Android integration tests, APK build, and physical-device retest pass. No APK from run #81 was produced. No merge to `main` or production change is authorized.

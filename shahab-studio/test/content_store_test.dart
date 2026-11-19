@@ -9,15 +9,14 @@ import 'package:shahab_studio/features/editor/domain/content_item.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  const channel = MethodChannel('plugins.flutter.io/path_provider');
+  const channel = MethodChannel('com.shahab.shahab_studio/storage');
   late Directory root;
 
   setUp(() async {
     root = await Directory.systemTemp.createTemp('shahab_store_test_');
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(channel, (call) async {
-      if (call.method == 'getApplicationSupportDirectory' ||
-          call.method == 'getApplicationDocumentsDirectory') {
+      if (call.method == 'getDocumentsDirectory') {
         return root.path;
       }
       return null;

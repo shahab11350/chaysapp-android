@@ -8,7 +8,7 @@ import 'package:ffmpeg_kit_flutter_new_video/ffmpeg_kit.dart';
 import 'package:ffmpeg_kit_flutter_new_video/return_code.dart';
 import 'package:gal/gal.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:path_provider/path_provider.dart';
+import '../../../app/storage/app_storage_directory.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../editor/data/content_store.dart';
@@ -70,7 +70,7 @@ class _DesignStudioScreenState extends State<DesignStudioScreen> {
   double get _canvasHeight => _ratio >= 1 ? 320 / _ratio : 320;
 
   Future<Directory> _designDirectory() async {
-    final support = await getApplicationDocumentsDirectory();
+    final support = await AppStorageDirectory.getDocumentsDirectory();
     final directory = Directory('${support.path}/design_templates');
     await directory.create(recursive: true);
     return directory;
@@ -330,7 +330,7 @@ class _DesignStudioScreenState extends State<DesignStudioScreen> {
       image.dispose();
       if (data == null) throw StateError('تولید تصویر خروجی ناموفق بود.');
       final bytes = data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
-      final directory = await getApplicationDocumentsDirectory();
+      final directory = await AppStorageDirectory.getDocumentsDirectory();
       final exports = Directory('${directory.path}/exports');
       await exports.create(recursive: true);
       final stamp = DateTime.now().millisecondsSinceEpoch;
@@ -394,7 +394,7 @@ class _DesignStudioScreenState extends State<DesignStudioScreen> {
       image.dispose();
       if (data == null) throw StateError('ساخت تصویر پایه کلیپ ناموفق بود.');
       final bytes = data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
-      final directory = await getApplicationDocumentsDirectory();
+      final directory = await AppStorageDirectory.getDocumentsDirectory();
       final exports = Directory('${directory.path}/video_exports');
       await exports.create(recursive: true);
       final stamp = DateTime.now().millisecondsSinceEpoch;
