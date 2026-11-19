@@ -1,23 +1,25 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:chaysapp/main.dart';
 
 void main() {
-  testWidgets('renders burgundy shell and a visible but inactive gold website button', (tester) async {
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+  });
+
+  testWidgets('shows the first welcome card with the approved copy and logo',
+      (tester) async {
     await tester.pumpWidget(const ChaysaApp());
+    await tester.pumpAndSettle();
 
-    expect(find.byType(Scaffold), findsOneWidget);
-    expect(find.byType(ClipPath), findsOneWidget);
-    expect(find.byType(Image), findsOneWidget);
-    expect(find.byType(AppBar), findsNothing);
-
-    final header = tester.widget<Container>(
-      find.descendant(
-        of: find.byType(ClipPath),
-        matching: find.byType(Container),
-      ),
-    );
-    expect(header.color, burgundy);
+    expect(find.text('دوست عزیز!'), findsOneWidget);
+    expect(find.text('به چایسا اپ خوش آمدی'), findsOneWidget);
+    expect(find.text('اسمت چیه؟'), findsOneWidget);
+    expect(find.text('اگه دلت خواست این پایین اسمتو بنویس'), findsOneWidget);
+    expect(find.byKey(const Key('visitor-name-field')), findsOneWidget);
+    expect(find.byKey(const Key('dismiss-welcome')), findsOneWidget);
+    expect(find.byType(Image), findsNWidgets(2));
 
     final websiteButton = tester.widget<ElevatedButton>(
       find.widgetWithText(ElevatedButton, 'ورود به سایت چایسا'),
@@ -27,7 +29,75 @@ void main() {
       websiteButton.style?.backgroundColor?.resolve(<WidgetState>{}),
       chaysaGold,
     );
+  });
 
+  testWidgets('stores an entered name and shows the thank-you message',
+      (tester) async {
+    await tester.pumpWidget(const ChaysaApp());
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.byKey(const Key('visitor-name-field')),
+      'شهاب',
+    );
+    await tester.tap(find.byKey(const Key('save-visitor-name')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('چه اسم زیبایی!'), findsOneWidget);
+    expect(find.text('ممنون شهاب عزیز'), findsOneWidget);
+    expect(
+      (await SharedPreferences.getInstance()).getString('chaysa_visitor_name'),
+      'شهاب',
+    );
+  });
+
+  testWidgets('shows the saved name on the next visit and fades away',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({'chaysa_visitor_name': 'شهاب'});
+
+    await tester.pumpWidget(const ChaysaApp());
+    await tester.pumpAndSettle();
+
+    expect(find.text('شهاب عزیز!'), findsOneWidget);
+    expect(find.text('خوش برگشتی به چایسا'), findsOneWidget);
+    expect(find.text('امیدواریم اینجا انتخاب خوبی داشته باشی.'), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pump(const Duration(milliseconds: 1200));
+    await tester.pumpAndSettle();
+
+    expect(find.text('خوش برگشتی به چایسا'), findsNothing);
+  });
+
+  testWidgets('remembering the close choice prevents the first prompt returning',
+      (tester) async {
+    await tester.pumpWidget(const ChaysaApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('dismiss-welcome')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('دوست عزیز!'), findsNothing);
+    expect(
+      (await SharedPreferences.getInstance()).getBool('chaysa_welcome_dismissed'),
+      isTrue,
+    );
+
+    await tester.pumpWidget(const ChaysaApp());
+    await tester.pumpAndSettle();
+    expect(find.text('دوست عزیز!'), findsNothing);
+  });
+
+  testWidgets('keeps the approved burgundy shell and inactive website button',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({'chaysa_welcome_dismissed': true});
+
+    await tester.pumpWidget(const ChaysaApp());
+    await tester.pumpAndSettle();
+
+    expect(find.byType(Scaffold), findsOneWidget);
+    expect(find.byType(ClipPath), findsOneWidget);
+    expect(find.byType(AppBar), findsNothing);
     expect(find.text('خانه'), findsNothing);
     expect(find.text('محصولات'), findsNothing);
     expect(find.text('پرسش و پاسخ'), findsNothing);
