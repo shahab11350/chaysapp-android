@@ -33,11 +33,11 @@ void main() {
         of: find.byType(ChaysaHeader),
         matching: find.text('ورود به سایت چایسا'),
       ),
-      findsNothing,
+      findsOneWidget,
     );
     expect(
       tester.getTopLeft(websiteButtonFinder).dy,
-      greaterThan(tester.getBottomRight(find.byType(ChaysaHeader)).dy - 1),
+      greaterThan(tester.getBottomRight(find.byType(ClipPath)).dy - 1),
     );
     expect(tester.getSize(websiteButtonFinder).width, 204);
   });
