@@ -11,6 +11,10 @@ This is the first installable app scaffold. It includes:
 - Local sample products for interface testing
 - GitHub Actions workflow that analyzes, tests and builds a debug APK
 
+## Website independence
+
+The Android app does not call or open the CHAYSA store website. Product browsing uses the app's bundled local sample catalog. Website ordering and website-hosted tutorials are not available in this independent build. The app's separate question-submission service and Suno music embeds still require internet access and are not CHAYSA website endpoints.
+
 ## Important limitations of this first build
 
 - Sample products and descriptions are placeholders, not live store inventory.
