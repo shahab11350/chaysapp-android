@@ -71,8 +71,8 @@ class _CanvasEngineDesignScreenState extends State<CanvasEngineDesignScreen> {
     return DesignDocument(
       id: 'shahab-${widget.projectKey}',
       version: 1,
-      width: width,
-      height: height,
+      width: width.toDouble(),
+      height: height.toDouble(),
       nodes: [
         BackgroundNode(
           id: 'background',
@@ -142,7 +142,7 @@ class _CanvasEngineDesignScreenState extends State<CanvasEngineDesignScreen> {
     }
   }
 
-  String _formatFor(int width, int height) {
+  String _formatFor(double width, double height) {
     for (final entry in _formats.entries) {
       if (entry.value.width.round() == width &&
           entry.value.height.round() == height) {
