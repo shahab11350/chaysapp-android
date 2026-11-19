@@ -139,3 +139,7 @@ The feature branch now contains code for the following, but none is marked as ac
 
 
 Latest validation candidate commit: `28ce593c71904f76a41c71e9f54812b140eb4dab`. This commit removes the two analyzer warnings reported in run #51/#53, adds regression tests, pins media plugin versions, and configures Android API 24 plus legacy gallery permission handling. It is awaiting a fresh CI run; no APK has been accepted or physically tested.
+
+
+- Run #55 (run ID `44455503704`) passed dependency installation and reached static analysis, then failed because `ReturnCode` was not imported in the video workflow. The direct import has been restored in the next pending commit. Unit/widget tests and APK build were skipped.
+- The design project save path is now keyed by the content title so the same content can restore its own working design; this addition also awaits CI validation.

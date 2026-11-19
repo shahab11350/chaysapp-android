@@ -258,7 +258,10 @@ class _EditorScreenState extends State<EditorScreen> {
           const SizedBox(height: 12),
           OutlinedButton.icon(
             onPressed: () => Navigator.of(context).push(MaterialPageRoute(
-              builder: (_) => DesignStudioScreen(contentStore: widget.store),
+              builder: (_) => DesignStudioScreen(
+                contentStore: widget.store,
+                projectKey: _title.text.trim().isEmpty ? 'draft' : _title.text.trim(),
+              ),
             )),
             icon: const Icon(Icons.palette_outlined),
             label: const Text('ورود به استودیوی طراحی و خروجی گرافیکی'),

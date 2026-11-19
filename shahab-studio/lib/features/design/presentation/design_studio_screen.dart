@@ -13,8 +13,9 @@ import '../../editor/data/content_store.dart';
 import '../../editor/domain/content_item.dart';
 
 class DesignStudioScreen extends StatefulWidget {
-  const DesignStudioScreen({required this.contentStore, super.key});
+  const DesignStudioScreen({required this.contentStore, this.projectKey = 'draft', super.key});
   final ContentStore contentStore;
+  final String projectKey;
 
   @override
   State<DesignStudioScreen> createState() => _DesignStudioScreenState();
@@ -73,17 +74,23 @@ class _DesignStudioScreenState extends State<DesignStudioScreen> {
     return directory;
   }
 
+  Future<File> _projectFile() async {
+    final safeKey = widget.projectKey.replaceAll(RegExp(r'[^a-zA-Z0-9_\u0600-\u06FF-]'), '_');
+    return File('${(await _designDirectory()).path}/project_$safeKey.json');
+  }
+
   Future<void> _loadTemplates() async {
     try {
       final directory = await _designDirectory();
       final files = directory.listSync().whereType<File>()
-          .where((file) => file.path.endsWith('.json') && !file.path.endsWith('last_project.json')).toList();
+          .where((file) => file.path.endsWith('.json') && !file.path.contains('/project_')).toList();
       if (mounted) setState(() => _templates = files);
     } catch (_) {}
   }
 
   Map<String, Object?> _document() => {
     'version': 1,
+    'projectKey': widget.projectKey,
     'preset': _preset,
     'ratio': _ratio,
     'outputWidth': _outputWidth,
@@ -153,7 +160,7 @@ class _DesignStudioScreenState extends State<DesignStudioScreen> {
 
   Future<void> _loadLastProject() async {
     try {
-      final file = File('${(await _designDirectory()).path}/last_project.json');
+      final file = await _projectFile();
       if (await file.exists()) {
         await _applyDocument(jsonDecode(await file.readAsString()) as Map<String, dynamic>);
       }
@@ -161,7 +168,7 @@ class _DesignStudioScreenState extends State<DesignStudioScreen> {
   }
 
   Future<void> _saveProject() async {
-    final file = File('${(await _designDirectory()).path}/last_project.json');
+    final file = await _projectFile();
     await file.writeAsString(jsonEncode(_document()), flush: true);
     if (mounted) _message('طرح فعلی ذخیره شد.');
   }
