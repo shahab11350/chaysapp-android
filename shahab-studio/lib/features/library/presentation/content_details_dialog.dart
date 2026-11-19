@@ -23,14 +23,26 @@ class ContentDetailsDialog extends StatefulWidget {
 }
 
 class _ContentDetailsDialogState extends State<ContentDetailsDialog> {
+  late ContentItem _currentItem;
   late Map<String, PublicationRecord> _records;
+  late TextEditingController _title;
+  late TextEditingController _body;
+  late TextEditingController _description;
+  late TextEditingController _hashtags;
+  late TextEditingController _link;
   final Map<String, TextEditingController> _urls = {};
   static const _statuses = ['آماده‌سازی', 'در انتظار انتشار', 'منتشرشده', 'ناموفق'];
 
   @override
   void initState() {
     super.initState();
-    _records = Map<String, PublicationRecord>.from(widget.item.publications);
+    _currentItem = widget.item;
+    _title = TextEditingController(text: _currentItem.title);
+    _body = TextEditingController(text: _currentItem.body);
+    _description = TextEditingController(text: _currentItem.description);
+    _hashtags = TextEditingController(text: _currentItem.hashtags);
+    _link = TextEditingController(text: _currentItem.link);
+    _records = Map<String, PublicationRecord>.from(_currentItem.publications);
     for (final entry in _records.entries) {
       _urls[entry.key] = TextEditingController(text: entry.value.publishedUrl);
     }
@@ -38,6 +50,11 @@ class _ContentDetailsDialogState extends State<ContentDetailsDialog> {
 
   @override
   void dispose() {
+    _title.dispose();
+    _body.dispose();
+    _description.dispose();
+    _hashtags.dispose();
+    _link.dispose();
     for (final controller in _urls.values) {
       controller.dispose();
     }
@@ -55,8 +72,37 @@ class _ContentDetailsDialogState extends State<ContentDetailsDialog> {
         note: old.note,
       );
     }
-    await widget.contentStore.save(widget.item.copyWith(publications: updated));
+    await widget.contentStore.save(_currentItem.copyWith(publications: updated));
     if (mounted) Navigator.pop(context);
+  }
+
+  Future<void> _saveContentEdits() async {
+    if (_title.text.trim().isEmpty || _body.text.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('عنوان و متن اصلی نباید خالی باشند.')),
+      );
+      return;
+    }
+    final updated = _currentItem.copyWith(
+      title: _title.text.trim(),
+      body: _body.text.trim(),
+      description: _description.text.trim(),
+      hashtags: _hashtags.text.trim(),
+      link: _link.text.trim(),
+    );
+    try {
+      await widget.contentStore.save(updated);
+      if (!mounted) return;
+      setState(() => _currentItem = updated);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('ویرایش محتوا در آرشیو ذخیره شد.')),
+      );
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('ذخیره ویرایش ناموفق بود: $error')),
+      );
+    }
   }
 
   void _updateStatus(String id, String status) {
@@ -77,7 +123,7 @@ class _ContentDetailsDialogState extends State<ContentDetailsDialog> {
     final destinations = widget.publishingStore.destinations
         .where((d) => _records.containsKey(d.id)).toList();
     return AlertDialog(
-      title: Text(widget.item.title, maxLines: 2, overflow: TextOverflow.ellipsis),
+      title: Text(_currentItem.title, maxLines: 2, overflow: TextOverflow.ellipsis),
       content: SizedBox(
         width: 480,
         child: SingleChildScrollView(
@@ -88,12 +134,56 @@ class _ContentDetailsDialogState extends State<ContentDetailsDialog> {
                 onPressed: () => showDialog<void>(
                   context: context,
                   builder: (_) => ContentPreviewDialog(
-                    item: widget.item,
+                    item: _currentItem,
                     publishingStore: widget.publishingStore,
                   ),
                 ),
                 icon: const Icon(Icons.visibility_outlined),
                 label: const Text('مشاهده پیش‌نمایش'),
+              ),
+              ExpansionTile(
+                tilePadding: EdgeInsets.zero,
+                title: const Text('ویرایش محتوای ذخیره‌شده'),
+                children: [
+                  TextField(
+                    controller: _title,
+                    decoration: const InputDecoration(labelText: 'عنوان'),
+                  ),
+                  const SizedBox(height: 8),
+                  TextField(
+                    controller: _body,
+                    minLines: 3,
+                    maxLines: 8,
+                    decoration: const InputDecoration(labelText: 'متن اصلی'),
+                  ),
+                  const SizedBox(height: 8),
+                  TextField(
+                    controller: _description,
+                    minLines: 2,
+                    maxLines: 4,
+                    decoration: const InputDecoration(labelText: 'توضیحات'),
+                  ),
+                  const SizedBox(height: 8),
+                  TextField(
+                    controller: _hashtags,
+                    decoration: const InputDecoration(labelText: 'هشتگ‌ها'),
+                  ),
+                  const SizedBox(height: 8),
+                  TextField(
+                    controller: _link,
+                    keyboardType: TextInputType.url,
+                    decoration: const InputDecoration(labelText: 'لینک مرتبط'),
+                  ),
+                  const SizedBox(height: 10),
+                  Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: FilledButton.icon(
+                      onPressed: _saveContentEdits,
+                      icon: const Icon(Icons.save_outlined),
+                      label: const Text('ذخیره ویرایش'),
+                    ),
+                  ),
+                ],
               ),
               const Divider(height: 24),
               Text('پیگیری انتشار برای هر مقصد', style: Theme.of(context).textTheme.titleMedium),
