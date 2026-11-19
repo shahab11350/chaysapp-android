@@ -90,6 +90,14 @@ jobs:
       - name: Warm up Android Gradle build before emulator startup
         run: flutter build apk --debug
 
+      - name: Upload SHAHAB STUDIO debug APK before device integration tests
+        uses: actions/upload-artifact@v4
+        with:
+          name: shahab-studio-debug-apk
+          path: shahab-studio/build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Free runner disk space for Android emulator image
         run: |
           echo "Disk space before cleanup:"
@@ -127,10 +135,3 @@ jobs:
       - name: Build SHAHAB STUDIO debug APK
         run: flutter build apk --debug
 
-      - name: Upload SHAHAB STUDIO APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: shahab-studio-debug-apk
-          path: shahab-studio/build/app/outputs/flutter-apk/app-debug.apk
-          if-no-files-found: error
-          retention-days: 14
