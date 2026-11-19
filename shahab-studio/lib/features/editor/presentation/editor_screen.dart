@@ -143,7 +143,7 @@ class _EditorScreenState extends State<EditorScreen> {
     final destinations = widget.publishingStore.destinations
         .where((destination) => _selectedDestinationIds.contains(destination.id))
         .map((destination) => '• ${destination.name} (${destination.platform})')
-        .join('\\n');
+        .join('\n');
     final text = [
       _title.text.trim(),
       _body.text.trim(),
@@ -151,7 +151,7 @@ class _EditorScreenState extends State<EditorScreen> {
       if (_hashtags.text.trim().isNotEmpty) _hashtags.text.trim(),
       if (_link.text.trim().isNotEmpty) _link.text.trim(),
       if (destinations.isNotEmpty) 'مقصدهای انتخاب‌شده:\\n$destinations',
-    ].join('\\n\\n');
+    ].join('\n\n');
     final mediaPath = _storedMediaPath;
     if (mediaPath != null && await File(mediaPath).exists()) {
       await SharePlus.instance.share(ShareParams(files: [XFile(mediaPath)], text: text, subject: _title.text.trim()));
