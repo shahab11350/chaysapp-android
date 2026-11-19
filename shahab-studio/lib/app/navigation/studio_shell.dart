@@ -23,11 +23,7 @@ class _StudioShellState extends State<StudioShell> {
   String? _initializationError;
 
   static const _destinations = <NavigationDestination>[
-    NavigationDestination(icon: Icon(Icons.dashboard_outlined), selectedIcon: Icon(Icons.dashboard), label: 'خانه'),
-    NavigationDestination(icon: Icon(Icons.edit_note_outlined), selectedIcon: Icon(Icons.edit_note), label: 'ویرایشگر'),
-    NavigationDestination(icon: Icon(Icons.folder_outlined), selectedIcon: Icon(Icons.folder), label: 'آرشیو'),
-    NavigationDestination(icon: Icon(Icons.route_outlined), selectedIcon: Icon(Icons.route), label: 'مقصدها'),
-    NavigationDestination(icon: Icon(Icons.settings_outlined), selectedIcon: Icon(Icons.settings), label: 'تنظیمات'),
+    NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'خانه'),
   ];
 
   @override
@@ -102,7 +98,12 @@ class _StudioShellState extends State<StudioShell> {
             child: IndexedStack(
               index: _selectedIndex,
               children: [
-                DashboardScreen(onOpenEditor: () => _selectTab(1)),
+                DashboardScreen(
+                  onOpenEditor: () => _selectTab(1),
+                  onOpenLibrary: () => _selectTab(2),
+                  onOpenDestinations: () => _selectTab(3),
+                  onOpenSettings: () => _selectTab(4),
+                ),
                 EditorScreen(store: _contentStore, publishingStore: _publishingStore),
                 LibraryScreen(store: _contentStore, publishingStore: _publishingStore),
                 DestinationsScreen(store: _publishingStore),
@@ -113,9 +114,9 @@ class _StudioShellState extends State<StudioShell> {
         ],
       ),
       bottomNavigationBar: NavigationBar(
-        selectedIndex: _selectedIndex,
+        selectedIndex: 0,
         destinations: _destinations,
-        onDestinationSelected: _selectTab,
+        onDestinationSelected: (_) => _selectTab(0),
       ),
     );
   }

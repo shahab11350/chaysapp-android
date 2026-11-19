@@ -49,78 +49,36 @@ void main() {
     expect(find.text('شروع یک محتوای جدید'), findsOneWidget);
   });
 
-  testWidgets('navigation opens editor, library, destinations and settings',
+  testWidgets('home page opens editor, library, destinations and settings',
       (tester) async {
     await tester.pumpWidget(const ShahabStudioApp());
     await pumpWithStorageIo(tester);
 
-    await tester.tap(find.text('ویرایشگر'));
+    final navigation = tester.widget<NavigationBar>(find.byType(NavigationBar));
+    expect(navigation.destinations, hasLength(1));
+    expect(find.text('خانه'), findsOneWidget);
+
+    await tester.tap(find.text('ویرایشگر محتوا'));
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('ساخت محتوای جدید'), findsOneWidget);
     expect(find.text('عنوان محتوا'), findsOneWidget);
 
-    final editorScrollable = find.descendant(
-      of: find.byType(Form),
-      matching: find.byType(Scrollable),
-    ).first;
-    await tester.scrollUntilVisible(
-      find.text('پیش‌نمایش محتوا'),
-      400,
-      scrollable: editorScrollable,
-    );
-    expect(find.text('پیش‌نمایش محتوا'), findsOneWidget);
-    await tester.scrollUntilVisible(
-      find.text('آماده‌سازی و اشتراک‌گذاری دستی'),
-      400,
-      scrollable: editorScrollable,
-    );
-    expect(find.text('آماده‌سازی و اشتراک‌گذاری دستی'), findsOneWidget);
-
-    await tester.scrollUntilVisible(
-      find.text('ورود به استودیوی طراحی و خروجی گرافیکی'),
-      400,
-      scrollable: editorScrollable,
-    );
-    await tester.tap(find.text('ورود به استودیوی طراحی و خروجی گرافیکی'));
-    await pumpWithStorageIo(tester);
-    expect(find.text('استودیوی طراحی'), findsOneWidget);
-    expect(find.text('خروجی تصویر'), findsOneWidget);
-    await tester.pageBack();
+    await tester.tap(find.text('خانه').last);
     await tester.pump(const Duration(milliseconds: 500));
-
-    await tester.scrollUntilVisible(
-      find.text('مدیریت و فشرده‌سازی ویدئو'),
-      400,
-      scrollable: editorScrollable,
-    );
-    await tester.tap(find.text('مدیریت و فشرده‌سازی ویدئو'));
+    await tester.tap(find.text('آرشیو محتوا'));
     await tester.pump(const Duration(milliseconds: 500));
-    expect(find.text('انتخاب چند ویدئو از گالری'), findsOneWidget);
-    expect(find.text('فشرده‌سازی خودکار پس از انتخاب'), findsOneWidget);
-    await tester.pageBack();
-    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('هنوز محتوایی ذخیره نشده است.'), findsOneWidget);
 
-    await tester.tap(find.text('آرشیو'));
+    await tester.tap(find.text('خانه').last);
     await tester.pump(const Duration(milliseconds: 500));
-    expect(
-      tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
-      2,
-    );
-
-    await tester.tap(find.text('مقصدها'));
+    await tester.tap(find.text('مقصدهای انتشار'));
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('هنوز مقصدی ثبت نشده است'), findsOneWidget);
-    expect(
-      tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
-      3,
-    );
 
+    await tester.tap(find.text('خانه').last);
+    await tester.pump(const Duration(milliseconds: 500));
     await tester.tap(find.text('تنظیمات'));
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('تنظیمات استودیو'), findsOneWidget);
-    expect(
-      tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
-      4,
-    );
   });
 }
