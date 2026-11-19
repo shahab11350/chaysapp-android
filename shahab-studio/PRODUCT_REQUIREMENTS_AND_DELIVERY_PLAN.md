@@ -155,3 +155,6 @@ Widget-test correction candidate: commit `55e675f5d549dc3da9476599b871031d63c5fd
 
 
 - Run #59 (run ID `44455972342`) again passed static analysis and all six persistence/destination tests, but both widget tests still timed out. The test environment uses fake async and did not advance the real filesystem I/O futures used during app startup/design initialization. The widget harness now uses `tester.runAsync` to allow those I/O operations to complete before pumping the UI. This correction awaits CI validation. APK build was skipped.
+
+
+Current widget-test candidate commit: `5be2d4da8fdf95b76bd190781faf856f916b43e5`. The test harness now allows real filesystem futures to complete through `tester.runAsync`; next CI run will validate the correction.
