@@ -418,6 +418,7 @@ class ChaysaHeader extends StatelessWidget {
         SafeArea(
           bottom: false,
           child: ClipPath(
+            key: const Key('header-curve'),
             clipper: _HeaderCurveClipper(),
             child: Container(
               width: double.infinity,
