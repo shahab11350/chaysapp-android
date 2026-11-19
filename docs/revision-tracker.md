@@ -208,3 +208,10 @@
 - [ ] Build a fresh ARM64 APK; verify the packaged APK contains no INTERNET or ACCESS_NETWORK_STATE permission and has a valid signature.
 - [ ] Provide the APK for physical installation and owner testing. Do not merge to main or publish to production without separate explicit authorization.
 - The current wheel destination is a navigation shell only; the approved saucer artwork and wheel mechanics are not implemented by this navigation task.
+
+
+## Games hub viewport-test correction — 2026-11-19
+- [x] The first CI run confirmed the new home-to-games-hub-to-kindness-wheel navigation test passes.
+- [x] Flutter analysis passed. Two welcome-card centering tests exposed a 4 px test-calculation offset caused by the new button's 8 px bottom padding; corrected the expected center to use the actual remaining viewport boundary.
+- [ ] Re-run all widget tests and the complete ARM64 APK, permission, and signature checks.
+- No production, main-branch, website-button, or game-mechanics changes.

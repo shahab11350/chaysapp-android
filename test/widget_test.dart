@@ -59,7 +59,7 @@ void main() {
     expect(gamesButtonRect.top, greaterThanOrEqualTo(clockRect.bottom));
     expect(
       welcomeCardRect.center.dy,
-      closeTo((gamesButtonRect.bottom + pageRect.bottom) / 2, 2),
+      closeTo((gamesButtonRect.bottom + 8 + pageRect.bottom) / 2, 2),
     );
     expect(find.byKey(const Key('dismiss-welcome')), findsOneWidget);
     expect(find.byType(Image), findsNWidgets(2));
@@ -138,7 +138,7 @@ void main() {
     expect(cardRect.bottom, lessThanOrEqualTo(pageRect.bottom));
     expect(
       cardRect.center.dy,
-      closeTo((gamesButtonRect.bottom + pageRect.bottom) / 2, 2),
+      closeTo((gamesButtonRect.bottom + 8 + pageRect.bottom) / 2, 2),
     );
   });
 
