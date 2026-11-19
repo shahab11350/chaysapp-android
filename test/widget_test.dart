@@ -53,11 +53,13 @@ void main() {
     expect(find.byKey(const Key('visitor-name-field')), findsOneWidget);
     final welcomeCardRect = tester.getRect(find.byKey(const Key('welcome-card')));
     final clockRect = tester.getRect(find.byType(ChaysaClock));
+    final gamesButtonRect = tester.getRect(find.byKey(const Key('games-entry-button')));
     final pageRect = tester.getRect(find.byType(Scaffold));
     expect(welcomeCardRect.width, lessThanOrEqualTo(380));
+    expect(gamesButtonRect.top, greaterThanOrEqualTo(clockRect.bottom));
     expect(
       welcomeCardRect.center.dy,
-      closeTo((clockRect.bottom + pageRect.bottom) / 2, 2),
+      closeTo((gamesButtonRect.bottom + pageRect.bottom) / 2, 2),
     );
     expect(find.byKey(const Key('dismiss-welcome')), findsOneWidget);
     expect(find.byType(Image), findsNWidgets(2));
@@ -84,6 +86,36 @@ void main() {
     expect(tester.getSize(websiteButtonFinder), const Size(148, 38));
   });
 
+
+  testWidgets('navigates from the home games button to the game hub and kindness wheel page',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({'chaysa_welcome_dismissed': true});
+
+    await tester.pumpWidget(const ChaysaApp());
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('games-entry-button')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('games-entry-button')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('بازی‌های چایسا'), findsOneWidget);
+    expect(find.byKey(const Key('kindness-wheel-entry-button')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('kindness-wheel-entry-button')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('kindness-wheel-page')), findsOneWidget);
+    expect(find.text('صفحه بازی چرخ مهربانی'), findsOneWidget);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text('بازی‌های چایسا'), findsOneWidget);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('games-entry-button')), findsOneWidget);
+  });
+
   testWidgets('keeps the welcome card centered and fitted on a compact screen',
       (tester) async {
     tester.view.devicePixelRatio = 1;
@@ -96,15 +128,17 @@ void main() {
 
     final cardRect = tester.getRect(find.byKey(const Key('welcome-card')));
     final clockRect = tester.getRect(find.byType(ChaysaClock));
+    final gamesButtonRect = tester.getRect(find.byKey(const Key('games-entry-button')));
     final pageRect = tester.getRect(find.byType(Scaffold));
 
     expect(cardRect.left, greaterThanOrEqualTo(pageRect.left));
     expect(cardRect.right, lessThanOrEqualTo(pageRect.right));
-    expect(cardRect.top, greaterThanOrEqualTo(clockRect.bottom));
+    expect(gamesButtonRect.top, greaterThanOrEqualTo(clockRect.bottom));
+    expect(cardRect.top, greaterThanOrEqualTo(gamesButtonRect.bottom));
     expect(cardRect.bottom, lessThanOrEqualTo(pageRect.bottom));
     expect(
       cardRect.center.dy,
-      closeTo((clockRect.bottom + pageRect.bottom) / 2, 2),
+      closeTo((gamesButtonRect.bottom + pageRect.bottom) / 2, 2),
     );
   });
 

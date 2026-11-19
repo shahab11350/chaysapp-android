@@ -197,3 +197,14 @@
 - [ ] Run Flutter analysis and the complete widget-test suite on the updated branch.
 - [ ] Only after all tests pass, build a fresh ARM64 APK and verify packaged network permissions and APK signature.
 - [ ] Deliver the verified APK for physical device testing. No merge to `main`, production deployment, or website-button activation is authorized.
+
+
+## Expandable games hub and CHAYSA game navigation — 2026-11-19
+- [x] Added the active home-screen button «بیا تو بازی کن» using the approved gold fill, thick burgundy outline, rounded corners, bold burgundy text, and intrinsic-width treatment.
+- [x] Added a dedicated «بازی‌های چایسا» hub page. It currently contains only «چرخ مهربانی» and is structured so additional game entries can be added later.
+- [x] Connected «چرخ مهربانی» to its own dedicated page and verified the back-navigation path in widget tests.
+- [x] Kept the website-entry button disabled and made no network-permission, website, production, or business-logic changes.
+- [ ] Run Flutter analysis and the complete widget-test suite on this commit.
+- [ ] Build a fresh ARM64 APK; verify the packaged APK contains no INTERNET or ACCESS_NETWORK_STATE permission and has a valid signature.
+- [ ] Provide the APK for physical installation and owner testing. Do not merge to main or publish to production without separate explicit authorization.
+- The current wheel destination is a navigation shell only; the approved saucer artwork and wheel mechanics are not implemented by this navigation task.

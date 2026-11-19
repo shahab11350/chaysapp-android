@@ -296,6 +296,14 @@ class _ChaysaShellState extends State<ChaysaShell> {
     setState(() => _showReturningWelcome = false);
   }
 
+  void _openGames() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => const ChaysaGamesPage(),
+      ),
+    );
+  }
+
   @override
   void dispose() {
     _nameController.dispose();
@@ -318,6 +326,14 @@ class _ChaysaShellState extends State<ChaysaShell> {
                   const Padding(
                     padding: EdgeInsets.only(top: 12, bottom: 4),
                     child: ChaysaClock(),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.only(top: 10, bottom: 8),
+                    child: ChaysaActionButton(
+                      key: const Key('games-entry-button'),
+                      label: 'بیا تو بازی کن',
+                      onPressed: _openGames,
+                    ),
                   ),
                   Expanded(
                     child: Center(
@@ -702,4 +718,120 @@ class _HeaderCurveClipper extends CustomClipper<Path> {
 
   @override
   bool shouldReclip(covariant CustomClipper<Path> oldClipper) => false;
+}
+
+
+/// Expandable catalog of CHAYSA games. Add future game entries to this page;
+/// each entry navigates to its own dedicated screen.
+class ChaysaGamesPage extends StatelessWidget {
+  const ChaysaGamesPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: paper,
+      appBar: AppBar(
+        title: const Text('بازی‌های چایسا', textDirection: TextDirection.rtl),
+        centerTitle: true,
+        backgroundColor: burgundy,
+        foregroundColor: paper,
+      ),
+      body: SafeArea(
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 16,
+              runSpacing: 16,
+              children: [
+                ChaysaActionButton(
+                  key: const Key('kindness-wheel-entry-button'),
+                  label: 'چرخ مهربانی',
+                  onPressed: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const ChaysaKindnessWheelPage(),
+                      ),
+                    );
+                  },
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Navigation destination only. The wheel artwork and game mechanics are a
+/// separate implementation stage and are intentionally not simulated here.
+class ChaysaKindnessWheelPage extends StatelessWidget {
+  const ChaysaKindnessWheelPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      key: const Key('kindness-wheel-page'),
+      backgroundColor: paper,
+      appBar: AppBar(
+        title: const Text('چرخ مهربانی', textDirection: TextDirection.rtl),
+        centerTitle: true,
+        backgroundColor: burgundy,
+        foregroundColor: paper,
+      ),
+      body: const Center(
+        child: Text(
+          'صفحه بازی چرخ مهربانی',
+          textDirection: TextDirection.rtl,
+          style: TextStyle(
+            color: burgundy,
+            fontSize: 22,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Approved CHAYSA action-button treatment: gold fill, thick burgundy outline,
+/// rounded corners, bold burgundy label, and intrinsic width.
+class ChaysaActionButton extends StatelessWidget {
+  const ChaysaActionButton({
+    required this.label,
+    required this.onPressed,
+    super.key,
+  });
+
+  final String label;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return ElevatedButton(
+      onPressed: onPressed,
+      style: ElevatedButton.styleFrom(
+        backgroundColor: chaysaGold,
+        foregroundColor: burgundy,
+        elevation: 0,
+        minimumSize: const Size(0, 48),
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: const BorderSide(color: burgundy, width: 3),
+        ),
+      ),
+      child: Text(
+        label,
+        textDirection: TextDirection.rtl,
+        textAlign: TextAlign.center,
+        style: const TextStyle(
+          fontSize: 17,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+    );
+  }
 }
