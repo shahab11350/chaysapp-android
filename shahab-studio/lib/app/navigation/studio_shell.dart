@@ -22,9 +22,6 @@ class _StudioShellState extends State<StudioShell> {
   bool _ready = false;
   String? _initializationError;
 
-  static const _destinations = <NavigationDestination>[
-    NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'خانه'),
-  ];
 
   @override
   void initState() {
