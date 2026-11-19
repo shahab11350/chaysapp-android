@@ -73,7 +73,7 @@
 - [x] Show the original CHAYSA logo, unchanged, in a small cream rounded tile at the upper-right of each welcome card.
 - [x] Provide a close control on the first-visit prompt. Store the opt-out locally so it does not reappear on later visits.
 - [x] Store a voluntarily entered visitor name only in app-local preferences; do not transmit it to the website or any server.
-- [x] After saving a name, show “چه اسم زیبایی! / ممنون [نام] عزیز” and the approved supporting line.
+- [x] After saving a name, show “چه اسم زیبایی! / ممنون [نام] جان” and the approved supporting line.
 - [x] On later visits, show “[نام] عزیز! / خوش برگشتی به چایسا / امیدواریم اینجا انتخاب خوبی داشته باشی.”
 - [x] Keep the returning greeting visible for 5 seconds, then fade it over 1.2 seconds. The post-registration thank-you card uses a short 3-second hold and the same fade.
 - [ ] Run Flutter analyze and all widget tests.
