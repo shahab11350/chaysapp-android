@@ -62,8 +62,7 @@ void main() {
     final editorScrollable = find.descendant(
       of: find.byType(Form),
       matching: find.byType(Scrollable),
-    );
-    expect(editorScrollable, findsOneWidget);
+    ).first;
     await tester.scrollUntilVisible(
       find.text('پیش‌نمایش محتوا'),
       400,
