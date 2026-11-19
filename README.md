@@ -1,30 +1,28 @@
 # CHAYSAPP — Android
 
-Independent Flutter Android app for the CHAYSA store.
+Minimal offline Flutter shell for the CHAYSA app.
 
 ## Current stage
 
-This is the first installable app scaffold. It includes:
-- Home, categories, search, product details and more sections
-- Persian right-to-left layout
-- Bright cream, green, yellow, coral and sky palette
-- Local sample products for interface testing
-- GitHub Actions workflow that analyzes, tests and builds a debug APK
+The app intentionally contains only:
+- The CHAYSA branded app bar and approved logo asset
+- The existing cream and forest-green visual theme
+- An otherwise empty screen
 
-## Website independence
+All product data, pages, forms, links, embedded media, and interactive features have been removed.
 
-The Android app does not call or open the CHAYSA store website. Product browsing uses the app's bundled local sample catalog. Website ordering and website-hosted tutorials are not available in this independent build. The app's separate question-submission service and Suno music embeds still require internet access and are not CHAYSA website endpoints.
+## Network isolation
 
-## Important limitations of this first build
+- No CHAYSA website domain, API, or website route is referenced by the app.
+- No external question-submission service, Suno embed, or Telegram link remains.
+- Network, browser, and persistent-storage packages are not app dependencies.
+- The Android APK workflow removes and verifies the absence of Android INTERNET and ACCESS_NETWORK_STATE permissions in generated manifests.
+- The app source contains no HTTP client, WebView, URL launcher, or network request code.
 
-- Sample products and descriptions are placeholders, not live store inventory.
-- Product photos, official approved CHAYSA logo artwork and final brand assets are not connected yet.
-- Ordering and payment are not implemented in the app; no website checkout or order-page link is included.
-- FAQ, contact and invitation sections are interface placeholders pending connection to real services.
-- No customer accounts, checkout, or backend API are included yet.
+This is source-level and build-manifest isolation. The APK build and merged-manifest checks must pass before this stage can be considered build-verified. Physical device testing is still required.
 
-## Build
+## Build and device verification
 
-The GitHub Actions workflow runs on pushes to `main` and can also be started manually. It uploads a debug APK as an Actions artifact for device testing.
+GitHub Actions analyzes the source, runs widget tests, builds an ARM64 release APK, verifies its signature, and uploads the APK as a short-lived workflow artifact.
 
-The debug APK is for the first UI/device test. Before distributing updates that must install over the same app, configure a persistent signing key and keep the Android application ID and signing key unchanged.
+A temporary debug signing key is not suitable for stable in-place updates. Persistent signing configuration must be verified before distributing updates to existing installations.
