@@ -69,7 +69,7 @@ class _CanvasEngineDesignScreenState extends State<CanvasEngineDesignScreen> {
     final width = size.width.round();
     final height = size.height.round();
     return DesignDocument(
-      id: 'shahab-\${widget.projectKey}',
+      id: 'shahab-${widget.projectKey}',
       version: 1,
       width: width,
       height: height,
@@ -97,20 +97,20 @@ class _CanvasEngineDesignScreenState extends State<CanvasEngineDesignScreen> {
 
   Future<File> _projectFile() async {
     final root = await AppStorageDirectory.getDocumentsDirectory();
-    final directory = Directory('\${root.path}/canvas_engine_projects');
+    final directory = Directory('${root.path}/canvas_engine_projects');
     await directory.create(recursive: true);
     final safeKey = widget.projectKey.replaceAll(
       RegExp(r'[^a-zA-Z0-9_-]'),
       '_',
     );
-    return File('\${directory.path}/$safeKey.json');
+    return File('${directory.path}/$safeKey.json');
   }
 
   void _queueSave(DesignDocument document) {
     final snapshot = jsonEncode(document.toJson());
     _writeQueue = _writeQueue.then((_) async {
       final file = await _projectFile();
-      final temporary = File('\${file.path}.tmp');
+      final temporary = File('${file.path}.tmp');
       await temporary.writeAsString(snapshot, flush: true);
       jsonDecode(await temporary.readAsString());
       await temporary.rename(file.path);
@@ -253,10 +253,10 @@ class _CanvasEngineDesignScreenState extends State<CanvasEngineDesignScreen> {
         throw StateError('فایل PNG خروجی معتبر نیست.');
       }
       final root = await AppStorageDirectory.getDocumentsDirectory();
-      final exports = Directory('\${root.path}/exports');
+      final exports = Directory('${root.path}/exports');
       await exports.create(recursive: true);
       final stamp = DateTime.now().millisecondsSinceEpoch;
-      final file = File('\${exports.path}/shahab_canvas_$stamp.png');
+      final file = File('${exports.path}/shahab_canvas_$stamp.png');
       await file.writeAsBytes(bytes, flush: true);
       final storedPath = await widget.contentStore.copyMedia(XFile(file.path));
       await widget.contentStore.save(
