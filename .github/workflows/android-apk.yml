@@ -3,7 +3,7 @@ name: Build CHAYSAPP Android APK
 
 on:
   push:
-    branches: [main]
+    branches: [main, maintenance/disconnect-app-from-store-website-2026-11-19]
   workflow_dispatch:
 
 permissions:
@@ -30,6 +30,39 @@ jobs:
 
       - name: Generate Android platform project
         run: flutter create --platforms=android --org com.chaysa --project-name chaysapp .
+
+      - name: Remove and verify Android network permissions
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+
+          android = Path("android")
+          forbidden = {
+              "android.permission.INTERNET",
+              "android.permission.ACCESS_NETWORK_STATE",
+          }
+          android_ns = "{http://schemas.android.com/apk/res/android}"
+          manifests = list(android.rglob("AndroidManifest.xml"))
+          if not manifests:
+              raise SystemExit("No AndroidManifest.xml files were generated.")
+          for manifest in manifests:
+              tree = ET.parse(manifest)
+              root = tree.getroot()
+              for node in list(root):
+                  if node.tag == "uses-permission" and node.get(android_ns + "name") in forbidden:
+                      root.remove(node)
+              tree.write(manifest, encoding="utf-8", xml_declaration=True)
+          remaining = []
+          for manifest in manifests:
+              root = ET.parse(manifest).getroot()
+              for node in root.findall("uses-permission"):
+                  if node.get(android_ns + "name") in forbidden:
+                      remaining.append(str(manifest))
+          if remaining:
+              raise SystemExit("Network permissions remain in: " + ", ".join(remaining))
+          print(f"Verified {len(manifests)} Android manifest(s): no INTERNET or ACCESS_NETWORK_STATE permission.")
+          PY
 
       - name: Disable incompatible Android release lint task
         run: |
