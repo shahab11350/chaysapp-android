@@ -132,27 +132,34 @@ class _ChaysaShellState extends State<ChaysaShell> {
         children: [
           const ChaysaHeader(),
           Expanded(
-            child: Center(
-              child: !_preferencesLoaded
-                  ? const SizedBox.shrink()
-                  : AnimatedOpacity(
-                      opacity: showCard && _cardVisible ? 1 : 0,
-                      duration: const Duration(milliseconds: 1200),
-                      curve: Curves.easeInOut,
-                      child: IgnorePointer(
-                        ignoring: !showCard || !_cardVisible,
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 20,
-                            vertical: 24,
+            child: LayoutBuilder(
+              builder: (context, constraints) => SingleChildScrollView(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                  child: Center(
+                    child: !_preferencesLoaded
+                        ? const SizedBox.shrink()
+                        : AnimatedOpacity(
+                            opacity: showCard && _cardVisible ? 1 : 0,
+                            duration: const Duration(milliseconds: 1200),
+                            curve: Curves.easeInOut,
+                            child: IgnorePointer(
+                              ignoring: !showCard || !_cardVisible,
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 20,
+                                  vertical: 24,
+                                ),
+                                child: ConstrainedBox(
+                                  constraints: const BoxConstraints(maxWidth: 420),
+                                  child: _buildWelcomeCard(),
+                                ),
+                              ),
+                            ),
                           ),
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: 420),
-                            child: _buildWelcomeCard(),
-                          ),
-                        ),
-                      ),
-                    ),
+                  ),
+                ),
+              ),
             ),
           ),
         ],
@@ -268,7 +275,7 @@ class _ChaysaShellState extends State<ChaysaShell> {
             ),
             const SizedBox(height: 12),
             Text(
-              'ممنون ${_visitorName ?? ''} عزیز',
+              'ممنون ${_visitorName ?? ''} جان',
               textDirection: TextDirection.rtl,
               textAlign: TextAlign.center,
               style: const TextStyle(
