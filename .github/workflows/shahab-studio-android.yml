@@ -57,8 +57,11 @@ jobs:
             echo 'Android app Gradle file was not generated.' >&2
             exit 1
           fi
-          sed -i '/<application/i\\    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29" />' android/app/src/main/AndroidManifest.xml
+          sed -i '/<application/i\    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29" />' android/app/src/main/AndroidManifest.xml
           grep -n 'minSdk' android/app/build.gradle*
+
+      - name: Install SHAHAB STUDIO dependencies
+        run: flutter pub get
 
       - name: Analyze SHAHAB STUDIO only
         run: flutter analyze --no-fatal-infos
