@@ -49,6 +49,11 @@ void main() {
       (await SharedPreferences.getInstance()).getString('chaysa_visitor_name'),
       'شهاب',
     );
+
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pump(const Duration(milliseconds: 1200));
+    await tester.pumpAndSettle();
+    expect(find.text('چه اسم زیبایی!'), findsNothing);
   });
 
   testWidgets('shows the saved name on the next visit and fades away',
