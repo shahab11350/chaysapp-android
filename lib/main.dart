@@ -131,8 +131,6 @@ class _ChaysaShellState extends State<ChaysaShell> {
       body: Column(
         children: [
           const ChaysaHeader(),
-          const SizedBox(height: 2),
-          const ChaysaWebsiteEntryButton(),
           Expanded(
             child: LayoutBuilder(
               builder: (context, constraints) => SingleChildScrollView(
@@ -414,28 +412,34 @@ class ChaysaHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      bottom: false,
-      child: ClipPath(
-        clipper: _HeaderCurveClipper(),
-        child: Container(
-          width: double.infinity,
-          height: 224,
-          color: burgundy,
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 30),
-          child: Center(
-            child: Padding(
-              padding: const EdgeInsets.only(top: 28),
-              child: Image.asset(
-                'assets/chaysa_logo.png',
-                width: 260,
-                height: 132,
-                fit: BoxFit.contain,
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        SafeArea(
+          bottom: false,
+          child: ClipPath(
+            clipper: _HeaderCurveClipper(),
+            child: Container(
+              width: double.infinity,
+              height: 224,
+              color: burgundy,
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 30),
+              child: Center(
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 28),
+                  child: Image.asset(
+                    'assets/chaysa_logo.png',
+                    width: 260,
+                    height: 132,
+                    fit: BoxFit.contain,
+                  ),
+                ),
               ),
             ),
           ),
         ),
-      ),
+        const ChaysaWebsiteEntryButton(),
+      ],
     );
   }
 }
