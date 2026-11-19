@@ -45,6 +45,7 @@ jobs:
         run: |
           mkdir -p test
           cat > test/widget_test.dart <<'EOF'
+          import 'package:flutter/material.dart';
           import 'package:flutter_test/flutter_test.dart';
           import 'package:btapp/main.dart';
 
