@@ -449,14 +449,13 @@ class ChaysaHeader extends StatelessWidget {
             ),
           ),
         ),
-        const ChaysaWebsiteEntryButton(),
       ],
     );
   }
 }
 
-/// Website entry control sits below the curved header so it does not
-/// compete with the centered logo. It remains intentionally inactive.
+/// Compact gold website-entry control inside the upper-left of the header.
+/// It remains intentionally inactive until explicitly authorized.
 class ChaysaWebsiteEntryButton extends StatelessWidget {
   const ChaysaWebsiteEntryButton({super.key});
 
