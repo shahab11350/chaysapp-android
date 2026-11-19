@@ -59,20 +59,28 @@ void main() {
     expect(find.text('ساخت محتوای جدید'), findsOneWidget);
     expect(find.text('عنوان محتوا'), findsOneWidget);
 
+    final editorScroll = find.ancestor(
+      of: find.text('ساخت محتوای جدید'),
+      matching: find.byType(Scrollable),
+    ).first;
+
     await tester.scrollUntilVisible(
       find.text('پیش‌نمایش محتوا'),
       300,
+      scrollable: editorScroll,
     );
     expect(find.text('پیش‌نمایش محتوا'), findsOneWidget);
     await tester.scrollUntilVisible(
       find.text('آماده‌سازی و اشتراک‌گذاری دستی'),
       250,
+      scrollable: editorScroll,
     );
     expect(find.text('آماده‌سازی و اشتراک‌گذاری دستی'), findsOneWidget);
 
     await tester.scrollUntilVisible(
       find.text('ورود به استودیوی طراحی و خروجی گرافیکی'),
       250,
+      scrollable: editorScroll,
     );
     await tester.tap(find.text('ورود به استودیوی طراحی و خروجی گرافیکی'));
     await pumpWithStorageIo(tester);
@@ -84,6 +92,7 @@ void main() {
     await tester.scrollUntilVisible(
       find.text('مدیریت و فشرده‌سازی ویدئو'),
       250,
+      scrollable: editorScroll,
     );
     await tester.tap(find.text('مدیریت و فشرده‌سازی ویدئو'));
     await tester.pump(const Duration(milliseconds: 500));
