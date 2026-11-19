@@ -46,17 +46,12 @@ jobs:
           mkdir -p test
           cat > test/widget_test.dart <<'EOF'
           import 'package:flutter_test/flutter_test.dart';
-          import 'package:shared_preferences/shared_preferences.dart';
           import 'package:btapp/main.dart';
 
           void main() {
             TestWidgetsFlutterBinding.ensureInitialized();
 
-            setUp(() {
-              SharedPreferences.setMockInitialValues({});
-            });
-
-            testWidgets('four quick links and functional admin editor are available without PIN', (tester) async {
+            testWidgets('five quick links include the website admin page', (tester) async {
               await tester.pumpWidget(const BTapp());
               await tester.pumpAndSettle();
 
@@ -64,22 +59,14 @@ jobs:
               expect(find.text('پنل سفارش'), findsOneWidget);
               expect(find.text('ربات تلگرام'), findsOneWidget);
               expect(find.text('ربات روبیکا'), findsOneWidget);
-
-              await tester.tap(find.byTooltip('مدیریت'));
-              await tester.pumpAndSettle();
-
-              expect(find.text('پنل مدیریت BTapp'), findsOneWidget);
-              expect(find.text('مدیریت چهار دکمه اصلی'), findsOneWidget);
-              expect(find.text('تعریف رمز مدیر'), findsNothing);
-              expect(find.text('ذخیره تغییرات'), findsOneWidget);
-              expect(find.text('بازگردانی لینک‌های اولیه'), findsOneWidget);
-              expect(find.byType(TextFormField), findsNWidgets(8));
-
-              await tester.enterText(find.byType(TextFormField).first, 'سایت آزمایشی');
-              await tester.tap(find.text('ذخیره تغییرات'));
-              await tester.pumpAndSettle();
-
-              expect(find.text('سایت آزمایشی'), findsOneWidget);
+              expect(find.text('پنل مدیریت'), findsOneWidget);
+              expect(defaultLinks, hasLength(5));
+              expect(
+                defaultLinks[4].url,
+                'https://chaysa.up.railway.app/admin.html?utm_source=chatgpt.com',
+              );
+              expect(find.text('پنل مدیریت BTapp'), findsNothing);
+              expect(find.byTooltip('مدیریت'), findsNothing);
             });
           }
           EOF
