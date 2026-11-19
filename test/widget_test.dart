@@ -40,6 +40,8 @@ void main() {
       find.byKey(const Key('visitor-name-field')),
       'شهاب',
     );
+    await tester.ensureVisible(find.byKey(const Key('save-visitor-name')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('save-visitor-name')));
     await tester.pumpAndSettle();
 
