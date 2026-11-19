@@ -76,14 +76,24 @@ class ContentItem {
     );
   }
 
-  ContentItem copyWith({Map<String, PublicationRecord>? publications, String? compressedMediaPath, int? originalSizeBytes, int? compressedSizeBytes}) =>
+  ContentItem copyWith({
+    String? title,
+    String? body,
+    String? description,
+    String? hashtags,
+    String? link,
+    Map<String, PublicationRecord>? publications,
+    String? compressedMediaPath,
+    int? originalSizeBytes,
+    int? compressedSizeBytes,
+  }) =>
       ContentItem(
         id: id,
-        title: title,
-        body: body,
-        description: description,
-        hashtags: hashtags,
-        link: link,
+        title: title ?? this.title,
+        body: body ?? this.body,
+        description: description ?? this.description,
+        hashtags: hashtags ?? this.hashtags,
+        link: link ?? this.link,
         createdAt: createdAt,
         mediaPath: mediaPath,
         mediaName: mediaName,
