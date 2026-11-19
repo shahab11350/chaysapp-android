@@ -43,7 +43,9 @@ void main() {
     await tester.ensureVisible(find.byKey(const Key('save-visitor-name')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('save-visitor-name')));
-    await tester.pumpAndSettle();
+    // Flush the async preference write and start the thank-you timer without
+    // pumpAndSettle, which cannot advance a delayed timer.
+    await tester.pump();
 
     expect(find.text('چه اسم زیبایی!'), findsOneWidget);
     expect(find.text('ممنون شهاب جان'), findsOneWidget);
@@ -54,7 +56,7 @@ void main() {
 
     await tester.pump(const Duration(seconds: 3));
     await tester.pump(const Duration(milliseconds: 1200));
-    await tester.pumpAndSettle();
+    await tester.pump();
     expect(find.text('چه اسم زیبایی!'), findsNothing);
   });
 
