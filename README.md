@@ -25,3 +25,7 @@ This is source-level and build-manifest isolation. The APK build and merged-mani
 GitHub Actions analyzes the source, runs widget tests, builds an ARM64 release APK, verifies its signature, and uploads the APK as a short-lived workflow artifact.
 
 A temporary debug signing key is not suitable for stable in-place updates. Persistent signing configuration must be verified before distributing updates to existing installations.
+
+
+## Website entry button
+A gold “ورود به سایت چایسا” control is present at the top-right of the shared header and is intentionally disabled. Its approved destination is `https://chaysa.up.railway.app/`, but no browser launch or network activity is possible until the owner explicitly authorizes activation. Future pages should reuse the shared `ChaysaHeader` widget.
