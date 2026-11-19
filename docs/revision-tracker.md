@@ -126,7 +126,7 @@
 
 
 ## Website button visual refinement — 2026-11-19
-- [x] Moved the gold “ورود به سایت چایسا” control out of the burgundy logo header and below its curved lower edge, aligned to the upper-right of the cream page area.
+- [x] Moved the gold “ورود به سایت چایسا” control out of the burgundy logo area and below its curved lower edge, aligned to the upper-right of the cream page area; kept it inside the reusable ChaysaHeader component for future pages.
 - [x] Changed the control to a stretched capsule with a subtly bowed lower edge echoing the header curve; retained the approved gold color and label.
 - [x] Kept the control disabled (onPressed: null); no browser launch, network permission, or background connection was added.
 - [x] Added a stable widget key and assertions for placement, width, color, and inactive state.
