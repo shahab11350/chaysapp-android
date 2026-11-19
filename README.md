@@ -3,16 +3,16 @@
 Minimal offline Flutter shell for the CHAYSA app.
 
 ## Current stage
-
 The app intentionally contains only:
-- The CHAYSA branded app bar and approved logo asset
-- The existing cream and forest-green visual theme
-- An otherwise empty screen
+- The approved CHAYSA logo asset, centered in a deep burgundy header
+- A curved lower edge on the header
+- An otherwise empty warm-cream screen
+
+The logo artwork is reused from `assets/chaysa_logo.png`; it is not redrawn. No separate app title, number, or decorative top rule is displayed.
 
 All product data, pages, forms, links, embedded media, and interactive features have been removed.
 
 ## Network isolation
-
 - No CHAYSA website domain, API, or website route is referenced by the app.
 - No external question-submission service, Suno embed, or Telegram link remains.
 - Network, browser, and persistent-storage packages are not app dependencies.
@@ -22,7 +22,6 @@ All product data, pages, forms, links, embedded media, and interactive features 
 This is source-level and build-manifest isolation. The APK build and merged-manifest checks must pass before this stage can be considered build-verified. Physical device testing is still required.
 
 ## Build and device verification
-
 GitHub Actions analyzes the source, runs widget tests, builds an ARM64 release APK, verifies its signature, and uploads the APK as a short-lived workflow artifact.
 
 A temporary debug signing key is not suitable for stable in-place updates. Persistent signing configuration must be verified before distributing updates to existing installations.
