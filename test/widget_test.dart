@@ -21,14 +21,25 @@ void main() {
     expect(find.byKey(const Key('dismiss-welcome')), findsOneWidget);
     expect(find.byType(Image), findsNWidgets(2));
 
-    final websiteButton = tester.widget<ElevatedButton>(
-      find.widgetWithText(ElevatedButton, 'ورود به سایت چایسا'),
-    );
+    final websiteButtonFinder = find.byKey(const Key('website-entry-button'));
+    final websiteButton = tester.widget<ElevatedButton>(websiteButtonFinder);
     expect(websiteButton.onPressed, isNull);
     expect(
       websiteButton.style?.backgroundColor?.resolve(<WidgetState>{}),
       chaysaGold,
     );
+    expect(
+      find.descendant(
+        of: find.byType(ChaysaHeader),
+        matching: find.text('ورود به سایت چایسا'),
+      ),
+      findsNothing,
+    );
+    expect(
+      tester.getTopLeft(websiteButtonFinder).dy,
+      greaterThan(tester.getBottomRight(find.byType(ChaysaHeader)).dy - 1),
+    );
+    expect(tester.getSize(websiteButtonFinder).width, 204);
   });
 
   testWidgets('stores an entered name and shows the thank-you message',
