@@ -4,6 +4,8 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:ffmpeg_kit_flutter_new_video/ffmpeg_kit.dart';
+import 'package:ffmpeg_kit_flutter_new_video/return_code.dart';
 import 'package:gal/gal.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
@@ -493,6 +495,21 @@ class _DesignStudioScreenState extends State<DesignStudioScreen> {
             for (final template in ['پوستر متنی','متن و عکس','استوری','کاور ویدئو'])
               ActionChip(label: Text(template), onPressed: () => _applyBuiltinTemplate(template)),
           ]),
+          if (selected != null && selected.imagePath != null) ...[
+            Text('تنظیم قاب و برش تصویر', style: Theme.of(context).textTheme.titleSmall),
+            DropdownButtonFormField<BoxFit>(
+              initialValue: selected.fit,
+              decoration: const InputDecoration(labelText: 'نحوه قرارگیری تصویر'),
+              items: const [
+                DropdownMenuItem(value: BoxFit.cover, child: Text('پرکردن قاب با برش')),
+                DropdownMenuItem(value: BoxFit.contain, child: Text('نمایش کامل تصویر')),
+                DropdownMenuItem(value: BoxFit.fill, child: Text('کشیدن تا پرشدن قاب')),
+                DropdownMenuItem(value: BoxFit.fitWidth, child: Text('تناسب با عرض')),
+                DropdownMenuItem(value: BoxFit.fitHeight, child: Text('تناسب با ارتفاع')),
+              ],
+              onChanged: (value) => setState(() => selected.fit = value ?? BoxFit.cover),
+            ),
+          ],
           const Divider(height: 28),
           Text('لایه‌ها', style: Theme.of(context).textTheme.titleMedium),
           if (_layers.isEmpty) const Text('هنوز لایه‌ای اضافه نشده است.'),
@@ -616,7 +633,7 @@ class _DesignStudioScreenState extends State<DesignStudioScreen> {
           ),
           alignment: Alignment.center,
           child: layer.imagePath != null
-              ? Image.file(File(layer.imagePath!), fit: BoxFit.cover, width: double.infinity, height: double.infinity)
+              ? Image.file(File(layer.imagePath!), fit: layer.fit, width: double.infinity, height: double.infinity)
               : Text(layer.text, textAlign: layer.alignment, textDirection: TextDirection.rtl,
                   style: TextStyle(fontFamily: layer.fontFamily, fontSize: layer.fontSize,
                     fontWeight: layer.bold ? FontWeight.bold : FontWeight.normal,
@@ -631,6 +648,7 @@ class _DesignStudioScreenState extends State<DesignStudioScreen> {
 class _DesignLayer {
   _DesignLayer({
     required this.id, this.text = '', this.imagePath,
+    this.fit = BoxFit.cover,
     required this.x, required this.y, required this.width, required this.height,
     required this.fontSize, required this.color, this.bold = false,
     this.fontFamily = 'sans-serif', this.alignment = TextAlign.center,
@@ -639,6 +657,7 @@ class _DesignLayer {
   final String id;
   String text;
   String? imagePath;
+  BoxFit fit;
   double x, y, width, height, fontSize;
   Color color;
   bool bold;
@@ -648,7 +667,7 @@ class _DesignLayer {
   Color? textBackground;
 
   Map<String, Object?> toJson() => {
-    'id': id, 'text': text, 'imagePath': imagePath, 'x': x, 'y': y,
+    'id': id, 'text': text, 'imagePath': imagePath, 'fit': fit.name, 'x': x, 'y': y,
     'width': width, 'height': height, 'fontSize': fontSize,
     'color': color.value, 'bold': bold, 'fontFamily': fontFamily, 'alignment': alignment.name, 'lineSpacing': lineSpacing, 'textBackground': textBackground?.value,
   };
@@ -657,6 +676,7 @@ class _DesignLayer {
     id: json['id'] as String? ?? DateTime.now().microsecondsSinceEpoch.toString(),
     text: json['text'] as String? ?? '',
     imagePath: json['imagePath'] as String?,
+    fit: BoxFit.values.firstWhere((value) => value.name == json['fit'], orElse: () => BoxFit.cover),
     x: (json['x'] as num?)?.toDouble() ?? .1,
     y: (json['y'] as num?)?.toDouble() ?? .2,
     width: (json['width'] as num?)?.toDouble() ?? .8,
