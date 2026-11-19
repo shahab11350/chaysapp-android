@@ -170,3 +170,13 @@
 - [ ] Run Flutter analysis and all widget tests.
 - [ ] Build a fresh ARM64 APK; verify the packaged APK still has no INTERNET or ACCESS_NETWORK_STATE permission and its signature is valid.
 - [ ] Provide the APK for physical installation and user verification. This is not a production release; no merge to main or production deployment is authorized.
+
+
+## Clock/calendar compact sizing to resolve welcome-card overflow — 2026-11-19
+- [x] Inspected failed Actions run 44580854779 and its Flutter test logs: the welcome-card layout overflowed vertically by 47 px; dependent registration/thank-you/returning-card tests failed as a consequence.
+- [x] Reduced the circular clock/calendar diameter from 252 px to 200 px to recover vertical space for the approved welcome cards.
+- [x] Scaled the title, Jalali date, digital time, millisecond digits, internal padding, and vertical gaps proportionally; preserved the burgundy face, gold border, English digits, Tehran time calculation, 100 ms refresh, and clock placement.
+- [x] Added a widget assertion for the new 200 × 200 clock dimensions.
+- [ ] Run Flutter analysis and all widget tests; confirm the overflow and centering assertions pass.
+- [ ] Build a fresh ARM64 APK and verify no INTERNET or ACCESS_NETWORK_STATE permissions and a valid APK signature.
+- [ ] Provide the verified APK for physical installation and user testing. No merge to main or production deployment is authorized.
