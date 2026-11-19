@@ -32,3 +32,11 @@
 - Keep APK size modest; prefer optimized/vector or compressed assets and lazy loading.
 - Do not expose administrative panels or credentials in the customer app.
 - Product checkout continues on the website when the customer taps “تکمیل سفارش”.
+
+## Requested changes — independent app palette (2026-11-19)
+- [x] Replace the app's green primary palette with burgundy and gold while keeping the website palette unchanged.
+- [x] Apply burgundy `#701D38` as the app primary color, gold `#C9A34A` as the secondary/accent color, and warm cream `#FFF8EF` as the app background.
+- [x] Replace the pale green product-category avatar tint with a pale rose tint.
+- [x] Preserve the approved CHAYSA logo artwork and all business logic, product data, URLs, and ordering behavior.
+- [ ] Run Flutter analysis and widget tests on this branch.
+- [ ] Build a test APK and verify installation and visual appearance on a physical Android device.
