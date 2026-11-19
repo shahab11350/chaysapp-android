@@ -123,3 +123,13 @@
 - [!] Persistent Android release-signing secrets were not configured. This APK was signed with a temporary debug key. It is suitable for installation and functional testing, but must not be treated as a production release or as an update-compatible signed build. A persistent release key must be configured before any public release/update distribution.
 - [ ] Owner to download, install, and physically test this APK on the Android device; await explicit confirmation before the next development stage.
 - [ ] No changes to `main`, production website, or installed production app. The website-entry button remains disabled.
+
+
+## Website button visual refinement — 2026-11-19
+- [x] Moved the gold “ورود به سایت چایسا” control out of the burgundy logo header and below its curved lower edge, aligned to the upper-right of the cream page area.
+- [x] Changed the control to a stretched capsule with a subtly bowed lower edge echoing the header curve; retained the approved gold color and label.
+- [x] Kept the control disabled (onPressed: null); no browser launch, network permission, or background connection was added.
+- [x] Added a stable widget key and assertions for placement, width, color, and inactive state.
+- [ ] Run Flutter analysis and all widget tests on this commit.
+- [ ] Build a fresh ARM64 APK and repeat packaged network-permission and signature checks before asking the owner to install it.
+- [ ] This is a branch-only visual change; no merge to main, production deployment, or activation of the website button is authorized.
