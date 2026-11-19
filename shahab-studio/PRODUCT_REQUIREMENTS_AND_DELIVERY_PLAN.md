@@ -152,3 +152,6 @@ Current candidate commit for the next isolated validation: `961887b04c7199d68942
 
 
 Widget-test correction candidate: commit `55e675f5d549dc3da9476599b871031d63c5fd11` adds a path-provider mock using an isolated temporary directory; it also adds direct sharing of compressed video. This commit is awaiting CI validation.
+
+
+- Run #59 (run ID `44455972342`) again passed static analysis and all six persistence/destination tests, but both widget tests still timed out. The test environment uses fake async and did not advance the real filesystem I/O futures used during app startup/design initialization. The widget harness now uses `tester.runAsync` to allow those I/O operations to complete before pumping the UI. This correction awaits CI validation. APK build was skipped.

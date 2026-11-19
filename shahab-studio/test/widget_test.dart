@@ -5,6 +5,14 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shahab_studio/app/shahab_studio_app.dart';
 
+Future<void> pumpWithStorageIo(WidgetTester tester) async {
+  await tester.runAsync(() async {
+    await Future<void>.delayed(const Duration(milliseconds: 500));
+  });
+  await tester.pump();
+  await tester.pumpAndSettle();
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   const pathProviderChannel = MethodChannel('plugins.flutter.io/path_provider');
@@ -32,7 +40,7 @@ void main() {
 
   testWidgets('studio shell opens with the dashboard', (tester) async {
     await tester.pumpWidget(const ShahabStudioApp());
-    await tester.pumpAndSettle();
+    await pumpWithStorageIo(tester);
 
     expect(find.text('SHAHAB STUDIO'), findsOneWidget);
     expect(find.text('فضای کاری شما'), findsOneWidget);
@@ -68,7 +76,7 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     await tester.tap(find.text('ورود به استودیوی طراحی و خروجی گرافیکی'));
-    await tester.pumpAndSettle();
+    await pumpWithStorageIo(tester);
     expect(find.text('استودیوی طراحی'), findsOneWidget);
     expect(find.text('خروجی تصویر'), findsOneWidget);
     await tester.pageBack();
