@@ -76,6 +76,7 @@
 - [x] After saving a name, show “چه اسم زیبایی! / ممنون [نام] جان” and the approved supporting line.
 - [x] On later visits, show “[نام] عزیز! / خوش برگشتی به چایسا / امیدواریم اینجا انتخاب خوبی داشته باشی.”
 - [x] Keep the returning greeting visible for 5 seconds, then fade it over 1.2 seconds. The post-registration thank-you card uses a short 3-second hold and the same fade.
-- [ ] Run Flutter analyze and all widget tests.
+- [x] Run Flutter analyze and all 5 widget tests successfully on GitHub Actions.
 - [ ] Build an ARM64 APK; verify the final packaged APK has no INTERNET or ACCESS_NETWORK_STATE permissions and has a valid signature.
+- [x] Diagnose the remaining APK build failure: the workflow copied a clean v2 Android project into an existing Android directory, leaving the checked-out legacy project at the root. Update the workflow to remove the old directory before copying the generated v2 project, then verify the expected root files.
 - [ ] Deliver the APK for physical testing. No production or main-branch changes are authorized.
