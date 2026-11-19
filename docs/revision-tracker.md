@@ -222,3 +222,15 @@
 - [ ] Owner reports that the «ثبت اسم» (name registration) button is not accessible on the physical device. Treat this as a blocking usability defect: inspect the actual welcome-card layout and available viewport, then ensure the registration action is visible and reachable without changing the approved name-storage behavior.
 - [ ] Do not start CHAYSA kindness-wheel implementation until these physical-test findings are addressed and a corrected APK is built and physically verified by the owner.
 - [ ] No code change, merge to main, production deployment, or business-logic change is authorized by recording these findings.
+
+
+## CHAYSA kindness wheel — first interactive prototype — 2026-11-19
+- [x] Owner clarified that “انجام شود” authorizes building the game prototype and running its initial tests in this conversation; it does not authorize production release or merging to main.
+- [x] Selected `flutter_fortune_wheel` version `1.3.2`, MIT-licensed, compatible with the app's Dart SDK constraint (`>=3.4.0 <4.0.0`); the package supports custom sector styling and disabling drag gestures.
+- [x] Added an eight-sector equal-slice wheel using temporary neutral section labels (بخش ۱ تا بخش ۸); actual prize names, reward funding, odds, and winner rules remain undefined and are not implied by this prototype.
+- [x] Placed the existing official CHAYSA logo asset over the wheel center; tapping the logo starts the wheel animation. Drag-based spinning is disabled so the logo is the start control.
+- [x] Applied the approved burgundy background to the game page and retained a porcelain-white wheel face with gold edging as a first-pass adaptation of the approved saucer schematic.
+- [ ] Run Flutter analysis and all widget tests; verify the package API, animation, center tap, and all eight sectors in CI.
+- [ ] Build an ARM64 test APK only after CI passes; verify packaged network permissions and APK signature.
+- [ ] Initial prototype only: no actual prizes, probability policy, eligibility rules, charity accounting, backend, network access, or production release. No changes to main or production.
+- [ ] Physical appearance and touch behavior remain pending owner review on a device.
