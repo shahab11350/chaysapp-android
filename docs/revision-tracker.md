@@ -91,3 +91,11 @@
 - [x] Verified the updated test file was committed on `maintenance/disconnect-app-from-store-website-2026-11-19` at commit `f8d7f67ba19533611c17922c44622eea3f179828`.
 - [ ] Re-run workflow `44563438038` is in progress; await its completed result before declaring the test fix successful or proceeding to APK packaging.
 - [ ] No APK has yet been built or delivered. Final APK permission and signature checks remain mandatory. No changes to `main` or production.
+
+
+## Diagnostic workflow shell correction — 2026-11-19
+- [x] Inspected failed diagnostic run `44563798244` logs. The workflow stopped with exit code 2 because the diagnostic shell script had over-escaped parentheses in a `find` expression; this was a workflow-script syntax error, not an app-source or Android embedding finding.
+- [x] Replaced the fragile `find` expression with a piped filename filter and simplified legacy-API grep patterns to avoid shell escaping errors.
+- [x] Fetched the workflow file again and verified the corrected diagnostic commands are present on the isolated maintenance branch.
+- [ ] Await a fresh Actions run on commit `644693cb288bfca018a2fbddc23b340767a761d8` to obtain the actual legacy-embedding diagnostic output and continue root-cause analysis.
+- [ ] APK has not been built; permission and signature verification have not run. Production and `main` remain untouched.
