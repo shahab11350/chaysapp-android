@@ -39,6 +39,19 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Cache Gradle dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: shahab-studio-gradle-${{ runner.os }}-${{ hashFiles('shahab-studio/**/build.gradle*', 'shahab-studio/**/settings.gradle*', 'shahab-studio/pubspec.lock') }}
+          restore-keys: |
+            shahab-studio-gradle-${{ runner.os }}-
+
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
@@ -70,6 +83,12 @@ jobs:
 
       - name: Analyze SHAHAB STUDIO only
         run: flutter analyze --no-fatal-infos
+
+      - name: Preinstall Android NDK before emulator startup
+        run: sdkmanager --install "ndk;28.2.13676358"
+
+      - name: Warm up Android Gradle build before emulator startup
+        run: flutter build apk --debug
 
       - name: Verify Android storage and FFmpeg runtime on emulator
         uses: reactivecircus/android-emulator-runner@v2
