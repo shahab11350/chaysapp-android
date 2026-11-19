@@ -24,8 +24,8 @@ void main() {
     testDirectory = await Directory.systemTemp.createTemp('shahab_widget_test_');
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(pathProviderChannel, (call) async {
-      if (call.method == 'getApplicationSupportDirectory' ||
-          call.method == 'getApplicationDocumentsDirectory') {
+      if (call.method == 'getApplicationSupportPath' ||
+          call.method == 'getApplicationDocumentsPath') {
         return testDirectory.path;
       }
       return null;
