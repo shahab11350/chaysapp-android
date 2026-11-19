@@ -180,3 +180,10 @@
 - [ ] Run Flutter analysis and all widget tests; confirm the overflow and centering assertions pass.
 - [ ] Build a fresh ARM64 APK and verify no INTERNET or ACCESS_NETWORK_STATE permissions and a valid APK signature.
 - [ ] Provide the verified APK for physical installation and user testing. No merge to main or production deployment is authorized.
+
+## Welcome-card compact-screen overflow correction — 2026-11-19
+- [x] Reproduced the latest Actions failure on the isolated maintenance branch: the welcome card's natural height exceeded the available area below the 200 px clock on the workflow's compact test viewport, causing a 47 px RenderFlex overflow and hiding the registration/thank-you content.
+- [x] Replaced the fixed-height-constrained card placement with a centered scale-down fit. The card retains its approved content, dimensions, typography and behavior when space is sufficient, and scales proportionally only when the available viewport is too small; horizontal centering and vertical centering below the clock are retained.
+- [ ] Re-run Flutter analysis and all widget tests; confirm no layout overflow and all welcome-card interactions pass.
+- [ ] Build a fresh ARM64 APK; verify packaged network permissions and APK signature.
+- [ ] Deliver the verified APK for physical device testing. No changes to main or production.
