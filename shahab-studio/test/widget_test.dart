@@ -59,15 +59,29 @@ void main() {
     expect(find.text('ساخت محتوای جدید'), findsOneWidget);
     expect(find.text('عنوان محتوا'), findsOneWidget);
 
-    await tester.ensureVisible(find.text('پیش‌نمایش محتوا'));
-    await tester.pump(const Duration(milliseconds: 300));
+    final editorScrollable = find.descendant(
+      of: find.byType(Form),
+      matching: find.byType(Scrollable),
+    );
+    expect(editorScrollable, findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('پیش‌نمایش محتوا'),
+      400,
+      scrollable: editorScrollable,
+    );
     expect(find.text('پیش‌نمایش محتوا'), findsOneWidget);
-    await tester.ensureVisible(find.text('آماده‌سازی و اشتراک‌گذاری دستی'));
-    await tester.pump(const Duration(milliseconds: 300));
+    await tester.scrollUntilVisible(
+      find.text('آماده‌سازی و اشتراک‌گذاری دستی'),
+      400,
+      scrollable: editorScrollable,
+    );
     expect(find.text('آماده‌سازی و اشتراک‌گذاری دستی'), findsOneWidget);
 
-    await tester.ensureVisible(find.text('ورود به استودیوی طراحی و خروجی گرافیکی'));
-    await tester.pump(const Duration(milliseconds: 300));
+    await tester.scrollUntilVisible(
+      find.text('ورود به استودیوی طراحی و خروجی گرافیکی'),
+      400,
+      scrollable: editorScrollable,
+    );
     await tester.tap(find.text('ورود به استودیوی طراحی و خروجی گرافیکی'));
     await pumpWithStorageIo(tester);
     expect(find.text('استودیوی طراحی'), findsOneWidget);
@@ -75,8 +89,11 @@ void main() {
     await tester.pageBack();
     await tester.pump(const Duration(milliseconds: 500));
 
-    await tester.ensureVisible(find.text('مدیریت و فشرده‌سازی ویدئو'));
-    await tester.pump(const Duration(milliseconds: 300));
+    await tester.scrollUntilVisible(
+      find.text('مدیریت و فشرده‌سازی ویدئو'),
+      400,
+      scrollable: editorScrollable,
+    );
     await tester.tap(find.text('مدیریت و فشرده‌سازی ویدئو'));
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('انتخاب چند ویدئو از گالری'), findsOneWidget);
