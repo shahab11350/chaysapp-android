@@ -38,6 +38,44 @@ jobs:
           test -f "$GITHUB_WORKSPACE/android/app/src/main/AndroidManifest.xml"
           test -f "$GITHUB_WORKSPACE/android/app/src/main/kotlin/com/chaysa/chaysapp/MainActivity.kt"
 
+      - name: Ensure Android v2 embedding metadata
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+
+          manifest = Path("android/app/src/main/AndroidManifest.xml")
+          android = "{http://schemas.android.com/apk/res/android}"
+          tree = ET.parse(manifest)
+          root = tree.getroot()
+          application = root.find("application")
+          if application is None:
+              raise SystemExit("Generated Android manifest has no application element.")
+          if application.get(android + "name") == "io.flutter.app.FlutterApplication":
+              application.set(android + "name", "${applicationName}")
+          metadata = next(
+              (node for node in application.findall("meta-data")
+               if node.get(android + "name") == "flutterEmbedding"),
+              None,
+          )
+          if metadata is None:
+              metadata = ET.SubElement(application, "meta-data")
+              metadata.set(android + "name", "flutterEmbedding")
+          metadata.set(android + "value", "2")
+          tree.write(manifest, encoding="utf-8", xml_declaration=True)
+
+          verified = ET.parse(manifest).getroot()
+          app = verified.find("application")
+          version = next(
+              (node.get(android + "value") for node in app.findall("meta-data")
+               if node.get(android + "name") == "flutterEmbedding"),
+              None,
+          )
+          if version != "2":
+              raise SystemExit("Android v2 embedding metadata verification failed.")
+          print("Verified Android v2 embedding metadata.")
+          PY
+
       - name: Remove and verify Android network permissions
         run: |
           python3 - <<'PY'
