@@ -133,3 +133,11 @@
 - [ ] Run Flutter analysis and all widget tests on this commit.
 - [ ] Build a fresh ARM64 APK and repeat packaged network-permission and signature checks before asking the owner to install it.
 - [ ] This is a branch-only visual change; no merge to main, production deployment, or activation of the website button is authorized.
+
+
+## Widget-test selector correction — 2026-11-19
+- [x] Investigated failed workflow run `44568353895`: Flutter analysis passed; 3 widget tests passed and 2 failed because the tests selected `find.byType(ClipPath)` while the UI correctly contains two separate clipped shapes (the header curve and the curved website button). The failures were ambiguous test selectors, not evidence of a runtime layout defect.
+- [x] Added stable key `header-curve` to the header ClipPath and updated both affected assertions to target that exact header element.
+- [x] Code commit: `33d105d9684c5b02c54c1500ca32df8cb9c6fdfc`; test commit: `6e2aeb8e7182501ae38c1cf1c0bfc883e76824d0`.
+- [ ] Re-run Flutter analysis, all widget tests, APK build, packaged network-permission check, and signature verification on the corrected head before treating the change as verified.
+- [ ] No merge to `main`, production deployment, or activation of the website button.
