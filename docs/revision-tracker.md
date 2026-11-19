@@ -79,5 +79,6 @@
 - [x] Run Flutter analyze and all 5 widget tests successfully on GitHub Actions.
 - [ ] Build an ARM64 APK; verify the final packaged APK has no INTERNET or ACCESS_NETWORK_STATE permissions and has a valid signature.
 - [x] Diagnose and fix the Android platform copy issue by removing the checked-out platform before copying the generated v2 project.
-- [x] Investigate the persistent embedding error in Flutter 3.50: the generated app manifest must explicitly contain `<meta-data android:name="flutterEmbedding" android:value="2"/>`. The workflow now inserts and verifies this metadata and replaces the legacy FlutterApplication name if present.
+- [x] Add a workflow check that inserts and verifies Android v2 embedding metadata in the generated app manifest.
+- [ ] APK build remains blocked: the latest two workflow runs still terminate with `Build failed due to use of deleted Android v1 embedding.` Although Dart analysis and all widget tests pass and the generated manifest metadata check passes, the APK build has not passed. The precise remaining v1-embedding reference has not yet been isolated; no APK artifact was produced. Do not claim the app is build-ready or proceed to physical testing until the source of this failure is identified and the APK passes packaged-permission and signature verification.
 - [ ] Deliver the APK for physical testing. No production or main-branch changes are authorized.
