@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() => runApp(const ChaysaApp());
 
@@ -6,6 +7,9 @@ const burgundy = Color(0xFF65091C);
 const paper = Color(0xFFFFF1D5);
 const chaysaGold = Color(0xFFD8A94E);
 const chaysaWebsiteUrl = 'https://chaysa.up.railway.app/';
+
+const _visitorNameKey = 'chaysa_visitor_name';
+const _welcomeDismissedKey = 'chaysa_welcome_dismissed';
 
 class ChaysaApp extends StatelessWidget {
   const ChaysaApp({super.key});
@@ -29,17 +33,364 @@ class ChaysaApp extends StatelessWidget {
   }
 }
 
-class ChaysaShell extends StatelessWidget {
+class ChaysaShell extends StatefulWidget {
   const ChaysaShell({super.key});
 
   @override
+  State<ChaysaShell> createState() => _ChaysaShellState();
+}
+
+class _ChaysaShellState extends State<ChaysaShell> {
+  final TextEditingController _nameController = TextEditingController();
+
+  bool _preferencesLoaded = false;
+  bool _showFirstWelcome = false;
+  bool _showThankYou = false;
+  bool _showReturningWelcome = false;
+  bool _cardVisible = true;
+  String? _visitorName;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadVisitorPreferences();
+  }
+
+  Future<void> _loadVisitorPreferences() async {
+    final preferences = await SharedPreferences.getInstance();
+    final savedName = preferences.getString(_visitorNameKey)?.trim();
+    final dismissed = preferences.getBool(_welcomeDismissedKey) ?? false;
+
+    if (!mounted) return;
+    setState(() {
+      _visitorName = savedName == null || savedName.isEmpty ? null : savedName;
+      _showReturningWelcome = _visitorName != null;
+      _showFirstWelcome = _visitorName == null && !dismissed;
+      _preferencesLoaded = true;
+    });
+
+    if (_showReturningWelcome) {
+      _fadeReturningWelcome();
+    }
+  }
+
+  Future<void> _saveVisitorName() async {
+    final name = _nameController.text.trim();
+    if (name.isEmpty) return;
+
+    final preferences = await SharedPreferences.getInstance();
+    await preferences.setString(_visitorNameKey, name);
+    if (!mounted) return;
+
+    setState(() {
+      _visitorName = name;
+      _showFirstWelcome = false;
+      _showThankYou = true;
+      _cardVisible = true;
+    });
+    _fadeThankYou();
+  }
+
+  Future<void> _dismissFirstWelcome() async {
+    final preferences = await SharedPreferences.getInstance();
+    await preferences.setBool(_welcomeDismissedKey, true);
+    if (!mounted) return;
+    setState(() => _showFirstWelcome = false);
+  }
+
+  Future<void> _fadeThankYou() async {
+    await Future<void>.delayed(const Duration(seconds: 3));
+    if (!mounted) return;
+    setState(() => _cardVisible = false);
+    await Future<void>.delayed(const Duration(milliseconds: 1200));
+    if (!mounted) return;
+    setState(() => _showThankYou = false);
+  }
+
+  Future<void> _fadeReturningWelcome() async {
+    await Future<void>.delayed(const Duration(seconds: 5));
+    if (!mounted) return;
+    setState(() => _cardVisible = false);
+    await Future<void>.delayed(const Duration(milliseconds: 1200));
+    if (!mounted) return;
+    setState(() => _showReturningWelcome = false);
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final showCard = _showFirstWelcome || _showThankYou || _showReturningWelcome;
+
     return Scaffold(
       backgroundColor: paper,
       body: Column(
         children: [
           const ChaysaHeader(),
-          const Expanded(child: SizedBox.expand()),
+          Expanded(
+            child: Center(
+              child: !_preferencesLoaded
+                  ? const SizedBox.shrink()
+                  : AnimatedOpacity(
+                      opacity: showCard && _cardVisible ? 1 : 0,
+                      duration: const Duration(milliseconds: 1200),
+                      curve: Curves.easeInOut,
+                      child: IgnorePointer(
+                        ignoring: !showCard || !_cardVisible,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 20,
+                            vertical: 24,
+                          ),
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 420),
+                            child: _buildWelcomeCard(),
+                          ),
+                        ),
+                      ),
+                    ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildWelcomeCard() {
+    if (_showFirstWelcome) {
+      return ChaysaWelcomeCard(
+        onClose: _dismissFirstWelcome,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const Text(
+              'دوست عزیز!',
+              textDirection: TextDirection.rtl,
+              textAlign: TextAlign.right,
+              style: TextStyle(
+                color: paper,
+                fontSize: 22,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 7),
+            const Text(
+              'به چایسا اپ خوش آمدی',
+              textDirection: TextDirection.rtl,
+              textAlign: TextAlign.right,
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 19,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: 18),
+            const Text(
+              'اسمت چیه؟',
+              textDirection: TextDirection.rtl,
+              textAlign: TextAlign.right,
+              style: TextStyle(
+                color: paper,
+                fontSize: 17,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: 6),
+            const Text(
+              'اگه دلت خواست این پایین اسمتو بنویس',
+              textDirection: TextDirection.rtl,
+              textAlign: TextAlign.right,
+              style: TextStyle(color: paper, fontSize: 14),
+            ),
+            const SizedBox(height: 14),
+            TextField(
+              key: const Key('visitor-name-field'),
+              controller: _nameController,
+              textDirection: TextDirection.rtl,
+              textAlign: TextAlign.right,
+              textInputAction: TextInputAction.done,
+              onSubmitted: (_) => _saveVisitorName(),
+              decoration: InputDecoration(
+                hintText: 'اسم خودتو بنویس...',
+                hintTextDirection: TextDirection.rtl,
+                filled: true,
+                fillColor: paper,
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 13,
+                ),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(15),
+                  borderSide: BorderSide.none,
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: ElevatedButton(
+                key: const Key('save-visitor-name'),
+                onPressed: _saveVisitorName,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: chaysaGold,
+                  foregroundColor: burgundy,
+                  elevation: 0,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(13),
+                  ),
+                ),
+                child: const Text('ثبت نام'),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    if (_showThankYou) {
+      return ChaysaWelcomeCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const Text(
+              'چه اسم زیبایی!',
+              textDirection: TextDirection.rtl,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: paper,
+                fontSize: 23,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              'ممنون ${_visitorName ?? ''} عزیز',
+              textDirection: TextDirection.rtl,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 19,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: 9),
+            const Text(
+              'خوشحالیم که در چایسا همراه ما هستی.',
+              textDirection: TextDirection.rtl,
+              textAlign: TextAlign.center,
+              style: TextStyle(color: paper, fontSize: 14),
+            ),
+          ],
+        ),
+      );
+    }
+
+    if (_showReturningWelcome) {
+      return ChaysaWelcomeCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              '${_visitorName ?? ''} عزیز!',
+              textDirection: TextDirection.rtl,
+              textAlign: TextAlign.right,
+              style: const TextStyle(
+                color: paper,
+                fontSize: 22,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 9),
+            const Text(
+              'خوش برگشتی به چایسا',
+              textDirection: TextDirection.rtl,
+              textAlign: TextAlign.right,
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 19,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: 8),
+            const Text(
+              'امیدواریم اینجا انتخاب خوبی داشته باشی.',
+              textDirection: TextDirection.rtl,
+              textAlign: TextAlign.right,
+              style: TextStyle(color: paper, fontSize: 14),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return const SizedBox.shrink();
+  }
+}
+
+class ChaysaWelcomeCard extends StatelessWidget {
+  const ChaysaWelcomeCard({
+    required this.child,
+    this.onClose,
+    super.key,
+  });
+
+  final Widget child;
+  final VoidCallback? onClose;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: burgundy,
+        borderRadius: BorderRadius.circular(25),
+        boxShadow: [
+          BoxShadow(
+            color: burgundy.withValues(alpha: 0.16),
+            blurRadius: 22,
+            offset: const Offset(0, 9),
+          ),
+        ],
+      ),
+      padding: const EdgeInsets.fromLTRB(20, 14, 20, 22),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            children: [
+              if (onClose != null)
+                IconButton(
+                  key: const Key('dismiss-welcome'),
+                  tooltip: 'بستن',
+                  onPressed: onClose,
+                  icon: const Icon(Icons.close_rounded),
+                  color: paper,
+                  visualDensity: VisualDensity.compact,
+                )
+              else
+                const SizedBox(width: 44),
+              const Spacer(),
+              Container(
+                width: 76,
+                height: 54,
+                padding: const EdgeInsets.all(5),
+                decoration: BoxDecoration(
+                  color: paper,
+                  borderRadius: BorderRadius.circular(13),
+                ),
+                child: Image.asset(
+                  'assets/chaysa_logo.png',
+                  fit: BoxFit.contain,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 13),
+          child,
         ],
       ),
     );
