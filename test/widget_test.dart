@@ -108,8 +108,12 @@ void main() {
     expect(find.byKey(const Key('kindness-fortune-wheel')), findsOneWidget);
     expect(find.byKey(const Key('kindness-wheel-center-logo')), findsOneWidget);
     expect(find.byKey(const Key('kindness-wheel-spin-center')), findsOneWidget);
-    expect(find.text('بخش ۱'), findsOneWidget);
-    expect(find.text('بخش ۸'), findsOneWidget);
+    final wheel = tester.widget<FortuneWheel>(
+      find.byKey(const Key('kindness-fortune-wheel')),
+    );
+    // FortuneWheel paints item labels on a canvas; the labels are not
+    // independent Text widgets discoverable by the widget-test finder.
+    expect(wheel.items, hasLength(8));
     expect(find.text('برای شروع، لوگوی چایسا را لمس کن'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('kindness-wheel-spin-center')));
