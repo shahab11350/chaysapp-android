@@ -105,7 +105,19 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('kindness-wheel-page')), findsOneWidget);
-    expect(find.text('صفحه بازی چرخ مهربانی'), findsOneWidget);
+    expect(find.byKey(const Key('kindness-fortune-wheel')), findsOneWidget);
+    expect(find.byKey(const Key('kindness-wheel-center-logo')), findsOneWidget);
+    expect(find.byKey(const Key('kindness-wheel-spin-center')), findsOneWidget);
+    expect(find.text('بخش ۱'), findsOneWidget);
+    expect(find.text('بخش ۸'), findsOneWidget);
+    expect(find.text('برای شروع، لوگوی چایسا را لمس کن'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('kindness-wheel-spin-center')));
+    await tester.pump();
+    expect(find.text('چرخ در حال حرکت است...'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pump();
+    expect(find.textContaining('بخش '), findsWidgets);
 
     await tester.pageBack();
     await tester.pumpAndSettle();
