@@ -182,12 +182,12 @@ jobs:
           echo "=== Resolved packages ==="
           flutter pub deps --style=compact
           echo "=== Generated plugin registrant ==="
-          find .dart_tool android -type f \\( -name '*PluginRegistrant*' -o -name 'MainActivity.*' -o -name 'AndroidManifest.xml' \\) -print
+          find .dart_tool android -type f | grep -E 'PluginRegistrant|MainActivity|AndroidManifest' || true
           if [ -f android/app/src/main/kotlin/com/chaysa/chaysapp/MainActivity.kt ]; then
             cat android/app/src/main/kotlin/com/chaysa/chaysapp/MainActivity.kt
           fi
           echo "=== Legacy embedding API references ==="
-          grep -RInE 'io\\.flutter\\.app\\.(FlutterActivity|FlutterApplication|FlutterFragmentActivity)|PluginRegistry\\.Registrar|registerWith\\(.*Registrar' android .dart_tool "$PUB_CACHE/hosted/pub.dev" 2>/dev/null || true
+          grep -RInE 'io[.]flutter[.]app[.](FlutterActivity|FlutterApplication|FlutterFragmentActivity)|PluginRegistry[.]Registrar|registerWith.*Registrar' android .dart_tool "$PUB_CACHE/hosted/pub.dev" 2>/dev/null || true
           echo "=== App manifest ==="
           cat android/app/src/main/AndroidManifest.xml
 
