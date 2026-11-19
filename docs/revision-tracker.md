@@ -47,3 +47,11 @@
 
 - [x] First APK build attempt: Flutter analyze and the shell widget test passed; generated Android manifests were stripped of network permissions. APK packaging failed because the generated Android platform was detected as using the deleted v1 embedding.
 - [ ] Regenerate the Android platform in a clean temporary Flutter project using v2 embedding, then rerun the full APK build and packaged-permission verification.
+
+## Approved visual update — 2026-11-19
+- [x] User approved the burgundy-and-cream shell preview.
+- [x] Remove the unrelated circled number and the thin decorative rule above the logo; use the approved logo asset only.
+- [x] Center the logo in a burgundy header with a curved lower edge; keep the rest of the screen empty and warm cream.
+- [ ] Verify Flutter analyze and widget tests after the visual update.
+- [ ] Build ARM64 APK and verify packaged network permissions and signature.
+- [ ] Provide APK for physical device testing; no next development stage before user confirmation.
