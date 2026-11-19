@@ -3,7 +3,39 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:chaysapp/main.dart';
 
+DateTime _fixedClockTime() => DateTime.utc(2026, 11, 19, 17, 0, 0, 123);
+
+
 void main() {
+
+  test('converts UTC to Tehran civil time independently of device timezone', () {
+    final tehran = chaysaTehranTime(DateTime.utc(2026, 11, 19, 17, 0));
+    expect(tehran.hour, 20);
+    expect(tehran.minute, 30);
+    expect(tehran.day, 19);
+  });
+
+  test('converts Gregorian date to the correct Jalali date', () {
+    expect(gregorianToJalali(2026, 11, 19), <int>[1405, 8, 28]);
+  });
+
+  testWidgets('shows the live Tehran clock and Jalali date in English digits',
+      (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: ChaysaClock(nowUtc: _fixedClockTime),
+        ),
+      ),
+    );
+
+    expect(find.text('CHAYSA CLOCK'), findsOneWidget);
+    expect(find.text('28 / 08 / 1405'), findsOneWidget);
+    expect(find.text('20:30:00'), findsOneWidget);
+    expect(find.text('123'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
   setUp(() {
     SharedPreferences.setMockInitialValues({});
   });
