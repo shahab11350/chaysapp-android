@@ -47,8 +47,18 @@ jobs:
       - name: Generate isolated Android platform project
         run: flutter create --platforms=android --org com.shahab --project-name shahab_studio .
 
-      - name: Install SHAHAB STUDIO dependencies
-        run: flutter pub get
+      - name: Configure Android SDK and legacy gallery permission for media plugins
+        run: |
+          if [ -f android/app/build.gradle.kts ]; then
+            sed -i 's/minSdk = flutter.minSdkVersion/minSdk = 24/' android/app/build.gradle.kts
+          elif [ -f android/app/build.gradle ]; then
+            sed -i 's/minSdkVersion flutter.minSdkVersion/minSdkVersion 24/' android/app/build.gradle
+          else
+            echo 'Android app Gradle file was not generated.' >&2
+            exit 1
+          fi
+          sed -i '/<application/i\\    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29" />' android/app/src/main/AndroidManifest.xml
+          grep -n 'minSdk' android/app/build.gradle*
 
       - name: Analyze SHAHAB STUDIO only
         run: flutter analyze --no-fatal-infos
