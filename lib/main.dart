@@ -313,47 +313,40 @@ class _ChaysaShellState extends State<ChaysaShell> {
           const ChaysaHeader(),
           Expanded(
             child: LayoutBuilder(
-              builder: (context, constraints) => SingleChildScrollView(
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(minHeight: constraints.maxHeight),
-                  child: IntrinsicHeight(
-                  child: Column(
-                    children: [
-                      const Padding(
-                        padding: EdgeInsets.only(top: 12, bottom: 4),
-                        child: ChaysaClock(),
-                      ),
-                      Expanded(
-                        child: Center(
-                          child: !_preferencesLoaded
-                              ? const SizedBox.shrink()
-                              : AnimatedOpacity(
-                                  opacity: showCard && _cardVisible ? 1 : 0,
-                                  duration: const Duration(milliseconds: 1200),
-                                  curve: Curves.easeInOut,
-                                  child: IgnorePointer(
-                                    ignoring: !showCard || !_cardVisible,
-                                    child: Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 20,
-                                      ),
-                                      child: FittedBox(
-                                        fit: BoxFit.scaleDown,
-                                        alignment: Alignment.center,
-                                        child: SizedBox(
-                                          width: 380,
-                                          child: _buildWelcomeCard(),
-                                        ),
-                                      ),
+              builder: (context, constraints) => Column(
+                children: [
+                  const Padding(
+                    padding: EdgeInsets.only(top: 12, bottom: 4),
+                    child: ChaysaClock(),
+                  ),
+                  Expanded(
+                    child: Center(
+                      child: !_preferencesLoaded
+                          ? const SizedBox.shrink()
+                          : AnimatedOpacity(
+                              opacity: showCard && _cardVisible ? 1 : 0,
+                              duration: const Duration(milliseconds: 1200),
+                              curve: Curves.easeInOut,
+                              child: IgnorePointer(
+                                ignoring: !showCard || !_cardVisible,
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 20,
+                                  ),
+                                  child: FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    alignment: Alignment.center,
+                                    child: SizedBox(
+                                      width: 380,
+                                      child: _buildWelcomeCard(),
                                     ),
                                   ),
                                 ),
-                        ),
-                      ),
-                    ],
+                              ),
+                            ),
+                    ),
                   ),
-                ),
-                ),
+                ],
               ),
             ),
           ),
