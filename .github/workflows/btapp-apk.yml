@@ -45,44 +45,27 @@ jobs:
         run: |
           mkdir -p test
           cat > test/widget_test.dart <<'EOF'
-          import 'package:flutter/material.dart';
           import 'package:flutter_test/flutter_test.dart';
           import 'package:btapp/main.dart';
 
-          class FakePinStore implements PinStore {
-            String? pin;
-
-            @override
-            Future<String?> readPin() async => pin;
-
-            @override
-            Future<void> writePin(String value) async {
-              pin = value;
-            }
-          }
-
           void main() {
-            testWidgets('BTapp requires a four-digit PIN on first launch and then shows four destinations', (tester) async {
-              final store = FakePinStore();
-              await tester.pumpWidget(BTapp(pinStore: store));
+            testWidgets('BTapp shows four quick links and opens admin panel without PIN', (tester) async {
+              await tester.pumpWidget(const BTapp());
               await tester.pumpAndSettle();
 
-              expect(find.text('تعریف رمز مدیر'), findsOneWidget);
-              expect(find.text('سایت چایسا'), findsNothing);
-
-              await tester.enterText(find.byType(TextField).at(0), '2468');
-              await tester.enterText(find.byType(TextField).at(1), '2468');
-              await tester.tap(find.text('ثبت رمز و ورود به برنامه'));
-              await tester.pumpAndSettle();
-
-              expect(store.pin, '2468');
               expect(find.text('BTapp'), findsOneWidget);
               expect(find.text('دسترسی سریع چایسا'), findsOneWidget);
               expect(find.text('سایت چایسا'), findsOneWidget);
               expect(find.text('پنل سفارش'), findsOneWidget);
               expect(find.text('ربات تلگرام'), findsOneWidget);
               expect(find.text('ربات روبیکا'), findsOneWidget);
-              expect(find.byTooltip('مدیریت'), findsOneWidget);
+
+              await tester.tap(find.byTooltip('مدیریت'));
+              await tester.pumpAndSettle();
+
+              expect(find.text('مدیریت BTapp'), findsOneWidget);
+              expect(find.text('این بخش بدون رمز عبور در دسترس است.'), findsOneWidget);
+              expect(find.text('تعریف رمز مدیر'), findsNothing);
             });
           }
           EOF
