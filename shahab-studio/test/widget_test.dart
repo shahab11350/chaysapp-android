@@ -6,11 +6,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shahab_studio/app/shahab_studio_app.dart';
 
 Future<void> pumpWithStorageIo(WidgetTester tester) async {
+  // Filesystem work must run outside the widget test's fake-async zone.
   await tester.runAsync(() async {
-    await Future<void>.delayed(const Duration(milliseconds: 500));
+    await Future<void>.delayed(const Duration(seconds: 2));
   });
-  await tester.pump();
-  await tester.pumpAndSettle();
+  // Do not use pumpAndSettle here: an indeterminate loading indicator may
+  // still be animating if initialization has failed or stalled.
+  await tester.pump(const Duration(milliseconds: 500));
 }
 
 void main() {
@@ -50,10 +52,10 @@ void main() {
   testWidgets('navigation opens editor, library, destinations and settings',
       (tester) async {
     await tester.pumpWidget(const ShahabStudioApp());
-    await tester.pumpAndSettle();
+    await pumpWithStorageIo(tester);
 
     await tester.tap(find.text('ویرایشگر'));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('ساخت محتوای جدید'), findsOneWidget);
     expect(find.text('عنوان محتوا'), findsOneWidget);
 
@@ -80,7 +82,7 @@ void main() {
     expect(find.text('استودیوی طراحی'), findsOneWidget);
     expect(find.text('خروجی تصویر'), findsOneWidget);
     await tester.pageBack();
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 500));
 
     await tester.scrollUntilVisible(
       find.text('مدیریت و فشرده‌سازی ویدئو'),
@@ -88,14 +90,14 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     await tester.tap(find.text('مدیریت و فشرده‌سازی ویدئو'));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('انتخاب چند ویدئو از گالری'), findsOneWidget);
     expect(find.text('فشرده‌سازی خودکار پس از انتخاب'), findsOneWidget);
     await tester.pageBack();
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 500));
 
     await tester.tap(find.text('آرشیو'));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 500));
     expect(
       tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
       2,
