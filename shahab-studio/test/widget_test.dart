@@ -54,28 +54,27 @@ void main() {
     await tester.pumpWidget(const ShahabStudioApp());
     await pumpWithStorageIo(tester);
 
-    final navigation = tester.widget<NavigationBar>(find.byType(NavigationBar));
-    expect(navigation.destinations, hasLength(1));
-    expect(find.text('خانه'), findsOneWidget);
+    expect(find.byKey(const ValueKey('home-navigation-button')), findsOneWidget);
+    expect(find.byType(NavigationBar), findsNothing);
 
     await tester.tap(find.text('ویرایشگر محتوا'));
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('ساخت محتوای جدید'), findsOneWidget);
     expect(find.text('عنوان محتوا'), findsOneWidget);
 
-    await tester.tap(find.text('خانه').last);
+    await tester.tap(find.byKey(const ValueKey('home-navigation-button')));
     await tester.pump(const Duration(milliseconds: 500));
     await tester.tap(find.text('آرشیو محتوا'));
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('هنوز محتوایی ذخیره نشده است.'), findsOneWidget);
 
-    await tester.tap(find.text('خانه').last);
+    await tester.tap(find.byKey(const ValueKey('home-navigation-button')));
     await tester.pump(const Duration(milliseconds: 500));
     await tester.tap(find.text('مقصدهای انتشار'));
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('هنوز مقصدی ثبت نشده است'), findsOneWidget);
 
-    await tester.tap(find.text('خانه').last);
+    await tester.tap(find.byKey(const ValueKey('home-navigation-button')));
     await tester.pump(const Duration(milliseconds: 500));
     await tester.tap(find.text('تنظیمات'));
     await tester.pump(const Duration(milliseconds: 500));

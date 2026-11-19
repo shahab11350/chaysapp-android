@@ -113,10 +113,18 @@ class _StudioShellState extends State<StudioShell> {
           ),
         ],
       ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: 0,
-        destinations: _destinations,
-        onDestinationSelected: (_) => _selectTab(0),
+      bottomNavigationBar: BottomAppBar(
+        child: SizedBox(
+          height: 56,
+          child: Center(
+            child: TextButton.icon(
+              key: const ValueKey('home-navigation-button'),
+              onPressed: () => _selectTab(0),
+              icon: const Icon(Icons.home_outlined),
+              label: const Text('خانه'),
+            ),
+          ),
+        ),
       ),
     );
   }
