@@ -242,3 +242,10 @@
 - [ ] Re-read the changed test and this tracker entry, then rerun Flutter analysis and all widget tests.
 - [ ] Only after all tests pass, build the ARM64 APK and verify packaged network permissions and signature.
 - [ ] No merge to `main`, production deployment, or changes to business rules are authorized.
+
+## Fortune-wheel test import correction — 2026-11-19
+- [x] Checked rerun `44597419157`: the revised sector-count assertion exposed a missing direct test import for `FortuneWheel`; Dart analysis stopped before widget tests.
+- [x] Added the explicit `flutter_fortune_wheel` package import to `test/widget_test.dart`.
+- [ ] Re-read the updated test and tracker entry, then rerun analysis and the full widget suite.
+- [ ] APK build, packaged network-permission verification, and signature verification remain pending.
+- [ ] All changes remain on the maintenance branch; no production or `main` changes.
