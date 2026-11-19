@@ -82,3 +82,12 @@
 - [x] Add a workflow check that inserts and verifies Android v2 embedding metadata in the generated app manifest.
 - [ ] APK build remains blocked: the latest two workflow runs still terminate with `Build failed due to use of deleted Android v1 embedding.` Although Dart analysis and all widget tests pass and the generated manifest metadata check passes, the APK build has not passed. The precise remaining v1-embedding reference has not yet been isolated; no APK artifact was produced. Do not claim the app is build-ready or proceed to physical testing until the source of this failure is identified and the APK passes packaged-permission and signature verification.
 - [ ] Deliver the APK for physical testing. No production or main-branch changes are authorized.
+
+
+## APK build investigation follow-up — 2026-11-19
+- [x] Rechecked the latest GitHub Actions job logs instead of relying on the older v1-embedding diagnosis.
+- [x] Confirmed the most recent completed run reached Android platform generation successfully; its actual blocker was the welcome thank-you widget test leaving the 3-second delayed timer pending after the widget was disposed.
+- [x] Updated `test/widget_test.dart` to flush the async save and advance the thank-you timer explicitly rather than calling `pumpAndSettle` while that timer is pending.
+- [x] Verified the updated test file was committed on `maintenance/disconnect-app-from-store-website-2026-11-19` at commit `f8d7f67ba19533611c17922c44622eea3f179828`.
+- [ ] Re-run workflow `44563438038` is in progress; await its completed result before declaring the test fix successful or proceeding to APK packaging.
+- [ ] No APK has yet been built or delivered. Final APK permission and signature checks remain mandatory. No changes to `main` or production.
