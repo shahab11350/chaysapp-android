@@ -78,7 +78,7 @@ class _VideoWorkflowScreenState extends State<VideoWorkflowScreen> {
     }
     setState(() => _compressing.add(item.id));
     try {
-      final directory = await getApplicationSupportDirectory();
+      final directory = await getApplicationDocumentsDirectory();
       final outputDirectory = Directory('${directory.path}/video_exports');
       await outputDirectory.create(recursive: true);
       final output = File('${outputDirectory.path}/${item.id}_compressed.mp4');

@@ -158,3 +158,15 @@ Widget-test correction candidate: commit `55e675f5d549dc3da9476599b871031d63c5fd
 
 
 Current widget-test candidate commit: `5be2d4da8fdf95b76bd190781faf856f916b43e5`. The test harness now allows real filesystem futures to complete through `tester.runAsync`; next CI run will validate the correction.
+
+
+## Owner rejection of 0.4.0+5 on physical device (2026-11-19)
+
+- The owner installed and opened the APK produced by successful CI run #80.
+- The archive displayed a Java runtime exception: `ClassNotFoundException: Didn't find class "Landroid/content/Context;"`, followed by a Flutter bottom-overflow warning. The archive did not load.
+- This is a physical-device rejection. CI #80 success does not mean the app is runtime-correct.
+- The full Java stack trace is not visible in the supplied screenshot, so the precise native caller is not yet proven. The failure surfaced during archive initialization, whose first filesystem call was `getApplicationSupportDirectory()`.
+- Diagnostic correction candidate: use the Android app-documents directory API for persistent app data. This is already the previous archive migration source and avoids the support-directory call that surfaced the exception. Apply the same root consistently to archive, publishing, design drafts/templates, and video exports.
+- Add an Android emulator integration smoke test that independently verifies persistent archive write/reload and invokes FFmpegKit. This distinguishes a path-provider failure from a native FFmpeg runtime failure.
+- Candidate app version: `0.4.1+6`. This is a diagnostic candidate only, not accepted or released.
+- Acceptance remains blocked until static analysis, unit/widget tests, emulator integration test, APK build, and owner physical-device retest all pass. No merge to `main` is authorized.

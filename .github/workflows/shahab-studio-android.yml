@@ -67,6 +67,15 @@ jobs:
       - name: Analyze SHAHAB STUDIO only
         run: flutter analyze --no-fatal-infos
 
+      - name: Verify Android storage and FFmpeg runtime on emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          script: cd shahab-studio && flutter test integration_test/storage_smoke_test.dart -d emulator-5554
+
       - name: Test SHAHAB STUDIO only
         run: flutter test
 

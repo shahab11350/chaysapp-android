@@ -70,7 +70,7 @@ class _DesignStudioScreenState extends State<DesignStudioScreen> {
   double get _canvasHeight => _ratio >= 1 ? 320 / _ratio : 320;
 
   Future<Directory> _designDirectory() async {
-    final support = await getApplicationSupportDirectory();
+    final support = await getApplicationDocumentsDirectory();
     final directory = Directory('${support.path}/design_templates');
     await directory.create(recursive: true);
     return directory;
@@ -330,7 +330,7 @@ class _DesignStudioScreenState extends State<DesignStudioScreen> {
       image.dispose();
       if (data == null) throw StateError('تولید تصویر خروجی ناموفق بود.');
       final bytes = data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
-      final directory = await getApplicationSupportDirectory();
+      final directory = await getApplicationDocumentsDirectory();
       final exports = Directory('${directory.path}/exports');
       await exports.create(recursive: true);
       final stamp = DateTime.now().millisecondsSinceEpoch;
@@ -394,7 +394,7 @@ class _DesignStudioScreenState extends State<DesignStudioScreen> {
       image.dispose();
       if (data == null) throw StateError('ساخت تصویر پایه کلیپ ناموفق بود.');
       final bytes = data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
-      final directory = await getApplicationSupportDirectory();
+      final directory = await getApplicationDocumentsDirectory();
       final exports = Directory('${directory.path}/video_exports');
       await exports.create(recursive: true);
       final stamp = DateTime.now().millisecondsSinceEpoch;

@@ -20,7 +20,7 @@ class PublishingStore extends ChangeNotifier {
   String? get recoveryNotice => _recoveryNotice;
 
   Future<Directory> _dataDirectory() async {
-    final directory = await getApplicationSupportDirectory();
+    final directory = await getApplicationDocumentsDirectory();
     final data = Directory('${directory.path}/data');
     await data.create(recursive: true);
     return data;
