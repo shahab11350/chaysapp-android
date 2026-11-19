@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -10,6 +12,183 @@ const chaysaWebsiteUrl = 'https://chaysa.up.railway.app/';
 
 const _visitorNameKey = 'chaysa_visitor_name';
 const _welcomeDismissedKey = 'chaysa_welcome_dismissed';
+
+const _tehranOffset = Duration(hours: 3, minutes: 30);
+
+/// Tehran's official civil time. Iran has used UTC+03:30 without seasonal
+/// clock changes since 2023; UTC-based calculation ignores the device zone.
+DateTime chaysaTehranTime(DateTime utcNow) =>
+    utcNow.toUtc().add(_tehranOffset);
+
+/// Converts a Gregorian calendar date to the Jalali calendar.
+List<int> gregorianToJalali(int gy, int gm, int gd) {
+  const monthOffsets = <int>[
+    0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334,
+  ];
+  final gy2 = gm > 2 ? gy + 1 : gy;
+  var days = 355666 +
+      365 * gy +
+      ((gy2 + 3) ~/ 4) -
+      ((gy2 + 99) ~/ 100) +
+      ((gy2 + 399) ~/ 400) +
+      gd +
+      monthOffsets[gm - 1];
+  var jy = -1595 + 33 * (days ~/ 12053);
+  days %= 12053;
+  jy += 4 * (days ~/ 1461);
+  days %= 1461;
+  if (days > 365) {
+    jy += (days - 1) ~/ 365;
+    days = (days - 1) % 365;
+  }
+  final int jm;
+  final int jd;
+  if (days < 186) {
+    jm = 1 + days ~/ 31;
+    jd = 1 + days % 31;
+  } else {
+    jm = 7 + (days - 186) ~/ 30;
+    jd = 1 + (days - 186) % 30;
+  }
+  return <int>[jy, jm, jd];
+}
+
+String _twoDigits(int value) => value.toString().padLeft(2, '0');
+String _threeDigits(int value) => value.toString().padLeft(3, '0');
+
+class ChaysaClock extends StatefulWidget {
+  const ChaysaClock({super.key, DateTime Function()? nowUtc})
+      : _nowUtc = nowUtc;
+
+  final DateTime Function()? _nowUtc;
+
+  @override
+  State<ChaysaClock> createState() => _ChaysaClockState();
+}
+
+class _ChaysaClockState extends State<ChaysaClock>
+    with WidgetsBindingObserver {
+  Timer? _timer;
+  late DateTime _tehranNow;
+
+  DateTime _readTime() =>
+      chaysaTehranTime(widget._nowUtc?.call() ?? DateTime.now().toUtc());
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _tehranNow = _readTime();
+    _startClock();
+  }
+
+  void _startClock() {
+    _timer?.cancel();
+    _timer = Timer.periodic(const Duration(milliseconds: 50), (_) {
+      if (mounted) setState(() => _tehranNow = _readTime());
+    });
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      setState(() => _tehranNow = _readTime());
+      _startClock();
+    } else {
+      _timer?.cancel();
+      _timer = null;
+    }
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final jalali = gregorianToJalali(
+      _tehranNow.year, _tehranNow.month, _tehranNow.day,
+    );
+    final dateText =
+        '${_twoDigits(jalali[2])} / ${_twoDigits(jalali[1])} / ${jalali[0]}';
+    final timeText =
+        '${_twoDigits(_tehranNow.hour)}:${_twoDigits(_tehranNow.minute)}:${_twoDigits(_tehranNow.second)}';
+
+    return Semantics(
+      label: 'CHAYSA CLOCK، ساعت رسمی تهران، تاریخ شمسی $dateText، ساعت $timeText',
+      child: SizedBox(
+        width: 252,
+        height: 252,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: burgundy,
+            shape: BoxShape.circle,
+            border: Border.all(color: chaysaGold, width: 4),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 22),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Text(
+                  'CHAYSA CLOCK',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: chaysaGold,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 1.1,
+                  ),
+                ),
+                const SizedBox(height: 13),
+                Text(
+                  dateText,
+                  textDirection: TextDirection.ltr,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: paper,
+                    fontSize: 17,
+                    fontWeight: FontWeight.w600,
+                    fontFeatures: [FontFeature.tabularFigures()],
+                  ),
+                ),
+                const SizedBox(height: 12),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    timeText,
+                    textDirection: TextDirection.ltr,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 31,
+                      fontWeight: FontWeight.w700,
+                      fontFeatures: [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 5),
+                Text(
+                  _threeDigits(_tehranNow.millisecond),
+                  textDirection: TextDirection.ltr,
+                  style: const TextStyle(
+                    color: chaysaGold,
+                    fontSize: 19,
+                    fontWeight: FontWeight.w600,
+                    fontFeatures: [FontFeature.tabularFigures()],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 
 class ChaysaApp extends StatelessWidget {
   const ChaysaApp({super.key});
@@ -136,27 +315,36 @@ class _ChaysaShellState extends State<ChaysaShell> {
               builder: (context, constraints) => SingleChildScrollView(
                 child: ConstrainedBox(
                   constraints: BoxConstraints(minHeight: constraints.maxHeight),
-                  child: Center(
-                    child: !_preferencesLoaded
-                        ? const SizedBox.shrink()
-                        : AnimatedOpacity(
-                            opacity: showCard && _cardVisible ? 1 : 0,
-                            duration: const Duration(milliseconds: 1200),
-                            curve: Curves.easeInOut,
-                            child: IgnorePointer(
-                              ignoring: !showCard || !_cardVisible,
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 20,
-                                  vertical: 24,
-                                ),
-                                child: ConstrainedBox(
-                                  constraints: const BoxConstraints(maxWidth: 420),
-                                  child: _buildWelcomeCard(),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Padding(
+                        padding: EdgeInsets.only(top: 12, bottom: 4),
+                        child: ChaysaClock(),
+                      ),
+                      Center(
+                        child: !_preferencesLoaded
+                            ? const SizedBox.shrink()
+                            : AnimatedOpacity(
+                                opacity: showCard && _cardVisible ? 1 : 0,
+                                duration: const Duration(milliseconds: 1200),
+                                curve: Curves.easeInOut,
+                                child: IgnorePointer(
+                                  ignoring: !showCard || !_cardVisible,
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 20,
+                                      vertical: 24,
+                                    ),
+                                    child: ConstrainedBox(
+                                      constraints: const BoxConstraints(maxWidth: 420),
+                                      child: _buildWelcomeCard(),
+                                    ),
+                                  ),
                                 ),
                               ),
-                            ),
-                          ),
+                      ),
+                    ],
                   ),
                 ),
               ),
