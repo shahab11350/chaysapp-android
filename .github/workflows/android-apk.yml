@@ -44,6 +44,8 @@ jobs:
           from pathlib import Path
           import xml.etree.ElementTree as ET
 
+          ET.register_namespace("android", "http://schemas.android.com/apk/res/android")
+
           manifest = Path("android/app/src/main/AndroidManifest.xml")
           android = "{http://schemas.android.com/apk/res/android}"
           tree = ET.parse(manifest)
@@ -82,6 +84,8 @@ jobs:
           from pathlib import Path
           import xml.etree.ElementTree as ET
 
+          ET.register_namespace("android", "http://schemas.android.com/apk/res/android")
+
           android = Path("android")
           forbidden = {
               "android.permission.INTERNET",
@@ -107,6 +111,10 @@ jobs:
           if remaining:
               raise SystemExit("Network permissions remain in: " + ", ".join(remaining))
           print(f"Verified {len(manifests)} Android manifest(s): no INTERNET or ACCESS_NETWORK_STATE permission.")
+          app_manifest_text = Path("android/app/src/main/AndroidManifest.xml").read_text()
+          if 'android:name="flutterEmbedding"' not in app_manifest_text or 'android:value="2"' not in app_manifest_text:
+              raise SystemExit("Flutter v2 embedding metadata must retain the android: XML prefix.")
+          print("Verified Flutter-readable android:name/android:value v2 embedding metadata.")
           PY
 
       - name: Disable incompatible Android release lint task
