@@ -87,6 +87,18 @@ jobs:
           APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
           "$APKSIGNER" verify --verbose build/app/outputs/flutter-apk/app-release.apk
 
+      - name: Upload BTapp APK to public direct-download host
+        if: contains(github.event.head_commit.message, '[publish-apk]')
+        run: |
+          response=$(curl -fsS --retry 3 --retry-delay 2 \
+            -F "reqtype=fileupload" \
+            -F "fileToUpload=@build/app/outputs/flutter-apk/app-release.apk;type=application/vnd.android.package-archive" \
+            https://catbox.moe/user/api.php)
+          if [[ "$response" != https://files.catbox.moe/* ]]; then
+            echo "Unexpected public host response: $response"
+            exit 1
+          fi
+          echo "Public APK URL: $response"
       - name: Upload BTapp APK
         uses: actions/upload-artifact@v4
         with:
