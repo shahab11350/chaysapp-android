@@ -150,3 +150,14 @@
 - [x] Keep the website button disabled; no browser launch, network permission, API call, or background connection is added.
 - [ ] Run Flutter analysis and widget tests, build a fresh APK, and verify the packaged APK before requesting physical device testing.
 - This correction is confined to branch `maintenance/disconnect-app-from-store-website-2026-11-19`; do not merge to main or production without explicit owner authorization.
+
+## CHAYSA CLOCK and Jalali calendar — approved implementation scope — 2026-11-19
+- [x] Implement the approved circular burgundy clock with a gold circular border, the title `CHAYSA CLOCK`, English digits, and no extra lower labels.
+- [x] Place the clock centrally at the top of the page, directly below the curved app header; retain the existing welcome experience below it.
+- [x] Calculate the clock from UTC plus Tehran's current official UTC+03:30 offset, independent of the phone's configured time zone.
+- [x] Convert the Tehran calendar date to Jalali locally in the app; do not fetch time or calendar data from the network.
+- [x] Display hours, minutes, seconds, and a three-digit millisecond field. Refresh at 50 ms while the app is resumed and stop the timer while the app is inactive.
+- [ ] Run Flutter analysis and all widget tests, including Tehran-offset and Jalali-date checks.
+- [ ] Build a fresh ARM64 APK and verify the packaged APK still contains no INTERNET or ACCESS_NETWORK_STATE permission and has a valid signature.
+- [ ] Provide the APK for physical device testing; visual and functional approval on the phone remains pending.
+- This implementation is confined to `maintenance/disconnect-app-from-store-website-2026-11-19`. Do not merge to `main`, publish to production, or activate the website button without explicit authorization.
