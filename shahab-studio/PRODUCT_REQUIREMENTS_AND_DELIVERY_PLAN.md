@@ -199,3 +199,13 @@ Current widget-test candidate commit: `5be2d4da8fdf95b76bd190781faf856f916b43e5`
 - CI workflow correction committed as `39ccf1bd8ad4fba890a39d9bcfe69c414f2bf97b`: add Android SDK setup, cache Gradle caches/wrapper, install NDK `28.2.13676358` before emulator startup, and warm the debug APK Gradle build before launching the emulator. The Android storage/FFmpeg integration test remains enabled; it has not been bypassed or removed.
 - Workflow file was fetched again after commit and verified to contain all four changes plus the original integration-test command. The new workflow run is the next validation; until it completes, these CI improvements are committed but not yet proven effective.
 - No change was made to CHAYSA App, `main`, or production. No APK is available from Run #86.
+
+
+## Android emulator disk-space failure — Run #97 (2026-11-19)
+
+- Run #97 (run ID `44510572363`, commit `4dd4ef639aed947142e205233a2a9f3f10166a83`) passed Android SDK setup, Flutter setup, dependency installation, static analysis, NDK installation, and the Gradle warm-up APK build.
+- The emulator action then attempted to install Android 34's `default;x86_64` system image and failed with the explicit message `No space left on device`. The emulator never booted and the storage/FFmpeg test assertions did not run. This is a GitHub-hosted runner disk-capacity failure, not evidence of an app storage or FFmpeg defect.
+- The emulator step failure caused Flutter tests, final APK build, and artifact upload to be skipped. No APK artifact was produced by Run #97.
+- Workflow correction: before launching the emulator, remove unrelated preinstalled .NET, Boost, PowerShell, and CodeQL tool payloads, prune unused Docker images when Docker is available, clean apt caches, and print root filesystem capacity before and after cleanup. The NDK, Flutter/Gradle caches, generated app, and required Android SDK components are retained.
+- This disk-cleanup correction is committed for the isolated SHAHAB STUDIO feature branch only. Its effectiveness remains unverified until a new run installs the emulator system image, boots the emulator, completes storage and FFmpeg integration assertions, runs Flutter tests, builds the APK, and uploads the artifact.
+- No change to CHAYSA App, `main`, or production is authorized or made.
