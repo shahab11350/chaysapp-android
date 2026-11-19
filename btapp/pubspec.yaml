@@ -1,7 +1,7 @@
 name: btapp
 description: BTapp quick access for CHAYSA
 publish_to: "none"
-version: 1.1.0+2
+version: 1.2.0+3
 
 environment:
   sdk: ">=3.4.0 <4.0.0"
@@ -10,7 +10,6 @@ dependencies:
   flutter:
     sdk: flutter
   url_launcher: ^6.3.2
-  flutter_secure_storage: ^9.2.4
 
 dev_dependencies:
   flutter_test:
