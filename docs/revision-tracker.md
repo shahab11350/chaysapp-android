@@ -161,3 +161,12 @@
 - [ ] Build a fresh ARM64 APK and verify the packaged APK still contains no INTERNET or ACCESS_NETWORK_STATE permission and has a valid signature.
 - [ ] Provide the APK for physical device testing; visual and functional approval on the phone remains pending.
 - This implementation is confined to `maintenance/disconnect-app-from-store-website-2026-11-19`. Do not merge to `main`, publish to production, or activate the website button without explicit authorization.
+
+## Welcome-card positioning and clock millisecond visibility — 2026-11-19
+- [x] Center the first-visit name-registration card, post-registration thank-you card, and returning-visitor greeting vertically in the available page area below the clock, while preserving horizontal centering.
+- [x] Slightly reduce all three welcome-card variants: maximum width 380 px and more compact internal padding; preserve their approved copy, logo, close behavior, local name storage, and existing display/fade timing.
+- [x] Slow the millisecond display refresh from 50 ms to 100 ms so changes remain faster than seconds but are easier to follow visually.
+- [x] Add a stable welcome-card key and widget assertions for its compact width and vertical centering.
+- [ ] Run Flutter analysis and all widget tests.
+- [ ] Build a fresh ARM64 APK; verify the packaged APK still has no INTERNET or ACCESS_NETWORK_STATE permission and its signature is valid.
+- [ ] Provide the APK for physical installation and user verification. This is not a production release; no merge to main or production deployment is authorized.
