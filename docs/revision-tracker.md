@@ -215,3 +215,10 @@
 - [x] Flutter analysis passed. Two welcome-card centering tests exposed a 4 px test-calculation offset caused by the new button's 8 px bottom padding; corrected the expected center to use the actual remaining viewport boundary.
 - [ ] Re-run all widget tests and the complete ARM64 APK, permission, and signature checks.
 - No production, main-branch, website-button, or game-mechanics changes.
+
+
+## Physical APK test findings — 2026-11-19
+- [ ] Owner reports that the welcome-card area is positioned too low / partially outside the visible screen; adjust its placement in a later correction while preserving the approved appearance and behavior.
+- [ ] Owner reports that the «ثبت اسم» (name registration) button is not accessible on the physical device. Treat this as a blocking usability defect: inspect the actual welcome-card layout and available viewport, then ensure the registration action is visible and reachable without changing the approved name-storage behavior.
+- [ ] Do not start CHAYSA kindness-wheel implementation until these physical-test findings are addressed and a corrected APK is built and physically verified by the owner.
+- [ ] No code change, merge to main, production deployment, or business-logic change is authorized by recording these findings.
