@@ -234,3 +234,11 @@
 - [ ] Build an ARM64 test APK only after CI passes; verify packaged network permissions and APK signature.
 - [ ] Initial prototype only: no actual prizes, probability policy, eligibility rules, charity accounting, backend, network access, or production release. No changes to main or production.
 - [ ] Physical appearance and touch behavior remain pending owner review on a device.
+
+## Kindness-wheel widget-test finder correction — 2026-11-19
+- [x] Inspected failed Actions run `44596889902`: Flutter analysis passed; 9 widget tests passed and 1 failed because the test searched for the wheel's sector labels as standalone `Text` widgets.
+- [x] Confirmed the sector labels are children rendered by `flutter_fortune_wheel`'s custom wheel painter, so they are not independently discoverable through `find.text`; this was a test-selector mismatch, not proof that the eight sectors were absent.
+- [x] Updated the navigation test to inspect the actual `FortuneWheel.items` collection and assert that it contains exactly eight sectors, while retaining the center-logo, spin, status, and back-navigation checks.
+- [ ] Re-read the changed test and this tracker entry, then rerun Flutter analysis and all widget tests.
+- [ ] Only after all tests pass, build the ARM64 APK and verify packaged network permissions and signature.
+- [ ] No merge to `main`, production deployment, or changes to business rules are authorized.
