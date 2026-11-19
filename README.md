@@ -15,7 +15,7 @@ The logo artwork is reused from `assets/chaysa_logo.png`; it is not redrawn.
 - On the first visit, the app asks the visitor's name using the approved Persian copy. Entering a name is optional.
 - The welcome card includes the original CHAYSA logo, a soft rounded shape, and a close control.
 - Closing the first welcome prompt stores that choice locally, so the prompt is not shown again.
-- When a visitor enters a name, it is saved only in Android app-local preferences. The app then shows “چه اسم زیبایی! ممنون [نام] عزیز” with a short supporting line.
+- When a visitor enters a name, it is saved only in Android app-local preferences. The app then shows “چه اسم زیبایی! ممنون [نام] جان” with a short supporting line.
 - On later visits, the app greets the visitor by the saved name. The returning greeting remains visible for five seconds and fades out over 1.2 seconds.
 - The name and welcome choice are not sent to CHAYSA's website or any server.
 
