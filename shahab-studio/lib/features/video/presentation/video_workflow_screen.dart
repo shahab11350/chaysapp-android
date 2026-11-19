@@ -8,6 +8,7 @@ import 'package:gal/gal.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:video_player/video_player.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../../editor/data/content_store.dart';
 import '../../editor/domain/content_item.dart';
@@ -219,6 +220,15 @@ class _VideoWorkflowScreenState extends State<VideoWorkflowScreen> {
                         children: [_VideoPreview(path: item.compressedMediaPath!)],
                       ),
                     ],
+                    if (compressedExists)
+                      SizedBox(width: double.infinity, child: OutlinedButton.icon(
+                        onPressed: () => SharePlus.instance.share(ShareParams(
+                          files: [XFile(item.compressedMediaPath!)],
+                          text: item.title,
+                        )),
+                        icon: const Icon(Icons.share_outlined),
+                        label: const Text('اشتراک‌گذاری نسخه فشرده'),
+                      )),
                     const SizedBox(height: 10),
                     Row(children: [
                       Expanded(child: DropdownButtonFormField<int>(

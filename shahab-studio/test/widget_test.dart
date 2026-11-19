@@ -1,8 +1,35 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shahab_studio/app/shahab_studio_app.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  const pathProviderChannel = MethodChannel('plugins.flutter.io/path_provider');
+  late Directory testDirectory;
+
+  setUp(() async {
+    testDirectory = await Directory.systemTemp.createTemp('shahab_widget_test_');
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(pathProviderChannel, (call) async {
+      if (call.method == 'getApplicationSupportDirectory' ||
+          call.method == 'getApplicationDocumentsDirectory') {
+        return testDirectory.path;
+      }
+      return null;
+    });
+  });
+
+  tearDown(() async {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(pathProviderChannel, null);
+    if (await testDirectory.exists()) {
+      await testDirectory.delete(recursive: true);
+    }
+  });
+
   testWidgets('studio shell opens with the dashboard', (tester) async {
     await tester.pumpWidget(const ShahabStudioApp());
     await tester.pumpAndSettle();

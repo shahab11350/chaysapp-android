@@ -146,3 +146,6 @@ Latest validation candidate commit: `28ce593c71904f76a41c71e9f54812b140eb4dab`. 
 
 
 Current candidate commit for the next isolated validation: `961887b04c7199d689423092c506a5e886add97b`. The missing FFmpeg return-code import is restored; design drafts are keyed to the content title. Awaiting CI and physical-device acceptance.
+
+
+- Run #57 (run ID `44455728346`) passed dependency resolution and static analysis. All six persistence/destination tests passed. Two widget tests timed out because the widget-test harness did not mock the asynchronous path-provider channel, leaving the startup spinner active in tests. The widget test now provides an isolated temporary directory mock; this fix awaits the next CI run. APK build was skipped.
