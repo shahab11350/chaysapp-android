@@ -131,6 +131,8 @@ class _ChaysaShellState extends State<ChaysaShell> {
       body: Column(
         children: [
           const ChaysaHeader(),
+          const SizedBox(height: 2),
+          const ChaysaWebsiteEntryButton(),
           Expanded(
             child: LayoutBuilder(
               builder: (context, constraints) => SingleChildScrollView(
@@ -421,54 +423,113 @@ class ChaysaHeader extends StatelessWidget {
           height: 224,
           color: burgundy,
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 30),
-          child: Stack(
-            children: [
-              Align(
-                alignment: Alignment.topRight,
-                child: ElevatedButton(
-                  onPressed: null,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: chaysaGold,
-                    disabledBackgroundColor: chaysaGold,
-                    foregroundColor: burgundy,
-                    disabledForegroundColor: burgundy,
-                    elevation: 0,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 9,
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                  ),
-                  child: const Text(
-                    'ورود به سایت چایسا',
-                    textDirection: TextDirection.rtl,
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 13,
-                    ),
-                  ),
-                ),
+          child: Center(
+            child: Padding(
+              padding: const EdgeInsets.only(top: 28),
+              child: Image.asset(
+                'assets/chaysa_logo.png',
+                width: 260,
+                height: 132,
+                fit: BoxFit.contain,
               ),
-              Align(
-                alignment: Alignment.center,
-                child: Padding(
-                  padding: const EdgeInsets.only(top: 28),
-                  child: Image.asset(
-                    'assets/chaysa_logo.png',
-                    width: 260,
-                    height: 132,
-                    fit: BoxFit.contain,
-                  ),
-                ),
-              ),
-            ],
+            ),
           ),
         ),
       ),
     );
   }
+}
+
+/// Website entry control sits below the curved header so it does not
+/// compete with the centered logo. It remains intentionally inactive.
+class ChaysaWebsiteEntryButton extends StatelessWidget {
+  const ChaysaWebsiteEntryButton({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(end: 18, top: 2, bottom: 8),
+      child: Align(
+        alignment: AlignmentDirectional.centerEnd,
+        child: SizedBox(
+          width: 204,
+          height: 44,
+          child: ClipPath(
+            clipper: _WebsiteButtonCurveClipper(),
+            child: ElevatedButton(
+              key: const Key('website-entry-button'),
+              onPressed: null,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: chaysaGold,
+                disabledBackgroundColor: chaysaGold,
+                foregroundColor: burgundy,
+                disabledForegroundColor: burgundy,
+                elevation: 0,
+                padding: EdgeInsets.zero,
+                shape: const RoundedRectangleBorder(
+                  borderRadius: BorderRadius.zero,
+                ),
+              ),
+              child: const Text(
+                'ورود به سایت چایسا',
+                textDirection: TextDirection.rtl,
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 13,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A stretched capsule with a gently bowed lower edge echoing the header curve.
+class _WebsiteButtonCurveClipper extends CustomClipper<Path> {
+  @override
+  Path getClip(Size size) {
+    return Path()
+      ..moveTo(0, size.height * 0.5)
+      ..cubicTo(
+        0,
+        size.height * 0.18,
+        size.width * 0.09,
+        0,
+        size.width * 0.23,
+        0,
+      )
+      ..lineTo(size.width * 0.77, 0)
+      ..cubicTo(
+        size.width * 0.91,
+        0,
+        size.width,
+        size.height * 0.18,
+        size.width,
+        size.height * 0.5,
+      )
+      ..cubicTo(
+        size.width,
+        size.height * 0.82,
+        size.width * 0.72,
+        size.height * 1.08,
+        size.width * 0.5,
+        size.height,
+      )
+      ..cubicTo(
+        size.width * 0.28,
+        size.height * 1.08,
+        0,
+        size.height * 0.82,
+        0,
+        size.height * 0.5,
+      )
+      ..close();
+  }
+
+  @override
+  bool shouldReclip(covariant CustomClipper<Path> oldClipper) => false;
 }
 
 class _HeaderCurveClipper extends CustomClipper<Path> {
