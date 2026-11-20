@@ -1,32 +1,37 @@
 # CHAYSAPP — Android
 
-Minimal offline Flutter shell for the CHAYSA app.
+اپ اندروید چایسا در وضعیت نگهداری آفلاین و مستقل از وب‌سایت قرار دارد.
 
-## Current stage
-The app contains:
-- The approved CHAYSA logo asset, centered in a deep burgundy header
-- A curved lower edge on the header
-- An otherwise empty warm-cream screen
-- A locally stored, optional visitor-name welcome experience
+## قابلیت‌های موجود در کد
 
-The logo artwork is reused from `assets/chaysa_logo.png`; it is not redrawn.
+- نمایش لوگوی رسمی چایسا در سربرگ زرشکی با لبهٔ منحنی.
+- نمایش ساعت زندهٔ تهران، تاریخ شمسی و میلی‌ثانیه؛ محاسبهٔ زمان بر پایهٔ UTC و اختلاف ثابت ۳:۳۰.
+- خوشامدگویی اختیاری با دریافت نام کاربر؛ نام و انتخاب بستن پیام خوشامد فقط در حافظهٔ محلی برنامه ذخیره می‌شوند.
+- نمایش پیام خوشامد بازگشت برای کاربر دارای نام ذخیره‌شده؛ پیام پس از پنج ثانیه محو می‌شود.
+- صفحهٔ بازی‌های چایسا و صفحهٔ نمونهٔ اولیهٔ «چرخ مهربانی».
+- چرخ مهربانی هشت بخش دارد و در نسخهٔ فعلی فقط شمارهٔ بخش انتخاب‌شده را نشان می‌دهد؛ جایزه، امتیاز، اعتبار مشتری یا قاعدهٔ تجاری به آن متصل نیست.
+- دکمهٔ ورود به سایت در سربرگ نمایش داده می‌شود، اما عمداً غیرفعال است.
 
-## Welcome experience
-- On the first visit, the app asks the visitor's name using the approved Persian copy. Entering a name is optional.
-- The welcome card includes the original CHAYSA logo, a soft rounded shape, and a close control.
-- Closing the first welcome prompt stores that choice locally, so the prompt is not shown again.
-- When a visitor enters a name, it is saved only in Android app-local preferences. The app then shows “چه اسم زیبایی! ممنون [نام] جان” with a short supporting line.
-- On later visits, the app greets the visitor by the saved name. The returning greeting remains visible for five seconds and fades out over 1.2 seconds.
-- The name and welcome choice are not sent to CHAYSA's website or any server.
+## حریم خصوصی و ارتباط شبکه‌ای
 
-## Network isolation
-- No CHAYSA website domain, API, or website route is used by the app's welcome feature.
-- No external question-submission service, Suno embed, or Telegram link remains.
-- The only website entry control is the approved gold button, which remains disabled.
-- No HTTP client, WebView, URL launcher, or background network request is used.
-- The Android APK workflow removes and verifies the absence of Android INTERNET and ACCESS_NETWORK_STATE permissions in generated manifests.
+- نام کاربر و وضعیت پیام خوشامد با `shared_preferences` در دستگاه ذخیره می‌شود.
+- کد فعلی برای این قابلیت‌ها به API یا دامنهٔ سایت چایسا درخواست نمی‌فرستد.
+- اتصال سایت، ثبت سفارش، پرسش‌وپاسخ آنلاین، تلگرام و روبیکا در نسخهٔ فعلی اپ فعال نیستند.
+- دکمهٔ ورود به سایت تا دریافت مجوز صریح مالک غیرفعال می‌ماند.
+- این توضیحات بر مبنای بازبینی ایستای `lib/main.dart` و آزمون‌های `test/widget_test.dart` است؛ به‌تنهایی جایگزین بررسی مجوزهای APK نهایی یا آزمون روی دستگاه واقعی نیست.
 
-## Build and device verification
-GitHub Actions analyzes the source, runs widget tests, builds an ARM64 release APK, verifies its signature and packaged permissions, and uploads the APK as a workflow artifact.
+## آزمون‌های موجود در مخزن
 
-A temporary debug signing key is not suitable for stable in-place updates. Persistent signing configuration must be verified before distributing updates to existing installations.
+آزمون‌های Widget در `test/widget_test.dart` موارد زیر را پوشش می‌دهند:
+
+- تبدیل زمان UTC به ساعت رسمی تهران و تبدیل تاریخ میلادی به شمسی.
+- نمایش ساعت و تاریخ در صفحهٔ اصلی.
+- نمایش، ثبت محلی و محو شدن پیام خوشامد.
+- پیمایش از صفحهٔ اصلی به بازی‌ها و چرخ مهربانی و اجرای چرخ.
+- حفظ چیدمان در صفحهٔ کوچک و غیرفعال‌بودن دکمهٔ ورود به سایت.
+
+اجرای آزمون‌ها و ساخت APK باید در CI یا محیط توسعه انجام و نتیجهٔ همان اجرا جداگانه ثبت شود. آزمون خودکار جایگزین آزمون فیزیکی روی دستگاه اندرویدی نیست.
+
+## امضای APK و به‌روزرسانی
+
+کلید امضای پایدار و سازوکار به‌روزرسانی سازگار برای نصب‌های موجود هنوز باید جداگانه بررسی و اثبات شود. تا پیش از آن، APK آزمایشی نباید به‌عنوان نسخهٔ به‌روزرسانی قطعی برای کاربران توزیع شود.
