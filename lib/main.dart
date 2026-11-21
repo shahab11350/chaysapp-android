@@ -874,6 +874,7 @@ class _ChaysaKindnessWheelPageState extends State<ChaysaKindnessWheelPage> {
                         child: FortuneWheel(
                           key: const Key('kindness-fortune-wheel'),
                           selected: _selection.stream,
+                          animateFirst: false,
                           physics: NoPanPhysics(),
                           items: List<FortuneItem>.generate(
                             8,
