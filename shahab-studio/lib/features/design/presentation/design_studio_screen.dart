@@ -36,7 +36,6 @@ class _DesignStudioScreenState extends State<DesignStudioScreen> {
   Color _background = const Color(0xff171717);
   String? _backgroundImagePath;
   bool _gradient = false;
-  bool _showLogo = true;
   double _logoScale = .19;
   double _logoX = .76;
   double _logoY = .88;
@@ -101,7 +100,7 @@ class _DesignStudioScreenState extends State<DesignStudioScreen> {
     'background': _background.value,
     'backgroundImagePath': _backgroundImagePath,
     'gradient': _gradient,
-    'showLogo': _showLogo,
+    'showLogo': true,
     'logoScale': _logoScale,
     'logoX': _logoX,
     'logoY': _logoY,
@@ -145,7 +144,7 @@ class _DesignStudioScreenState extends State<DesignStudioScreen> {
       _background = Color((data['background'] as num?)?.toInt() ?? 0xff171717);
       _backgroundImagePath = data['backgroundImagePath'] as String?;
       _gradient = data['gradient'] as bool? ?? false;
-      _showLogo = data['showLogo'] as bool? ?? true;
+      // Legacy drafts may contain showLogo=false; CHAYSA branding is mandatory.
       _logoScale = (data['logoScale'] as num?)?.toDouble() ?? .19;
       _logoX = (data['logoX'] as num?)?.toDouble() ?? .76;
       _logoY = (data['logoY'] as num?)?.toDouble() ?? .88;
@@ -536,8 +535,7 @@ class _DesignStudioScreenState extends State<DesignStudioScreen> {
                 child: Stack(children: [
                   for (var i = 0; i < _layers.length; i++)
                     _buildLayer(_layers[i], i),
-                  if (_showLogo)
-                    Positioned(
+                  Positioned(
                       left: _canvasWidth * _logoX,
                       top: _canvasHeight * _logoY,
                       width: _canvasWidth * _logoScale,
@@ -569,14 +567,10 @@ class _DesignStudioScreenState extends State<DesignStudioScreen> {
               ),
             FilterChip(label: const Text('گرادیان'), selected: _gradient,
               onSelected: (v) => setState(() => _gradient = v)),
-            FilterChip(label: const Text('لوگوی ثابت چایسا'), selected: _showLogo,
-              onSelected: (v) => setState(() => _showLogo = v)),
           ]),
-          if (_showLogo) ...[
             Row(children: [const Text('اندازه لوگو'), Expanded(child: Slider(value: _logoScale, min: .1, max: .32, onChanged: (v) => setState(() => _logoScale = v)))]),
             Row(children: [const Text('جای افقی'), Expanded(child: Slider(value: _logoX, min: 0, max: .8, onChanged: (v) => setState(() => _logoX = v)))]),
             Row(children: [const Text('جای عمودی'), Expanded(child: Slider(value: _logoY, min: 0, max: .9, onChanged: (v) => setState(() => _logoY = v)))]),
-          ],
           Wrap(spacing: 8, children: [
             FilterChip(label: const Text('قاب'), selected: _showFrame, onSelected: (v) => setState(() => _showFrame = v)),
             FilterChip(label: const Text('سایه'), selected: _showShadow, onSelected: (v) => setState(() => _showShadow = v)),

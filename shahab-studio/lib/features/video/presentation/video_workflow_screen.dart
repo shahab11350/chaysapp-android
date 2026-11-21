@@ -92,7 +92,7 @@ class _VideoWorkflowScreenState extends State<VideoWorkflowScreen> {
       final inputPath = source.replaceAll("'", "'\\''");
       final logoPath = logoFile.path.replaceAll("'", "'\\''");
       final outputPath = output.path.replaceAll("'", "'\\''");
-      final command = "-y -i '$inputPath' -loop 1 -i '$logoPath' -filter_complex \"[0:v]scale='min($_maxWidth,iw)':-2[base];[1:v]scale=iw*0.18:-1[logo];[base][logo]overlay=W-w-24:H-h-24:format=auto[vout]\" -map '[vout]' -map '0:a?' -c:v mpeg4 -q:v $_quality -c:a aac -b:a 96k -shortest -movflags +faststart '$outputPath'";
+      final command = "-y -i '$inputPath' -loop 1 -i '$logoPath' -filter_complex \"[0:v]scale=w='min($_maxWidth,iw)':h='min($_maxWidth,ih)':force_original_aspect_ratio=decrease:force_divisible_by=2[base];[1:v]scale=iw*0.18:-1[logo];[base][logo]overlay=W-w-24:H-h-24:format=auto[vout]\" -map '[vout]' -map '0:a?' -c:v mpeg4 -q:v $_quality -c:a aac -b:a 96k -shortest -movflags +faststart '$outputPath'";
       final session = await FFmpegKit.execute(command);
       final returnCode = await session.getReturnCode();
       if (!ReturnCode.isSuccess(returnCode)) {

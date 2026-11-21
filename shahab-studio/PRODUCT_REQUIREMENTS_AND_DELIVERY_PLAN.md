@@ -221,3 +221,23 @@ Current widget-test candidate commit: `5be2d4da8fdf95b76bd190781faf856f916b43e5`
 - Root cause established from logs: the current integration-test invocation did not finish its Gradle build within the 30-minute timeout. It is not accurate to attribute this run's failure to an archive assertion or FFmpeg.
 - Next diagnostic work must separate integration-test APK compilation from emulator execution and capture Gradle task output/timing. Keep both integration assertions enabled; do not mark either as passed or remove them to obtain a green workflow.
 - No merge to `main`, CHAYSA App change, or production deployment occurred. Physical-device retest and full integration verification remain outstanding.
+
+
+## Owner clarification — personal CHAYSA creative studio (2026-11-21)
+
+SHAHAB STUDIO is a private, single-owner creative workshop for producing banners and media assets for CHAYSA and preparing them for manual placement on selected online destinations. It is not a general-purpose public product, SaaS, or multi-user publishing platform.
+
+### Mandatory CHAYSA brand mark
+- The owner-approved CHAYSA logo asset is `shahab-studio/assets/chaysa_logo.png`.
+- Every exported deliverable must contain this exact CHAYSA brand mark: PNG, interactive HTML image, short generated clips, and compressed videos.
+- The logo artwork used in deliverables must not contain the number inside the mark or the horizontal line above the logo. Do not redraw, approximate, or replace the approved asset.
+- Logo visibility is not a user option. The logo must be composited into the actual exported pixels/video; a preview-only overlay is insufficient.
+- Logo size and placement may be adjusted where supported, but hiding/removing the mark from an export is prohibited.
+- The second canvas editor must follow the same rule as the primary design studio.
+- SHAHAB STUDIO's app identity must remain separate and must never replace the CHAYSA brand mark in CHAYSA content.
+
+### Updated acceptance gates
+- Widget tests must wait for asynchronous app-private storage initialization to complete; they must retain all functional assertions and must not bypass startup.
+- Video scaling must constrain both output dimensions to the selected maximum bound while preserving aspect ratio and audio.
+- CI must complete static analysis, unit/widget tests, Android storage/FFmpeg integration tests, APK build, and artifact upload. A successful emulator test is not physical-device acceptance.
+- The owner must install and test the final candidate on a physical Android device before acceptance.

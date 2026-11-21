@@ -1,8 +1,11 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_canvas_editor/flutter_canvas_editor.dart';
 import 'package:gal/gal.dart';
 import 'package:image_picker/image_picker.dart';
@@ -243,12 +246,78 @@ class _CanvasEngineDesignScreenState extends State<CanvasEngineDesignScreen> {
     if (mounted && _saveError == null) _message('طرح ذخیره شد.');
   }
 
+  Future<Uint8List> _applyChaysaBrandMark(Uint8List sourceBytes) async {
+    final sourceCodec = await ui.instantiateImageCodec(sourceBytes);
+    final sourceFrame = await sourceCodec.getNextFrame();
+    final sourceImage = sourceFrame.image;
+    final logoData = await rootBundle.load('assets/chaysa_logo.png');
+    final logoCodec = await ui.instantiateImageCodec(
+      logoData.buffer.asUint8List(
+        logoData.offsetInBytes,
+        logoData.lengthInBytes,
+      ),
+    );
+    final logoFrame = await logoCodec.getNextFrame();
+    final logoImage = logoFrame.image;
+    final recorder = ui.PictureRecorder();
+    final canvas = ui.Canvas(recorder);
+    canvas.drawImage(sourceImage, ui.Offset.zero, ui.Paint());
+
+    final outputWidth = sourceImage.width.toDouble();
+    final outputHeight = sourceImage.height.toDouble();
+    final logoWidth = outputWidth * .18;
+    final logoHeight = logoWidth * logoImage.height / logoImage.width;
+    final margin = outputWidth * .035;
+    final destination = ui.Rect.fromLTWH(
+      outputWidth - logoWidth - margin,
+      outputHeight - logoHeight - margin,
+      logoWidth,
+      logoHeight,
+    );
+    canvas.drawImageRect(
+      logoImage,
+      ui.Rect.fromLTWH(
+        0,
+        0,
+        logoImage.width.toDouble(),
+        logoImage.height.toDouble(),
+      ),
+      destination,
+      ui.Paint()..filterQuality = ui.FilterQuality.high,
+    );
+
+    final picture = recorder.endRecording();
+    final composedImage = await picture.toImage(
+      sourceImage.width,
+      sourceImage.height,
+    );
+    final data = await composedImage.toByteData(
+      format: ui.ImageByteFormat.png,
+    );
+    if (data == null) {
+      throw StateError('افزودن نشان چایسا به خروجی ناموفق بود.');
+    }
+    final result = data.buffer.asUint8List(
+      data.offsetInBytes,
+      data.lengthInBytes,
+    );
+
+    sourceImage.dispose();
+    logoImage.dispose();
+    composedImage.dispose();
+    sourceCodec.dispose();
+    logoCodec.dispose();
+    picture.dispose();
+    return result;
+  }
+
   Future<void> _exportPng() async {
     if (_busy) return;
     setState(() => _busy = true);
     try {
       await _saveNow();
-      final bytes = await _controller.exportToPng(pixelRatio: 1);
+      final canvasBytes = await _controller.exportToPng(pixelRatio: 1);
+      final bytes = await _applyChaysaBrandMark(canvasBytes);
       if (bytes.length < 1000) {
         throw StateError('فایل PNG خروجی معتبر نیست.');
       }
@@ -460,18 +529,38 @@ class _CanvasEngineDesignScreenState extends State<CanvasEngineDesignScreen> {
                               ),
                             ],
                           ),
-                          child: Directionality(
-                            textDirection: TextDirection.rtl,
-                            child: CanvasEditorWidget(
-                              controller: _controller,
-                              theme: const CanvasTheme(
-                                handleColor: Color(0xffd4aa52),
-                                selectionBorderColor: Color(0xffd4aa52),
-                                handleSize: 10,
-                                selectionBorderWidth: 2,
-                              ),
-                            ),
-                          ),
+                          child: Stack(
+                             fit: StackFit.expand,
+                             children: [
+                               Directionality(
+                                 textDirection: TextDirection.rtl,
+                                 child: CanvasEditorWidget(
+                                   controller: _controller,
+                                   theme: const CanvasTheme(
+                                     handleColor: Color(0xffd4aa52),
+                                     selectionBorderColor: Color(0xffd4aa52),
+                                     handleSize: 10,
+                                     selectionBorderWidth: 2,
+                                   ),
+                                 ),
+                               ),
+                               Align(
+                                 alignment: Alignment.bottomRight,
+                                 child: FractionallySizedBox(
+                                   widthFactor: .18,
+                                   child: Padding(
+                                     padding: const EdgeInsets.all(8),
+                                     child: IgnorePointer(
+                                       child: Image.asset(
+                                         'assets/chaysa_logo.png',
+                                         fit: BoxFit.contain,
+                                       ),
+                                     ),
+                                   ),
+                                 ),
+                               ),
+                             ],
+                           ),
                         ),
                       ),
                     ),

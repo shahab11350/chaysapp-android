@@ -6,13 +6,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shahab_studio/app/shahab_studio_app.dart';
 
 Future<void> pumpWithStorageIo(WidgetTester tester) async {
-  // Filesystem work must run outside the widget test's fake-async zone.
-  await tester.runAsync(() async {
-    await Future<void>.delayed(const Duration(seconds: 2));
-  });
-  // Do not use pumpAndSettle here: an indeterminate loading indicator may
-  // still be animating if initialization has failed or stalled.
-  await tester.pump(const Duration(milliseconds: 500));
+  // Wait for the two app-private stores to finish real filesystem I/O.
+  // Keep the existing UI assertions; only make startup synchronization robust.
+  for (var attempt = 0; attempt < 24; attempt++) {
+    await tester.runAsync(() async {
+      await Future<void>.delayed(const Duration(milliseconds: 250));
+    });
+    await tester.pump();
+    if (find.text('SHAHAB STUDIO').evaluate().isNotEmpty) return;
+  }
+  fail('Studio shell did not finish storage initialization within 6 seconds.');
 }
 
 void main() {
