@@ -112,6 +112,7 @@ void main() {
     final wheel = tester.widget<FortuneWheel>(
       find.byKey(const Key('kindness-fortune-wheel')),
     );
+    expect(wheel.animateFirst, isFalse);
     // FortuneWheel paints item labels on a canvas; the labels are not
     // independent Text widgets discoverable by the widget-test finder.
     expect(wheel.items, hasLength(8));
